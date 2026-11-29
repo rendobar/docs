@@ -102,7 +102,7 @@ These flags belong to `rb ffmpeg`. Everything else after the subcommand passes t
 | `--quiet` | Print nothing. Read the exit code |
 | `--no-wait` | Submit and exit, printing the job ID |
 | `--timeout N` | Max execution time in seconds. The CLI sends 120 unless you set it, and caps the value at 900. A value that isn't a positive whole number falls back to 120 |
-| `--compute <mode>` | `auto`, `cpu`, or `gpu`. Omit it and the job uses `auto`. GPU jobs need a Pro or Studio plan. See [GPU acceleration](/jobs/ffmpeg#can-i-use-gpu-acceleration) |
+| `--compute <mode>` | `auto`, `cpu`, or `gpu`. Omit it and the job uses `auto`. GPU jobs need a paid plan. See [GPU acceleration](/jobs/ffmpeg#can-i-use-gpu-acceleration) |
 | `--deliver <uri>` | Also write the output to connected storage, for example `storage://prod-media/exports`. Repeat for more buckets. Also on `rb generate` and `rb edit` |
 
 Local inputs (`-i ./clip.mp4`) upload before submission and are rewritten to short-lived URLs. Remote inputs (`-i https://...`) pass through untouched. The trailing output filename is where the result downloads to. A multi-file output downloads into a folder named after it.

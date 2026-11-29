@@ -1,7 +1,7 @@
 ---
 title: "Plan limits and quotas"
 sidebarTitle: "Limits"
-description: "Compare Free, Pro and Studio limits: rate limits (120 vs 600/min), file size caps (500 MB vs 10 GB), retention, concurrency, storage, compose frames."
+description: "Compare Free, Pro, Studio and Max limits: rate limits (120 vs 600/min), file size caps (500 MB vs 2 GB), job timeout, concurrency, CPU cores and GPU cards."
 icon: "gauge"
 keywords: ["rendobar limits", "api rate limits", "plan limits", "file size limit", "concurrent jobs"]
 canonical: "https://rendobar.com/docs/support/limits"
@@ -11,39 +11,42 @@ Every limit Rendobar enforces, by plan. Pulled from `PLAN_LIMITS` in the API. Fo
 
 ## Plan limits
 
-| | Free | Pro (\$9/mo) | Studio (\$29/mo) |
-|---|---|---|---|
-| Signup credits | $5 (one-time) | - | - |
-| Monthly credits | - | \$5/mo included | \$20/mo included |
-| Credit-purchase bonus | - | +25% | +25% |
-| Concurrent jobs | 1 | 20 | 50 |
-| Queued backlog | 50 | 1000 | 2500 |
-| API requests / min | 120 | 600 | 1200 |
-| Max input file | 500 MB | 10 GB | 20 GB |
-| Max job timeout | 1 hour | 9 hours | 9 hours |
-| Output retention | 7 days | 30 days | 90 days |
-| Total object storage | 5 GB | 250 GB | 250 GB |
-| Compose frame | Up to 1080p at 30 fps | Up to 1440p at 30 fps | Up to 4K at 60 fps |
-| Compose with animated graphics | Up to 1080p at 30 fps | Up to 1080p at 30 fps | Up to 1080p at 30 fps |
-| GPU FFmpeg (NVENC/CUDA) | No | Yes | Yes |
-| Faster output delivery (an output of 512 MB or more streams into your bucket while it uploads) | No | No | Yes |
-| Team members | 2 | 3 | 10 |
-| Priority queue (jobs start first when runners are full) | No | No | Yes |
-| Audit log | No | No | Yes |
-| Priority support | No | No | Yes |
+| | Free | Pro (\$9/mo) | Studio (\$39/mo) | Max (\$99/mo) |
+|---|---|---|---|---|
+| Signup credits | \$5 (one-time) | - | - | - |
+| Monthly credits included | - | \$5 | \$25 | \$65 |
+| Bonus on a credit purchase of \$25 or more | - | +5% | +10% | +15% |
+| Concurrent jobs | 1 | 10 | 20 | 40 |
+| Queued backlog | 50 | 1000 | 2500 | 5000 |
+| API requests / min | 120 | 600 | 1200 | 2400 |
+| Max input file | 500 MB | 2 GB | 10 GB | 20 GB |
+| Max job timeout | 5 min | 30 min | 2 hours | 9 hours |
+| Output retention | 1 day | 7 days | 30 days | 90 days |
+| Total object storage | 5 GB | 250 GB | 250 GB | 250 GB |
+| FFmpeg CPU cores per job | Up to 8 | Up to 16 | Up to 32 | Up to 64 |
+| RAM per job | Up to 16 GB | Up to 32 GB | Up to 64 GB | Up to 128 GB |
+| GPU FFmpeg (NVENC/CUDA) | No | Yes | Yes | Yes |
+| GPU cards you can name with `gpu` | - | L4 (24 GB) | L4, L40S (48 GB) | L4, L40S, RTX PRO 6000 (96 GB) |
+| Compose frame | Up to 1080p at 30 fps | Up to 1440p at 30 fps | Up to 4K at 60 fps | Up to 4K at 60 fps |
+| Compose with animated graphics | Up to 1080p at 30 fps | Up to 1080p at 30 fps | Up to 1080p at 30 fps | Up to 1080p at 30 fps |
+| Faster output delivery (an output of 512 MB or more streams into your bucket while it uploads) | No | No | Yes | Yes |
+| Team members | 2 | 3 | 5 | 10 |
+| Priority queue (jobs start first when runners are full) | No | No | Yes | Yes, ahead of Studio |
+| Audit log | No | No | Yes | Yes |
+| Priority support | No | No | Yes | Yes |
 
-`ffmpeg`, MCP, and webhooks are on every plan. A compose video above your plan's frame or frame rate returns `403 PLAN_LIMIT` before it renders, and `upgradeTo` in `error.details` names the plan that renders it. Animated graphics above 1080p or 30 fps need an enterprise plan. `GET /account/capabilities` returns these as `composeMaxPixels`, `composeMaxFps`, `composeAnimatedMaxPixels` and `composeAnimatedMaxFps`. See [compose pricing](/jobs/compose/pricing).
+`ffmpeg`, MCP, and webhooks are on every plan. Paid plans can be billed yearly, and a year costs ten months. CPU cores and RAM are ceilings, and a job is billed for what it uses. A compose video above your plan's frame or frame rate returns `403 PLAN_LIMIT` before it renders, and `upgradeTo` in `error.details` names the plan that renders it. Animated graphics above 1080p or 30 fps need an enterprise plan. `GET /account/capabilities` returns these as `composeMaxPixels`, `composeMaxFps`, `composeAnimatedMaxPixels` and `composeAnimatedMaxFps`. See [compose pricing](/jobs/compose/pricing).
 
 ## How long do output URLs last?
 
 - **Signed download URL** (`output.file.url`) is valid for **1 hour**. Re-fetch via `GET /jobs/{id}` for a fresh URL.
-- **Output retention**: 7 days (Free), 30 days (Pro) or 90 days (Studio). After that, the file is deleted. The job record stays, but the file URLs return 404.
+- **Output retention**: 1 day (Free), 7 days (Pro), 30 days (Studio) or 90 days (Max). After that, the file is deleted. The job record stays, but the file URLs return 404.
 - **Storage quota** caps total bytes across all your outputs. Delete old outputs or upgrade if you hit it.
 - **No separate per-output size limit**. Bounded by input cap and storage quota.
 
 ## Credit packs
 
-\$10 / \$25 / \$50 / \$100 (or custom, \$10 minimum). Pro and Studio add +25% to every purchase. Credits never expire. Failed jobs are not refunded automatically. See [credits and billing](/concepts/credits) for what a failed job pays.
+\$10 / \$25 / \$50 / \$100 / \$250 (or custom, \$10 minimum). A purchase of \$25 or more earns your plan's bonus: 5% on Pro, 10% on Studio, 15% on Max. Buy \$100 on Studio and \$110 lands in your balance. Credits never expire. Failed jobs are not refunded automatically. See [credits and billing](/concepts/credits) for what a failed job pays.
 
 ## API response limits
 

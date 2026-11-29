@@ -49,15 +49,15 @@ Check the HTTP status and `error.code` before reading `data`.
 
 ## Which plan lifts a PLAN_LIMIT? {#plan-limit-upgrade}
 
-A compose video above your plan and a GPU job on Free return `PLAN_LIMIT` with `error.details`, a list of problems shaped `{ path, message, upgradeTo }`. `upgradeTo` is `"pro"` or `"studio"`, the cheapest plan that runs the job. It is `null` when only an enterprise plan does. Read `upgradeTo` instead of parsing the message.
+A compose video above your plan and a GPU job on Free return `PLAN_LIMIT` with `error.details`, a list of problems shaped `{ path, message, upgradeTo }`. `upgradeTo` is `"pro"`, `"studio"` or `"max"`, the cheapest plan that runs the job. It is `null` when only an enterprise plan does. Read `upgradeTo` instead of parsing the message.
 
 ```json
 {
   "error": {
     "code": "PLAN_LIMIT",
-    "message": "A 3840x2160 video at 30 fps is above your plan, which renders compose up to 1080p at 30 fps. Studio ($29/month) renders it.",
+    "message": "A 3840x2160 video at 30 fps is above your plan, which renders compose up to 1080p at 30 fps. Studio ($39/month) renders it.",
     "details": [
-      { "path": ["output"], "message": "A 3840x2160 video at 30 fps is above your plan, which renders compose up to 1080p at 30 fps. Studio ($29/month) renders it.", "upgradeTo": "studio" }
+      { "path": ["output"], "message": "A 3840x2160 video at 30 fps is above your plan, which renders compose up to 1080p at 30 fps. Studio ($39/month) renders it.", "upgradeTo": "studio" }
     ]
   }
 }

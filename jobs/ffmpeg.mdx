@@ -179,7 +179,11 @@ This burns a subtitle track that lives only in the request, with no file to host
   - `gpu`: force a GPU machine.
   - `cpu`: force a CPU machine. A command that calls an NVENC encoder is rejected with `VALIDATION_ERROR`.
 
-  GPU jobs run the hardware encoders `h264_nvenc`, `hevc_nvenc`, and `av1_nvenc` on NVIDIA L4 GPUs, billed per second. `gpu` and `auto`-routed GPU jobs **require a Pro or Studio plan**. A GPU job on the Free plan returns `403 PLAN_LIMIT`. `cpu` and `auto` work on every plan. See [GPU acceleration](#can-i-use-gpu-acceleration).
+  GPU jobs run the hardware encoders `h264_nvenc`, `hevc_nvenc`, and `av1_nvenc` on NVIDIA GPUs, billed per second. `gpu` and `auto`-routed GPU jobs **require a paid plan**. A GPU job on the Free plan returns `403 PLAN_LIMIT`. `cpu` and `auto` work on every plan. See [GPU acceleration](#can-i-use-gpu-acceleration).
+</ParamField>
+
+<ParamField body="gpu" type="enum">
+  The GPU card the job starts on. One of `l4`, `l40s`, `rtx-pro-6000`. Leave it out and the job runs on the first card that is free. If the named card has no capacity, the job runs on another card and bills at that card's rate. Which cards you can name depends on your plan. See [Choose the GPU card](#choose-the-gpu-card).
 </ParamField>
 
 ## Can I validate a command without running it?
@@ -220,7 +224,7 @@ Unrecognised flags are rejected before dispatch with `VALIDATION_ERROR`.
 
 Your jobs run on CPU-powered or GPU-powered machines. `compute` defaults to `auto`, so a command that uses an NVENC encoder routes to a GPU on its own. You do not send anything.
 
-Switch one flag to move an encode to the hardware encoder. The GPU path runs `h264_nvenc`, `hevc_nvenc`, and `av1_nvenc` on NVIDIA L4 GPUs, several times faster than software `libx264` at the same resolution.
+Switch one flag to move an encode to the hardware encoder. The GPU path runs `h264_nvenc`, `hevc_nvenc`, and `av1_nvenc` on NVIDIA L4, L40S or RTX PRO 6000 GPUs, several times faster than software `libx264` at the same resolution.
 
 <CodeGroup>
 
@@ -247,7 +251,29 @@ Set `compute` only to force a choice. `gpu` pins the job to a GPU. `cpu` pins it
 ```
 
 <Info>
-GPU jobs require a Pro or Studio plan and bill per second at GPU rates. A GPU job on the Free plan returns `403 PLAN_LIMIT`. CPU jobs run on every plan.
+### Choose the GPU card
+
+A GPU job runs on the first card that is free, smallest first. Set `gpu` to name the card it starts on:
+
+| `gpu` | Card | Memory | Plans |
+|---|---|---|---|
+| `l4` | NVIDIA L4 | 24 GB | Pro, Studio, Max |
+| `l40s` | NVIDIA L40S | 48 GB | Studio, Max |
+| `rtx-pro-6000` | NVIDIA RTX PRO 6000 | 96 GB | Max |
+
+```json
+{
+  "type": "ffmpeg",
+  "params": {
+    "command": "ffmpeg -i https://example.com/in.mp4 -c:v hevc_nvenc -preset p5 output.mp4",
+    "gpu": "l40s"
+  }
+}
+```
+
+If the card you name has no capacity, the job runs on another card, so it never waits on one model. You pay for the card it ran on. A card above your plan returns `403 PLAN_LIMIT`.
+
+GPU jobs require a paid plan and bill per second at GPU rates. A GPU job on the Free plan returns `403 PLAN_LIMIT`. CPU jobs run on every plan.
 </Info>
 
 ## How is a command sandboxed?
@@ -263,7 +289,7 @@ Every command is validated before it runs, then executed in an isolated, network
 
 Priced per compute second from your [credit balance](/concepts/credits), the wall-clock time FFmpeg ran, excluding file transfer.
 
-Plan job budgets: 1 hour (Free), 9 hours (Pro and Studio). That is a bound on processing time, not on how long your output can be. See [plan limits](/support/limits) for the full table. A job that runs past its budget fails with `JOB_TIMEOUT` and is billed for the compute it used. A job a runner accepted but never started fails with `RUNNER_TIMEOUT` and is not charged.
+Plan job budgets: 5 minutes (Free), 30 minutes (Pro), 2 hours (Studio), 9 hours (Max). That is a bound on processing time, not on how long your output can be. See [plan limits](/support/limits) for the full table. A job that runs past its budget fails with `JOB_TIMEOUT` and is billed for the compute it used. A job a runner accepted but never started fails with `RUNNER_TIMEOUT` and is not charged.
 
 ## Examples
 
