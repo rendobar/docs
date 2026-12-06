@@ -1,0 +1,120 @@
+---
+title: "Service status and incidents"
+sidebarTitle: "Service status"
+description: "Read live service status from code with GET /status, the 200 or 503 per-component contract, the RSS feed, and how a client should wait and retry."
+icon: "signal"
+keywords: ["rendobar status", "is rendobar down", "rendobar outage", "api status endpoint", "service status json"]
+canonical: "https://rendobar.com/docs/support/status"
+---
+
+Live status is on [status.rendobar.com](https://status.rendobar.com), which runs outside Rendobar's own infrastructure. Code and agents read the same status from `GET https://api.rendobar.com/status`, with no API key.
+
+## Where do I see status?
+
+- [status.rendobar.com](https://status.rendobar.com) shows every component, its daily history, and each incident with its updates.
+- [The RSS feed](https://status.rendobar.com/feed.rss) carries the same incidents. Subscribe from any feed reader or chat tool that reads RSS.
+- `GET /status` and `GET /status/{component}` return the status as JSON. They need no credential.
+
+## How do I read status from code?
+
+`GET /status` returns the overall state and one entry per component. It answers `200` whatever the state, including during an outage, so read `data.status`.
+
+```bash
+curl https://api.rendobar.com/status
+```
+
+```json
+{
+  "data": {
+    "status": "operational",
+    "components": [
+      { "id": "api", "name": "Rendobar API", "status": "operational" },
+      { "id": "webhooks", "name": "Webhooks", "status": "operational" },
+      { "id": "realtime", "name": "Realtime updates", "status": "operational" },
+      { "id": "ffmpeg", "name": "FFmpeg API", "status": "operational" },
+      { "id": "compose", "name": "Compose API", "status": "operational" },
+      { "id": "captions", "name": "Captions API", "status": "operational" },
+      { "id": "image", "name": "Image API", "status": "operational" }
+    ],
+    "page": "https://status.rendobar.com",
+    "updatedAt": "2026-12-06T07:26:37.021Z"
+  }
+}
+```
+
+`GET /status/{component}` answers `200` when the component is `operational` and `503` when it is `degraded` or `outage`. An uptime monitor or a script can watch the status code without parsing the body. An unknown id answers `404`.
+
+```bash
+curl -i https://api.rendobar.com/status/ffmpeg
+```
+
+| State | Meaning | `GET /status/{component}` |
+|---|---|---|
+| `operational` | Working normally | `200` |
+| `degraded` | Some requests are affected | `503` |
+| `outage` | Not working | `503` |
+
+The answer is recomputed at most once a minute.
+
+## What does each component cover?
+
+| Id | Component | Covers |
+|---|---|---|
+| `api` | Rendobar API | Every endpoint on `api.rendobar.com`, sign-in and API keys |
+| `webhooks` | Webhooks | Job and balance events sent to your endpoints |
+| `realtime` | Realtime updates | Live job progress in the dashboard and SDK |
+| `ffmpeg` | FFmpeg API | `ffmpeg`, `ffprobe`, `compress.target` |
+| `compose` | Compose API | `compose` |
+| `captions` | Captions API | `captions.animate`, `caption.burn` |
+| `image` | Image API | `image.generate`, `image.edit`, `image.upscale` |
+
+A media API is `degraded` when at least one of its job types cannot be scheduled right now, and `outage` when none can. The status page also shows the MCP server, the dashboard and the website. Those three are checked from outside and have no JSON component.
+
+If the API itself is down, `GET /status` cannot answer either. Treat a timeout as an outage of `api` and read the status page or its RSS feed.
+
+## What should my client do during an incident?
+
+Wait for the component you need, then submit. This loop checks the FFmpeg API once a minute until it answers `200`. A `503` and a timeout both count as not ready.
+
+<CodeGroup>
+
+```bash Shell
+until curl -sf -m 10 -o /dev/null https://api.rendobar.com/status/ffmpeg; do sleep 60; done
+```
+
+```ts TypeScript
+async function waitFor(component: string): Promise<void> {
+  for (;;) {
+    try {
+      const res = await fetch(`https://api.rendobar.com/status/${component}`, {
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.ok) return;
+    } catch {
+      // Network error or timeout: treat as not ready.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 60_000));
+  }
+}
+```
+
+</CodeGroup>
+
+Send an `idempotencyKey` with every `POST /jobs`. If the network drops or the API answers `5xx`, send the same request with the same key and you get the original job back, never a second one.
+
+A failed job carries `error.retryable`. When it is `true`, submit the job again with a new key, because reusing the failed job's key returns `409 CONFLICT`. When it is `false`, read the code in the [error catalogue](/support/errors) before you resubmit.
+
+## What happens to jobs during an incident?
+
+A job that meets busy capacity stays `waiting`, up to your plan's queue limit, and starts when a slot frees up. Being busy does not fail a job.
+
+A job that cannot be handed off is tried again several times. If it still cannot start, it fails, and `error.retryable` says whether a resubmit can help. A job that never started is not charged.
+
+[Webhook](/guides/webhooks) deliveries that fail are retried up to 5 times. After that, resend one from the dashboard or with `client.webhooks.retryDelivery(deliveryId)`.
+
+## See also
+
+- [Reliability and service status](https://rendobar.com/reliability/): how each status row is checked
+- [Error codes](/support/errors): what each `error.code` means and what to do
+- [Job lifecycle](/concepts/job): the `waiting`, `running` and terminal states
+- [Webhooks](/guides/webhooks): delivery retries and signatures
