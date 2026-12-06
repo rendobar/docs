@@ -165,6 +165,11 @@
           "anchor": "GitHub",
           "href": "https://github.com/rendobar",
           "icon": "github"
+        },
+        {
+          "anchor": "Service status",
+          "href": "https://status.rendobar.com",
+          "icon": "signal"
         }
       ]
     }
@@ -301,6 +306,10 @@
           {
             "label": "Dashboard",
             "href": "https://app.rendobar.com"
+          },
+          {
+            "label": "Status",
+            "href": "https://status.rendobar.com"
           }
         ]
       },
