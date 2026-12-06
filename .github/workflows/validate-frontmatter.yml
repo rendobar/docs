@@ -15,6 +15,7 @@ on:
       - "scripts/check-plan-limits.mjs"
       - "scripts/check-webhooks-guide.mjs"
       - "scripts/check-template-links.mjs"
+      - "scripts/check-apex-links.mjs"
       - "package.json"
   pull_request:
     paths:
@@ -26,6 +27,7 @@ on:
       - "scripts/check-plan-limits.mjs"
       - "scripts/check-webhooks-guide.mjs"
       - "scripts/check-template-links.mjs"
+      - "scripts/check-apex-links.mjs"
       - "package.json"
 
 jobs:
@@ -47,3 +49,5 @@ jobs:
         run: node scripts/check-webhooks-guide.mjs
       - name: Check template links and titles against the n8n templates repo
         run: node scripts/check-template-links.mjs
+      - name: Check rendobar.com links point at the served URL, not a redirect
+        run: node scripts/check-apex-links.mjs

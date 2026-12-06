@@ -6,6 +6,7 @@
     "validate:plan-limits": "node scripts/check-plan-limits.mjs",
     "validate:webhooks": "node scripts/check-webhooks-guide.mjs",
     "validate:templates": "node scripts/check-template-links.mjs",
+    "validate:apex-links": "node scripts/check-apex-links.mjs",
     "validate:build": "mint validate"
   }
 }
