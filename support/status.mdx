@@ -79,7 +79,7 @@ Wait for the component you need, then submit. This loop checks the FFmpeg API on
 <CodeGroup>
 
 ```bash Shell
-until curl -sf -o /dev/null https://api.rendobar.com/status/ffmpeg; do sleep 60; done
+until curl -sf -m 10 -o /dev/null https://api.rendobar.com/status/ffmpeg; do sleep 60; done
 ```
 
 ```ts TypeScript
@@ -100,17 +100,17 @@ async function waitFor(component: string): Promise<void> {
 
 </CodeGroup>
 
-Send an `idempotencyKey` with every `POST /jobs`:
+Send an `idempotencyKey` with every `POST /jobs`. If the network drops or the API answers `5xx`, send the same request with the same key and you get the original job back, never a second one.
 
-- After a network error or a `5xx` on submit, send the same request with the same key. You get the original job back, never a second one.
-- After a job fails with `error.retryable: true`, submit it with a new key. Reusing the key of that failed job returns `409 CONFLICT`.
-- After a job fails with `error.retryable: false`, fix the request before you submit again. The [error catalogue](/support/errors) lists every code.
+A failed job carries `error.retryable`. When it is `true`, submit the job again with a new key, because reusing the failed job's key returns `409 CONFLICT`. When it is `false`, the same request fails the same way, so fix it first. The [error catalogue](/support/errors) lists every code.
 
-What happens to jobs while a component is degraded:
+## What happens to jobs during an incident?
 
-- A job that meets busy capacity stays `waiting` and starts when a slot frees up. It does not fail for being busy.
-- A job that cannot be handed off is tried again several times. If it still cannot start, it fails with `error.retryable: true`. A job that never started is not charged.
-- [Webhook](/guides/webhooks) deliveries that fail are retried up to 5 times. After that, resend them from the dashboard or with `client.webhooks.retryDelivery(deliveryId)`.
+A job that meets busy capacity stays `waiting` and starts when a slot frees up. Being busy does not fail a job.
+
+A job that cannot be handed off is tried again several times. If it still cannot start, it fails, and `error.retryable` says whether a resubmit can help. A job that never started is not charged.
+
+[Webhook](/guides/webhooks) deliveries that fail are retried up to 5 times. After that, resend one from the dashboard or with `client.webhooks.retryDelivery(deliveryId)`.
 
 ## See also
 
