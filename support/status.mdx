@@ -17,7 +17,7 @@ Live status is on [status.rendobar.com](https://status.rendobar.com), which runs
 
 ## How do I read status from code?
 
-`GET /status` returns the overall state and one entry per component. It always answers `200`, even during an outage, so read `data.status`.
+`GET /status` returns the overall state and one entry per component. It answers `200` whatever the state, including during an outage, so read `data.status`.
 
 ```bash
 curl https://api.rendobar.com/status
@@ -102,11 +102,11 @@ async function waitFor(component: string): Promise<void> {
 
 Send an `idempotencyKey` with every `POST /jobs`. If the network drops or the API answers `5xx`, send the same request with the same key and you get the original job back, never a second one.
 
-A failed job carries `error.retryable`. When it is `true`, submit the job again with a new key, because reusing the failed job's key returns `409 CONFLICT`. When it is `false`, the same request fails the same way, so fix it first. The [error catalogue](/support/errors) lists every code.
+A failed job carries `error.retryable`. When it is `true`, submit the job again with a new key, because reusing the failed job's key returns `409 CONFLICT`. When it is `false`, read the code in the [error catalogue](/support/errors) before you resubmit.
 
 ## What happens to jobs during an incident?
 
-A job that meets busy capacity stays `waiting` and starts when a slot frees up. Being busy does not fail a job.
+A job that meets busy capacity stays `waiting`, up to your plan's queue limit, and starts when a slot frees up. Being busy does not fail a job.
 
 A job that cannot be handed off is tried again several times. If it still cannot start, it fails, and `error.retryable` says whether a resubmit can help. A job that never started is not charged.
 
