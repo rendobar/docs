@@ -78,6 +78,8 @@ A failed delivery does not return an error code. The job reports a `reason` for 
 
 ## How do I handle the common errors?
 
+If a 5xx or `UPSTREAM_ERROR` keeps coming back after a retry, check [status.rendobar.com](https://status.rendobar.com) before you contact support. The [service status page](/support/status) explains how to read it from code.
+
 The three you'll hit most: `INSUFFICIENT_CREDITS`, `RATE_LIMITED`, `VALIDATION_ERROR`.
 
 <CodeGroup>
