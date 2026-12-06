@@ -147,6 +147,7 @@
               "concepts/credits",
               "support/limits",
               "support/errors",
+              "support/status",
               "support/versioning"
             ]
           }
