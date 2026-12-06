@@ -41,6 +41,40 @@ Hit **Send Test** on the card to fire a sample event and confirm your receiver r
 | `job.deliveries_settled` | Every storage destination of the job has resolved. Sent once, with every outcome |
 | `balance.low` | Credit balance crossed the low threshold |
 | `balance.depleted` | Credit balance reached zero |
+| `service.status_changed` | A product on [status.rendobar.com](https://status.rendobar.com) changed state. Opt-in, see below |
+
+### service.status_changed
+
+Sent when a product on [status.rendobar.com](https://status.rendobar.com) changes state, and again when it recovers. The event is opt-in. It is not in the default event set, so select it when you create or edit an endpoint (dashboard: **Service Status Changed**, API: add `"service.status_changed"` to `subscribedEvents` on `POST /webhooks/endpoints` or `PATCH /webhooks/endpoints/{id}`).
+
+A change is sent once it has held for two checks a minute apart, so it arrives about 2 minutes after `GET /status` first shows it. A change that lasts a single check is never sent. Each event covers one product. Rarely, an event can arrive twice or a minute late. Dedupe on `component`, `status` and `previous`.
+
+```json
+{
+  "version": "1",
+  "event": "service.status_changed",
+  "deliveryId": "whd_...",
+  "timestamp": 1796000000000,
+  "orgId": "org_...",
+  "data": {
+    "component": "captions",
+    "name": "Captions API",
+    "status": "degraded",
+    "previous": "operational",
+    "page": "https://status.rendobar.com"
+  }
+}
+```
+
+| Field | Description |
+|---|---|
+| `component` | The product id, as in `GET /status` (`api`, `webhooks`, `realtime`, `ffmpeg`, `compose`, `captions`, `image`) |
+| `name` | The product name as the status page shows it |
+| `status` | The new state: `operational`, `degraded` or `outage` today. Treat any other value as a state added later |
+| `previous` | The state before the change, same values |
+| `page` | The status page URL |
+
+In the TypeScript SDK the data is typed `ServiceStatusChangedData`, and `parseWebhookPayload` narrows to it when `payload.event === "service.status_changed"`.
 
 ## How do I verify a delivery?
 
