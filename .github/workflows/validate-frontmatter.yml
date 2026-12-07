@@ -17,18 +17,9 @@ on:
       - "scripts/check-template-links.mjs"
       - "scripts/check-apex-links.mjs"
       - "package.json"
+  # Every PR, not only ones touching the checked files: this is the required check,
+  # and a required check that never reports blocks the PR (Renovate's action bumps).
   pull_request:
-    paths:
-      - "**/*.mdx"
-      - "**/*.md"
-      - "docs.json"
-      - "scripts/validate-frontmatter.mjs"
-      - "scripts/validate-nav-and-redirects.mjs"
-      - "scripts/check-plan-limits.mjs"
-      - "scripts/check-webhooks-guide.mjs"
-      - "scripts/check-template-links.mjs"
-      - "scripts/check-apex-links.mjs"
-      - "package.json"
 
 jobs:
   validate:
