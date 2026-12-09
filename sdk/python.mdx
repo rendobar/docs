@@ -88,7 +88,7 @@ The first argument says what to run: `type`, `params` and, for job types that re
 
 ### Typed params
 
-The job dict is typed per job type. Pyright, mypy and your editor know each type's params, so a misspelt or missing param, a wrong value type, or an unknown job type fails the type check before anything runs. Enum params are closed sets, so `"compute": "tpu"` fails too.
+The job dict is typed per job type. Pyright, mypy and your editor know each type's params, so a misspelt or missing param, a wrong value type, or an unknown job type fails the type check before anything runs. Enum params are closed sets, so `"compute": "tpu"` fails too. Param names are snake_case, such as `font_size` and `for_` (`for` is a Python keyword), and `image.generate` and `image.edit` jobs name their `model`, such as `economy`. The SDK sends the API's camelCase names.
 
 A dict built in a variable first needs the annotation, or the checker infers a plain `dict`:
 
