@@ -112,6 +112,8 @@ The job itself carries a top-level `model` field with the exact model id that ra
 A generation job emits `job.preview` events while the model denoises, each carrying a small webp frame. Subscribe with the SDK to show the picture resolving instead of a spinner.
 
 ```ts
+const created = await client.jobs.create({ type: "image.generate", params: { prompt: "a red bicycle on a beach" } });
+
 const sub = client.realtime.subscribeJob(created.id, {
   onPreview: (e) => {
     // e.data is base64 webp, roughly 256px on its long edge.

@@ -38,7 +38,7 @@ Tier aliases can be re-pointed to newer models as the catalog grows. Pin an exac
 `GET /models` returns the live catalog: every model with its supported jobs, tier, relative price, capabilities, and step range. Filter to one job type with `?job=`. Build a model picker against this endpoint instead of hardcoding the list.
 
 ```bash
-curl "https://api.rendobar.com/models" \
+curl "https://api.rendobar.com/models?job=image.generate" \
   -H "Authorization: Bearer rb_YOUR_KEY"
 ```
 
