@@ -80,7 +80,7 @@ Every job also carries `terminal`: `false` while it waits or runs, `true` once i
 
 A `complete` job carries one `output`. The shape is the same for every type, so you never branch on the job type to find the result.
 
-```json
+```text
 {
   "data": <job-type-specific JSON> | null,
   "file": <File> | null,
