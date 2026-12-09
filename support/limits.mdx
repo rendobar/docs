@@ -40,7 +40,7 @@ Every limit Rendobar enforces, by plan. Pulled from `PLAN_LIMITS` in the API. Fo
 ## How long do output URLs last?
 
 - **Signed download URL** (`output.file.url`) is valid for **1 hour**. Re-fetch via `GET /jobs/{id}` for a fresh URL.
-- **Output retention**: 1 day (Free), 7 days (Pro), 30 days (Studio) or 90 days (Max). After that, the file is deleted. The job record stays, but the file URLs return 404.
+- **Output retention**: 1 day (Free), 7 days (Pro), 30 days (Studio) or 90 days (Max). After that, the file is deleted. The job record stays, but the file URLs return 404. A completed job's `retentionExpiresAt` is when its files are deleted, and `output.expiresAt` is when its current URLs stop working.
 - **Storage quota** caps total bytes across all your outputs. Delete old outputs or upgrade if you hit it.
 - **No separate per-output size limit**. Bounded by input cap and storage quota.
 

@@ -160,7 +160,7 @@ X-Rendobar-Delivery: whd_x1y2z3
 X-Rendobar-Attempt: 1
 ```
 
-The body is a versioned envelope. The envelope fields identify the event and delivery. The event payload lives under `data`. For job events it carries `jobId`, `jobType`, `status` and `timing`, plus `output` and `cost` on `job.completed` or `error` on `job.failed`. `output` and `error` have the same shape [GET /jobs/{id}](/concepts/job#the-output) returns.
+The body is a versioned envelope. The envelope fields identify the event and delivery. The event payload lives under `data`. For `job.created`, `job.started`, `job.completed`, `job.failed` and `job.cancelled` it carries `jobId`, `jobType`, `status` and `timing`, plus `output` and `cost` on `job.completed` or `error` on `job.failed`. The delivery events carry `jobId`, `storageId` and the outcome instead. `output` and `error` have the same shape [GET /jobs/{id}](/concepts/job#the-output) returns.
 
 | Field | Meaning |
 |---|---|
@@ -213,9 +213,9 @@ For `job.failed`, `data` carries `error` instead of `output`.
   "jobType": "ffmpeg",
   "status": "failed",
   "error": {
-    "code": "RUNNER_ERROR",
-    "message": "FFmpeg process exited with code 1",
-    "detail": "Invalid data found when processing input",
+    "code": "FFMPEG_ERROR",
+    "message": "FFmpeg exited with code 1 after 1s: Error opening input: Invalid data found when processing input",
+    "detail": "Error opening input: Invalid data found when processing input",
     "retryable": false
   },
   "timing": { "createdAt": 1707436800000, "startedAt": 1707436805000, "failedAt": 1707436815000 }

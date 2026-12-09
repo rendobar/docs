@@ -23,7 +23,7 @@ Check the HTTP status and `error.code` before reading `data`. When there is more
 | `FORBIDDEN` | 403 | Authenticated but not allowed for this resource |
 | `INSUFFICIENT_SCOPE` | 403 | The credential lacks the scope this endpoint needs. The `WWW-Authenticate` header names it. See [scopes](/concepts/scopes#what-happens-when-a-scope-is-missing) |
 | `VALIDATION_ERROR` | 400 | Body failed schema validation. Each entry in `details` has a `path` to the field and a `message` |
-| `INVALID_JOB_TYPE` | 400 | Job type not registered or not on your plan |
+| `INVALID_JOB_TYPE` | 400 | The job type does not exist or is not available yet. `GET /jobs/types` lists every live type |
 | `FEATURE_NOT_ENABLED` | 400 | A compose job uses animated text or 3D turns, which are still rolling out and not enabled for your account yet. Render without them, or contact support to get access |
 | `INSUFFICIENT_CREDITS` | 402 | Top up at [app.rendobar.com/billing](https://app.rendobar.com/billing) |
 | `PLAN_LIMIT` | 403 | Plan limit hit (job timeout, GPU, a compose frame or frame rate above the plan). See [Limits](/support/limits) and [which plan lifts it](#plan-limit-upgrade) |
@@ -38,7 +38,7 @@ Check the HTTP status and `error.code` before reading `data`. When there is more
 | `FILE_TOO_LARGE` | 413 | Input is larger than the plan allows. Check `maxInputFileSize` on [/account/capabilities](/sdk) |
 | `QUEUE_FULL` | 429 | Too many jobs already waiting. Let some finish, then retry |
 | `QUEUE_EXPIRED` | 400 | The job waited too long to be dispatched. Submit it again |
-| `GONE` | 410 | The output has passed its retention window and was deleted |
+| `GONE` | 410 | The upload session has expired or is no longer active. Start a new one |
 | `INPUT_URL_BLOCKED` | 400 | The input URL is not fetchable. Private and link-local addresses are refused |
 | `INPUT_FETCH_FAILED` | 400 | The input URL could not be downloaded. Check it is public and still there |
 | `INPUT_FETCH_STALLED` | 400 | The input host answered, then sent nothing for 30 seconds. Rendobar retries before it reports this |
