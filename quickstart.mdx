@@ -151,7 +151,12 @@ fmt.Println(job.Status()) // complete
 while :; do
   job=$(curl -s https://api.rendobar.com/jobs/job_abc123 \
     -H "Authorization: Bearer rb_YOUR_KEY")
-  echo "$job" | jq -r '.data.status'
+  status=$(echo "$job" | jq -r '.data.status // empty' 2>/dev/null)
+  if [ -z "$status" ]; then
+    echo "request failed: $job" >&2 # a wrong key or job id returns { "error": ... }
+    break
+  fi
+  echo "$status"
   echo "$job" | jq -e '.data.terminal' > /dev/null && break
   sleep 2
 done
