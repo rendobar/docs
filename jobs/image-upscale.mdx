@@ -117,6 +117,7 @@ Either way the output lands on exactly the size you asked for, as long as it fit
 
 | Parameter | Default | Description |
 | --- | --- | --- |
+| `inputs.source` | required | The image to upscale: a public link, an uploaded asset's content URL, a finished job's output, or an inline `data:image/...;base64,` value. |
 | `model` | `seedvr2-3b` | `seedvr2-3b` or `seedvr2-7b`. The 7B is the larger checkpoint, offered as an option rather than an upgrade. |
 | `sizing` | `{ mode: "factor", factor: 2 }` | How large the output should be. `factor` is any number from 1 up, fractions allowed. `height` is a whole number of pixels. |
 | `inputNoise` | `0.1` | Artifact reduction, 0 to 1. Higher is smoother and reconstructs less. 0.1 to 0.3 is the useful band. |
@@ -188,7 +189,14 @@ An upscale bills on the GPU time it uses, cost-plus, from your [credit balance](
 
 ## Errors
 
-A bad request fails on `POST /jobs` before anything is billed. An unknown model id, a parameter out of range, or a `sizing` object that mixes `factor` and `height` returns `VALIDATION_ERROR`. After the job starts, failures carry the standard [error](/support/errors) shape.
+A bad request fails on `POST /jobs` before anything is billed. An unknown model id, a parameter out of range, or a `sizing` object that mixes `factor` and `height` returns `VALIDATION_ERROR`. After the job starts, failures carry the standard [error](/support/errors) shape:
+
+| Code | When |
+|---|---|
+| `INPUT_FETCH_FAILED` | The source image could not be downloaded |
+| `VALIDATION_ERROR` | The model refused the request when it ran. The message says what to change |
+| `GENERATION_FAILED` | The model failed while upscaling |
+| `RUNNER_TIMEOUT` | The upscale ran past its time budget and was stopped, or the job was accepted and never started. Not charged |
 
 ## Related
 

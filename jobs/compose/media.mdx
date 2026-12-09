@@ -18,7 +18,7 @@ A clip's `asset` sets what it plays. Four asset types read a file from a URL. Ti
 
 `src` is a public https URL, or a file you uploaded to Rendobar as `asset://<id>`, `storage://<id>/<path>` or the asset's content URL. Text, timers, subtitles, shapes and nested timelines are clips without a file, each on its own page.
 
-A URL Rendobar cannot reach is refused at submit with a `400`, before a job is created or anything is billed, and `details[0].path` points at the clip. That covers `localhost`, private network addresses and share pages such as a Dropbox preview or a OneDrive share link. [Validation](/jobs/compose/pricing#check-a-timeline-before-you-render) reports the same problem at the same path. A host that answers `408`, `429` or a `5xx`, or drops the connection, gets two more tries a few seconds apart. If it still refuses, the job fails right away with the reason. When a host keeps limiting requests, upload the files and pass their `asset://` URLs.
+A URL Rendobar cannot reach is refused at submit with a `400`, before a job is created or anything is billed, and `details[0].path` points at the clip. That covers `localhost`, private network addresses and share pages such as a Dropbox preview or a OneDrive share link. [Validation](/jobs/compose/pricing#check-a-timeline-before-you-render) reports the same problem at the same path. A host that answers `408`, `429` or a `5xx`, or drops the connection, gets two more tries, a second or two apart. If it still refuses, the job fails right away with the reason. When a host keeps limiting requests, upload the files and pass their `asset://` URLs.
 
 ## Video
 

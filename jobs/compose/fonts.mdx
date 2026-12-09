@@ -54,7 +54,7 @@ takes an [uploaded asset's](/sdk#uploads) content URL like any other URL.
 
 Choosing a name means you never need the family name stored inside the file,
 which often differs from the file name and takes a font inspector to find. Omit
-`family` and the engine reads the stored name, so `{ "src": "..." }` alone is
+`family` and the compose engine reads the stored name, so `{ "src": "..." }` alone is
 valid. A file then answers to the family name a font menu shows, too. Declare
 several files of one family, such as a regular, a bold and an italic, and each
 text clip gets the file that matches its `fontWeight` and `italic`.
@@ -98,8 +98,10 @@ substitution:
 If `style.fontFamily` names no font at all, such as a font URL pasted there
 instead of into `fonts`, the API rejects the job at submit.
 [Validation](/jobs/compose/pricing#check-a-timeline-before-you-render) also warns
-about a name that is neither bundled nor a Google Fonts family, and about a
-Google family written in the wrong case.
+when no entry in the stack can be supplied, because the text would render in Inter:
+a name that is neither bundled nor a Google Fonts family, or a Google family
+written in the wrong case. Validation reads only `params`, so it warns about a
+family you declare in `inputs.fonts` too, even though the job renders it.
 
 ## Weights and languages
 

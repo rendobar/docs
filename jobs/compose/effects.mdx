@@ -178,7 +178,7 @@ A picture effect on a clip with no picture, or a sound effect on a silent clip, 
   </Frame>
 </Columns>
 
-## Anything the engine can do
+## Anything the compose engine can do
 
 If no built-in effect fits, `{ "type": "engine" }` reaches more than 300 other filters by name. A typo in a filter or parameter returns a 400 before the job starts.
 
@@ -186,8 +186,8 @@ If no built-in effect fits, `{ "type": "engine" }` reaches more than 300 other f
 { "type": "engine", "filter": "colorize", "params": { "hue": 200, "saturation": 0.6 } }
 ```
 
-FFmpeg filters use their FFmpeg name and option names, so `colorize` takes `hue`, `saturation`, `lightness` and `mix`. Other filters use a camelCase name, such as `cartoon` with `triplevel` and `diffspace`. `GET /compose/effects/engine` lists every filter an engine entry can name, with its parameters. `GET /compose/effects` does the same for the built-in effects.
+Many filters keep their usual name and option names, so `colorize` takes `hue`, `saturation`, `lightness` and `mix`. Others use a camelCase name, such as `cartoon` with `triplevel` and `diffspace`. `GET /compose/effects/engine` lists every filter an engine entry can name, with its parameters. `GET /compose/effects` does the same for the built-in effects.
 
-An engine entry that repeats a built-in effect is refused. The engine's filter list can change when the engine is upgraded. The built-in effects do not.
+An engine entry that repeats a built-in effect is refused. The compose engine's filter list can change when the compose engine is upgraded. The built-in effects do not.
 
 The [effect reference](/jobs/compose/reference/effects) lists every effect and parameter. Sound effects are on [Audio and mixing](/jobs/compose/audio).

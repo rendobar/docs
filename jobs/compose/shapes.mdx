@@ -45,7 +45,7 @@ With no `size`, a shape fills the frame, which gives you a tint or a background 
 
 Omit `size.height` and the box is square in pixels. This is the only way to get a true circle or square on a frame that is not square.
 
-A `10%` by `10%` box on a 16:9 frame is 192 by 108 pixels, so rounding it fully gives a pill. Omit the height and the engine works out 17.8% for you.
+A `10%` by `10%` box on a 16:9 frame is 192 by 108 pixels, so rounding it fully gives a pill. Omit the height and the compose engine works out 17.8% for you.
 
 ```json
 {
@@ -182,7 +182,7 @@ There is no `line` or `square` type. A line is a `rectangle` with a small height
 
 ## Paths
 
-`shape: "path"` takes SVG path data as a design tool exports it. `viewBox` sets the coordinate space it was drawn in and defaults to `"0 0 100 100"`. The engine scales the path to the transform's `size`, so the same data works at any size on any frame.
+`shape: "path"` takes SVG path data as a design tool exports it. `viewBox` sets the coordinate space it was drawn in and defaults to `"0 0 100 100"`. The compose engine scales the path to the transform's `size`, so the same data works at any size on any frame.
 
 ```json
 {
@@ -230,7 +230,7 @@ A shape that is square in pixels stays square as it grows, so an animated circle
 
 ## Combinations the API refuses
 
-The engine has two ways to draw a shape, with different features. The API rejects the combinations below at submit time instead of rendering them wrong. Each error names the fix.
+The compose engine has two ways to draw a shape, with different features. The API rejects the combinations below at submit time instead of rendering them wrong. Each error names the fix.
 
 | Not combinable | Why | What to do instead |
 | --- | --- | --- |

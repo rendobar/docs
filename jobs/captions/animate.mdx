@@ -108,13 +108,15 @@ curl -X POST https://api.rendobar.com/jobs \
 
 <ParamField body="mode" type="enum" default="balanced">
   Speed-vs-accuracy tradeoff for transcription.
-  - `fast`: `base.en`, English only, ~3× faster, ~7-9% WER
+  - `fast`: `base.en`, ~3× faster, ~7-9% WER
   - `balanced`: `small.en`, default, ~5-7% WER
   - `accurate`: `large-v3-turbo`, ~3× slower, ~3-4% WER
+
+  Every mode transcribes English only.
 </ParamField>
 
 <ParamField body="style" type="object">
-  Style overrides layered on top of `preset`. Any field set here wins. Unset fields fall through to the preset. An unknown field returns `VALIDATION_ERROR`. Colors are `#RRGGBB` (the `#` is optional, no alpha). Fields:
+  Style overrides layered on top of `preset`. Any field set here wins. Unset fields fall through to the preset. An unknown top-level field returns `VALIDATION_ERROR`. An unknown key inside a nested object, such as `stroke`, is dropped. Colors are `#RRGGBB` (the `#` is optional, no alpha). Fields:
   - `font`: font family or CSS fallback stack. A [bundled family](#which-fonts-can-i-use) or any Google Fonts family by name.
   - `fontSize`: integer, 8 to 400.
   - `layout`: `phrase` (up to two balanced lines) or `word` (a single line of one to three words).
@@ -140,7 +142,7 @@ curl -X POST https://api.rendobar.com/jobs \
 </ParamField>
 
 <ParamField body="captionData" type="boolean" default="false">
-  Also return the caption text on `output.data` as `{ language, words, srt, vtt }`. `words` holds `{ text, start, end }` per word, in seconds, with `emphasized: true` on words `autoEmphasis` marked. `srt` and `vtt` are built from the same cues burned into the video. A transcript too large to return inline drops `words` and sets `captionDataOmitted: "too_large_for_inline"`.
+  Also return the caption text on `output.data` as `{ language, words, srt, vtt }`. `words` holds `{ text, start, end }` per word, in seconds, with `emphasized: true` on words `autoEmphasis` marked. `srt` and `vtt` are built from the same cues burned into the video. A transcript too large to return inline drops `words` and sets `captionDataOmitted: "too_large_for_inline"`. If it is still too large, `srt` and `vtt` are dropped too.
 </ParamField>
 
 ## What inputs does it take?
@@ -194,7 +196,7 @@ If the file can't be used as a font, captions fall back to `style.font`, or to t
 
 Like every job, this returns the standard response. The captioned video, re-encoded with H.264, is `output.file`. See [Job output](/concepts/job#the-output) for the shape and how to read the result.
 
-The job is priced per compute second from your [credit balance](/concepts/credits), and runs up to your plan's job time limit. There is no separate cap on video length.
+The job is billed from your [credit balance](/concepts/credits) for the compute it uses, and `cost` on `GET /jobs/{id}` shows the charge. It runs up to your plan's job time limit. There is no separate cap on video length.
 
 ## Errors
 

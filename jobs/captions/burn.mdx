@@ -194,7 +194,7 @@ Omit `subtitles` to auto-transcribe. The spoken language is detected by default 
 
 Like every job, this returns the standard response. The captioned video, re-encoded with H.264, is `output.file`. See [Job output](/concepts/job#the-output) for the shape and how to read the result.
 
-The job is priced per compute second from your [credit balance](/concepts/credits), and runs up to your plan's job time limit.
+The job is billed from your [credit balance](/concepts/credits) for the compute it uses, and `cost` on `GET /jobs/{id}` shows the charge. It runs up to your plan's job time limit.
 
 ## Errors
 

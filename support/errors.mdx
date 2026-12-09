@@ -191,6 +191,9 @@ func main() {
 		default:
 			fmt.Printf("API error: %s - %s\n", apiErr.Code, apiErr.Message)
 		}
+	} else if err != nil {
+		// Not an API error: a network failure or a cancelled context.
+		fmt.Printf("request failed: %v\n", err)
 	}
 }
 ```

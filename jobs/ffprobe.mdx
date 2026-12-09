@@ -216,13 +216,13 @@ On a JSON run, `output.data` carries `summary` plus every section ffprobe emitte
 }
 ```
 
-Pick a non-JSON writer and you get ffprobe's text verbatim instead, with nothing parsed and no `summary`:
+Pick a non-JSON writer and you get ffprobe's text instead, trimmed, with nothing parsed and no `summary`:
 
 ```json
 { "stdout": "format,https://cdn.rendobar.com/assets/examples/sample.mp4,2,0,mov,mp4,m4a,3gp,3g2,mj2,...\n" }
 ```
 
-When ffprobe writes anything to stderr, such as a decoder warning, it comes back verbatim in `output.data.stderr`.
+When ffprobe writes anything to stderr, such as a decoder warning, it comes back in `output.data.stderr`, trimmed, with temporary file paths replaced by your URL.
 
 `warnings` appears only when there's something to say. Each entry is `{ code, message }`, and you branch on `code`.
 
