@@ -80,7 +80,15 @@ A wipe's `shape` defaults to `edge`, a straight line moving in `direction`. `cir
 
 ## How long it can be
 
-A transition cannot be longer than either clip it joins. Ask for more and the render shortens it to fit and adds a warning to the job, so a template made for long clips still works with a short one. [Validation](/jobs/compose/pricing#check-a-timeline-before-you-render) reports the same warning before you spend anything.
+A transition cannot be longer than either clip it joins. Ask for more and the render shortens it to fit, so a template made for long clips still works with a short one. Two clips you place by hand blend over the overlap they have, whatever `duration` says. [Validation](/jobs/compose/pricing#check-a-timeline-before-you-render) warns about both before you spend anything.
+
+## Clips that overlap
+
+Two clips on one track that overlap with nothing between them crossfade over the overlap, as if a `crossfade` of that length sat between them. Validation warns about it, and the finished job lists it under `clipOverlaps` in the render step's `meta`. Put a transition between the two clips to choose the blend, or start the second clip where the first ends for a cut.
+
+The API refuses two placements at submit: a `none` transition between clips that overlap, and a clip that starts before the previous clip on its track.
+
+A text clip with a split, an exit, or a `blur` or `scale` entrance is drawn on a layer of its own. A transition next to it plays between the clips on either side, as if the text were not on the track.
 
 ## How to use them
 

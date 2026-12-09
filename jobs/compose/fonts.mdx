@@ -7,11 +7,11 @@ keywords: ["custom fonts video api", "arabic text video api", "video font fallba
 canonical: "https://rendobar.com/docs/jobs/compose/fonts"
 ---
 
-Name any [Google Fonts](https://fonts.google.com) family in `style.font` and it
+Name any [Google Fonts](https://fonts.google.com) family in `style.fontFamily` and it
 loads at render time, with no upload or setup.
 
 ```json
-"style": { "font": "Bebas Neue", "size": 96, "weight": 700 }
+"style": { "fontFamily": "Bebas Neue", "fontSize": 96, "fontWeight": 700 }
 ```
 
 Seven families ship in the render image and need no fetch:
@@ -25,7 +25,7 @@ Seven families ship in the render image and need no fetch:
 ## Your own font files
 
 List the file URLs in the job's `fonts` input, each under a family name you
-choose. Then use that name in `style.font`.
+choose. Then use that name in `style.fontFamily`.
 
 ```json
 {
@@ -40,8 +40,8 @@ choose. Then use that name in `style.font`.
     "schemaVersion": 1,
     "timeline": {
       "tracks": [
-        { "clips": [{ "asset": { "type": "text", "text": "LAUNCH", "style": { "font": "Display", "size": 140 } }, "start": 0, "length": 3 }] },
-        { "clips": [{ "asset": { "type": "text", "text": "in stores now", "style": { "font": "Body", "size": 54 } }, "start": 0, "length": 3 }] }
+        { "clips": [{ "asset": { "type": "text", "text": "LAUNCH", "style": { "fontFamily": "Display", "fontSize": 140 } }, "start": 0, "length": 3 }] },
+        { "clips": [{ "asset": { "type": "text", "text": "in stores now", "style": { "fontFamily": "Body", "fontSize": 54 } }, "start": 0, "length": 3 }] }
       ]
     },
     "output": { "format": "mp4", "size": "1080p" }
@@ -55,7 +55,9 @@ takes an [uploaded asset's](/sdk#uploads) content URL like any other URL.
 Choosing a name means you never need the family name stored inside the file,
 which often differs from the file name and takes a font inspector to find. Omit
 `family` and the engine reads the stored name, so `{ "src": "..." }` alone is
-valid.
+valid. A file then answers to the family name a font menu shows, too. Declare
+several files of one family, such as a regular, a bold and an italic, and each
+text clip gets the file that matches its `fontWeight` and `italic`.
 
 A family you declare overrides a bundled one with the same name, as an
 `@font-face` rule overrides a system font in CSS.
@@ -64,20 +66,21 @@ For a single file, use the `inputs.font` shorthand and refer to it as `custom`:
 
 ```json
 "inputs": { "font": "https://cdn.example.com/BrandDisplay.ttf" },
-"style": { "font": "custom", "size": 96 }
+"style": { "fontFamily": "custom", "fontSize": 96 }
 ```
 
 ## Fallback stacks
 
-`style.font` takes a CSS-style list and tries each entry in order:
+`style.fontFamily` takes a CSS-style list and tries each entry in order:
 
 ```json
-"style": { "font": "Display, Bebas Neue, sans-serif" }
+"style": { "fontFamily": "Display, Bebas Neue, sans-serif" }
 ```
 
 If your CDN is down or a Google family cannot be fetched, the render uses the
-next entry. The job does not fail or fall back to a random system font, and it
-reports every substitution:
+next entry. If no entry can be found, the text renders in Inter. The job does
+not fail or fall back to a random system font, and it reports every
+substitution:
 
 ```json
 "steps": [
@@ -85,19 +88,22 @@ reports every substitution:
     "id": "execute-engine",
     "meta": {
       "fontFallbacks": [
-        "font \"Display\" is not available; trying the next entry in \"Display, Bebas Neue\""
+        "declared font \"Display\" is unusable; trying the next entry in \"Display, Bebas Neue, sans-serif\""
       ]
     }
   }
 ]
 ```
 
-If `style.font` names no font that can be found, the API rejects the job at
-submit. This catches a font URL pasted into `style.font` instead of `fonts`.
+If `style.fontFamily` names no font at all, such as a font URL pasted there
+instead of into `fonts`, the API rejects the job at submit.
+[Validation](/jobs/compose/pricing#check-a-timeline-before-you-render) also warns
+about a name that is neither bundled nor a Google Fonts family, and about a
+Google family written in the wrong case.
 
 ## Weights and languages
 
-`weight` runs from 100 to 1000. A variable font uses the exact value. A static
+`fontWeight` runs from 100 to 1000. A variable font uses the exact value. A static
 family uses its nearest available weight, rounding up on a tie.
 
 Latin, Cyrillic, Greek, Vietnamese, Turkish, Arabic, Hebrew, Thai, Devanagari,
