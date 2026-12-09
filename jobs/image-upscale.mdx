@@ -18,7 +18,7 @@ This is one product in [Rendobar's Generation API](/concepts/generation). It run
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
@@ -26,7 +26,7 @@ const client = createClient({ apiKey: "rb_YOUR_KEY" });
 // jobs.run submits and waits for the finished job in one call.
 const job = await client.jobs.run({
   type: "image.upscale",
-  inputs: { source: "https://example.com/photo.jpg" },
+  inputs: { source: "https://cdn.rendobar.com/assets/examples/photo.jpg" },
   params: {
     sizing: { mode: "factor", factor: 2 },
   },
@@ -35,42 +35,62 @@ const job = await client.jobs.run({
 console.log(outputUrl(job)); // signed URL to the png
 ```
 
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "image.upscale",
+    "inputs": {"source": "https://cdn.rendobar.com/assets/examples/photo.jpg"},
+    "params": {"sizing": {"mode": "factor", "factor": 2}},
+})
+
+print(job.output.files[0].url)  # the png
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	// Jobs.Run submits and waits for the finished job in one call.
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.ImageUpscaleParams{
+			Sizing: rendobar.ImageUpscaleSizingFactor{Factor: rendobar.Ptr(2.0)},
+		},
+		Inputs: map[string]rendobar.Input{"source": rendobar.URL("https://cdn.rendobar.com/assets/examples/photo.jpg")},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL) // the png
+}
+```
+
 ```bash cURL
 curl -X POST "https://api.rendobar.com/jobs" \
   -H "Authorization: Bearer rb_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "type": "image.upscale",
-    "inputs": { "source": "https://example.com/photo.jpg" },
+    "inputs": { "source": "https://cdn.rendobar.com/assets/examples/photo.jpg" },
     "params": {
       "sizing": { "mode": "factor", "factor": 2 }
     }
   }'
 # Returns { "data": { "id": "job_...", "status": "waiting" } }.
 # Poll GET /jobs/{id} until "status": "complete".
-```
-
-```python Python
-import requests, time
-
-base = "https://api.rendobar.com"
-headers = {"Authorization": "Bearer rb_YOUR_KEY"}
-
-job = requests.post(
-    f"{base}/jobs",
-    headers=headers,
-    json={
-        "type": "image.upscale",
-        "inputs": {"source": "https://example.com/photo.jpg"},
-        "params": {"sizing": {"mode": "factor", "factor": 2}},
-    },
-).json()["data"]
-
-while job["status"] not in ("complete", "failed", "cancelled"):
-    time.sleep(1)
-    job = requests.get(f"{base}/jobs/{job['id']}", headers=headers).json()["data"]
-
-print(job["output"]["file"]["url"])  # the png
 ```
 
 </CodeGroup>

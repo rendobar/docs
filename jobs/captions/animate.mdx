@@ -18,12 +18,12 @@ The `captions.animate` job returns a video with word-level animated captions bur
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
 
-const job = await client.jobs.create({
+const job = await client.jobs.run({
   type: "captions.animate",
   inputs: {
     source: "https://cdn.rendobar.com/assets/examples/sample.mp4",
@@ -31,26 +31,49 @@ const job = await client.jobs.create({
   params: { preset: "hormozi", mode: "balanced" },
 });
 
-const result = await client.jobs.wait(job.id);
-console.log(outputUrl(result));
+console.log(outputUrl(job));
 ```
 
 ```python Python
-import requests
-res = requests.post(
-    "https://api.rendobar.com/jobs",
-    headers={"Authorization": "Bearer rb_YOUR_KEY"},
-    json={
-        "type": "captions.animate",
-        "inputs": {
-            "source": "https://cdn.rendobar.com/assets/examples/sample.mp4",
-        },
-        "params": {
-            "preset": "hormozi",
-            "mode": "balanced",
-        },
-    },
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+job = rb.jobs.run({
+    "type": "captions.animate",
+    "inputs": {"source": "https://cdn.rendobar.com/assets/examples/sample.mp4"},
+    "params": {"preset": "hormozi", "mode": "balanced"},
+})
+
+print(job.output.files[0].url)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
 )
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.CaptionsAnimateParams{
+			Preset: rendobar.CaptionsAnimatePresetHormozi,
+			Mode:   rendobar.CaptionsAnimateModeBalanced,
+		},
+		Inputs: map[string]rendobar.Input{"source": rendobar.URL("https://cdn.rendobar.com/assets/examples/sample.mp4")},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL)
+}
 ```
 
 ```bash cURL

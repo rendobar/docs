@@ -22,40 +22,67 @@ From a shell? Use [the CLI](/cli): `rb ffprobe https://example.com/video.mp4`. L
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
 
-const job = await client.jobs.create({
+const job = await client.jobs.run({
   type: "ffprobe",
   params: { command: "ffprobe -show_format -show_streams https://cdn.rendobar.com/assets/examples/sample.mp4" },
 });
 
-const done = await client.jobs.wait(job.id);
-console.log(done.output.data.summary.kind); // "video"
+if (job.status === "complete") console.log(job.output.data.summary?.kind); // "video"
 ```
 
 ```python Python
-import requests, time
+from rendobar import FfprobeResult, Rendobar, output_data
 
-base = "https://api.rendobar.com"
-headers = {"Authorization": "Bearer rb_YOUR_KEY"}
+rb = Rendobar(api_key="rb_YOUR_KEY")
 
-job = requests.post(
-    f"{base}/jobs",
-    headers=headers,
-    json={
-        "type": "ffprobe",
-        "params": {"command": "ffprobe -show_format -show_streams https://cdn.rendobar.com/assets/examples/sample.mp4"},
-    },
-).json()["data"]
+job = rb.jobs.run({
+    "type": "ffprobe",
+    "params": {"command": "ffprobe -show_format -show_streams https://cdn.rendobar.com/assets/examples/sample.mp4"},
+})
 
-while job["status"] not in ("complete", "failed", "cancelled"):
-    time.sleep(1)
-    job = requests.get(f"{base}/jobs/{job['id']}", headers=headers).json()["data"]
+result = output_data(job, FfprobeResult)
+if result.summary is not None:
+    print(result.summary.kind)  # "video"
+```
 
-print(job["output"]["data"]["summary"]["kind"])
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.FfprobeParams{Command: "ffprobe -show_format -show_streams https://cdn.rendobar.com/assets/examples/sample.mp4"},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	probe, err := job.Complete.Ffprobe()
+	if err != nil {
+		log.Fatal(err)
+	}
+	if probe.Summary != nil {
+		fmt.Println(probe.Summary.Kind) // "video"
+	}
+}
+```
+
+```bash CLI
+# Prints the summary. --json prints the full probe data.
+rb ffprobe -show_format -show_streams https://cdn.rendobar.com/assets/examples/sample.mp4
 ```
 
 ```bash cURL

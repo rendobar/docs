@@ -57,10 +57,32 @@ Any other failed render, for example one where a source file will not decode or 
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 const check = await client.compose.validate(params);
 if (!check.valid) console.error(check.problems);
 else console.log(check.price); // { perMinuteUsd: 0.04, minSeconds: 15 }
+```
+
+```python Python
+from rendobar import ComposeInvalid
+
+check = rb.compose.validate(params)
+if isinstance(check, ComposeInvalid):
+    print(check.problems)
+else:
+    print(check.price)  # per_minute_usd=0.04 min_seconds=15
+```
+
+```go Go
+check, err := rb.Compose.Validate(ctx, rendobar.ComposeValidateParams{Params: params})
+if err != nil {
+	log.Fatal(err)
+}
+if !check.Valid {
+	fmt.Println(check.Problems)
+} else {
+	fmt.Println(check.Price.PerMinuteUSD, check.Price.MinSeconds) // 0.04 15
+}
 ```
 
 ```bash cURL

@@ -18,7 +18,7 @@ tag: "Live"
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, jobData, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
@@ -36,26 +36,57 @@ console.log(outputUrl(job)); // the compressed AVIF
 ```
 
 ```python Python
-import requests, time
+from rendobar import Rendobar
 
-base = "https://api.rendobar.com"
-headers = {"Authorization": "Bearer rb_YOUR_KEY"}
+rb = Rendobar(api_key="rb_YOUR_KEY")
 
-job = requests.post(
-    f"{base}/jobs",
-    headers=headers,
-    json={
-        "type": "compress.target",
-        "inputs": {"source": "https://cdn.rendobar.com/assets/examples/photo.jpg"},
-        "params": {"for": "web", "target": "efficient"},
-    },
-).json()["data"]
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "compress.target",
+    "inputs": {"source": "https://cdn.rendobar.com/assets/examples/photo.jpg"},
+    "params": {"for_": "web", "target": "efficient"},  # for_: "for" is a Python keyword
+})
 
-while job["status"] not in ("complete", "failed", "cancelled"):
-    time.sleep(1)
-    job = requests.get(f"{base}/jobs/{job['id']}", headers=headers).json()["data"]
+print(job.output.data)  # the report, with compressionRatio
+print(job.output.files[0].url)  # the compressed AVIF
+```
 
-print(job["output"]["data"]["compressionRatio"])
+```go Go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	// Jobs.Run submits and waits for the finished job in one call.
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.CompressTargetParams{
+			For:    rendobar.CompressTargetForWeb,
+			Target: rendobar.CompressTargetTargetPresetEfficient,
+		},
+		Inputs: map[string]rendobar.Input{"source": rendobar.URL("https://cdn.rendobar.com/assets/examples/photo.jpg")},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	var report struct {
+		CompressionRatio float64 `json:"compressionRatio"`
+	}
+	if err := json.Unmarshal(job.Complete.Output.Data, &report); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(report.CompressionRatio)      // 2.8
+	fmt.Println(job.Complete.Output.File.URL) // the compressed AVIF
+}
 ```
 
 ```bash cURL

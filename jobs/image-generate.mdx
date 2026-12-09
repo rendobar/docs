@@ -16,7 +16,7 @@ This is one product in [Rendobar's Generation API](/concepts/generation).
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
@@ -35,6 +35,59 @@ const job = await client.jobs.run({
 console.log(outputUrl(job)); // signed URL to the webp
 ```
 
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "image.generate",
+    "params": {
+        "model": "economy",  # the default tier
+        "prompt": "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
+        "width": 1024,
+        "height": 1024,
+    },
+})
+
+print(job.output.files[0].url)  # the webp
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	// Jobs.Run submits and waits for the finished job in one call.
+	// A params struct per model or tier: Economy is the default tier.
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.ImageGenerateEconomyParams{
+			Prompt: "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
+			Width:  rendobar.Ptr[int64](1024),
+			Height: rendobar.Ptr[int64](1024),
+		},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL) // the webp
+}
+```
+
+```bash CLI
+rb generate --prompt "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows" --width 1024 --height 1024
+```
+
 ```bash cURL
 curl -X POST "https://api.rendobar.com/jobs" \
   -H "Authorization: Bearer rb_YOUR_KEY" \
@@ -49,32 +102,6 @@ curl -X POST "https://api.rendobar.com/jobs" \
   }'
 # Returns { "data": { "id": "job_...", "status": "waiting" } }.
 # Poll GET /jobs/{id} until "status": "complete".
-```
-
-```python Python
-import requests, time
-
-base = "https://api.rendobar.com"
-headers = {"Authorization": "Bearer rb_YOUR_KEY"}
-
-job = requests.post(
-    f"{base}/jobs",
-    headers=headers,
-    json={
-        "type": "image.generate",
-        "params": {
-            "prompt": "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
-            "width": 1024,
-            "height": 1024,
-        },
-    },
-).json()["data"]
-
-while job["status"] not in ("complete", "failed", "cancelled"):
-    time.sleep(1)
-    job = requests.get(f"{base}/jobs/{job['id']}", headers=headers).json()["data"]
-
-print(job["output"]["file"]["url"])  # the webp
 ```
 
 </CodeGroup>
@@ -139,7 +166,7 @@ Set `model` to a tier alias for a price and quality posture without naming a mod
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 // Tier alias: the platform picks the model.
 await client.jobs.run({
   type: "image.generate",
@@ -159,6 +186,52 @@ await client.jobs.run({
 });
 ```
 
+```python Python
+# Tier alias: the platform picks the model.
+rb.jobs.run({"type": "image.generate", "params": {"prompt": "A red bicycle leaning on a brick wall", "model": "premium"}})
+
+# Pinned model id: unlocks that model's own controls.
+rb.jobs.run({
+    "type": "image.generate",
+    "params": {
+        "prompt": "A red bicycle leaning on a brick wall",
+        "model": "qwen-image-2512",
+        "steps": 40,
+        "guidance": 4.5,
+        "negative_prompt": "blurry, low quality",
+    },
+})
+```
+
+```go Go
+// Tier alias: the platform picks the model.
+if _, err := rb.Jobs.Run(ctx, rendobar.CreateParams{
+	Params: rendobar.ImageGeneratePremiumParams{Prompt: "A red bicycle leaning on a brick wall"},
+}, nil); err != nil {
+	log.Fatal(err)
+}
+
+// Pinned model id: unlocks that model's own controls.
+if _, err := rb.Jobs.Run(ctx, rendobar.CreateParams{
+	Params: rendobar.ImageGenerateQwenImage2512Params{
+		Prompt:         "A red bicycle leaning on a brick wall",
+		Steps:          rendobar.Ptr[int64](40),
+		Guidance:       rendobar.Ptr(4.5),
+		NegativePrompt: "blurry, low quality",
+	},
+}, nil); err != nil {
+	log.Fatal(err)
+}
+```
+
+```bash CLI
+# Tier alias: the platform picks the model.
+rb generate --prompt "A red bicycle leaning on a brick wall" --model premium
+
+# Pinned model id: unlocks that model's own controls.
+rb generate --prompt "A red bicycle leaning on a brick wall" --model qwen-image-2512 --steps 40 --guidance 4.5 --negative "blurry, low quality"
+```
+
 ```bash cURL
 curl -X POST "https://api.rendobar.com/jobs" \
   -H "Authorization: Bearer rb_YOUR_KEY" \
@@ -167,17 +240,6 @@ curl -X POST "https://api.rendobar.com/jobs" \
     "type": "image.generate",
     "params": { "prompt": "A red bicycle leaning on a brick wall", "model": "premium" }
   }'
-```
-
-```python Python
-requests.post(
-    f"{base}/jobs",
-    headers=headers,
-    json={
-        "type": "image.generate",
-        "params": {"prompt": "A red bicycle leaning on a brick wall", "model": "premium"},
-    },
-)
 ```
 
 </CodeGroup>

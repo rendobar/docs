@@ -367,77 +367,134 @@ The smallest timeline is one track with one clip. This call renders the first th
 
 <CodeGroup>
 
-```ts SDK
-import { createClient, outputUrl } from "@rendobar/sdk";
+```ts TypeScript
+import { createClient, isWaitTimeoutError, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
 
-// run() creates the job and waits for it to finish.
-const job = await client.jobs.run({
-  type: "compose",
-  params: {
-    schemaVersion: 1,
-    output: {
-      format: "mp4",
-      resolution: { width: 1080, height: 1920 },
-      fps: 30,
-    },
-    timeline: {
-      tracks: [
-        {
-          clips: [
-            {
-              asset: {
-                type: "video",
-                src: "https://cdn.rendobar.com/assets/examples/sea.mp4",
+try {
+  // run() creates the job and waits for it to finish.
+  const job = await client.jobs.run({
+    type: "compose",
+    params: {
+      schemaVersion: 1,
+      output: {
+        format: "mp4",
+        resolution: { width: 1080, height: 1920 },
+        fps: 30,
+      },
+      timeline: {
+        tracks: [
+          {
+            clips: [
+              {
+                asset: { type: "video", src: "https://cdn.rendobar.com/assets/examples/sea.mp4" },
+                start: 0,
+                length: 3,
               },
-              start: 0,
-              length: 3,
-            },
-          ],
-        },
-      ],
+            ],
+          },
+        ],
+      },
     },
-  },
-});
-
-console.log(outputUrl(job));
+  });
+  console.log(outputUrl(job));
+} catch (err) {
+  // A long render can outlast the wait. The job keeps running: wait on it again.
+  if (!isWaitTimeoutError(err)) throw err;
+  console.log("still rendering", err.jobId);
+}
 ```
 
 ```python Python
-import requests
+from rendobar import Rendobar, UntypedJob, WaitTimeoutError
 
-res = requests.post(
-    "https://api.rendobar.com/jobs",
-    headers={"Authorization": "Bearer rb_YOUR_KEY"},
-    json={
-        "type": "compose",
-        "params": {
-            "schemaVersion": 1,
-            "output": {
-                "format": "mp4",
-                "resolution": {"width": 1080, "height": 1920},
-                "fps": 30,
-            },
-            "timeline": {
-                "tracks": [
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# Compose params are untyped in the Python SDK. The API validates them.
+timeline = {
+    "schemaVersion": 1,
+    "output": {
+        "format": "mp4",
+        "resolution": {"width": 1080, "height": 1920},
+        "fps": 30,
+    },
+    "timeline": {
+        "tracks": [
+            {
+                "clips": [
                     {
-                        "clips": [
-                            {
-                                "asset": {
-                                    "type": "video",
-                                    "src": "https://cdn.rendobar.com/assets/examples/sea.mp4",
-                                },
-                                "start": 0,
-                                "length": 3,
-                            }
-                        ]
+                        "asset": {"type": "video", "src": "https://cdn.rendobar.com/assets/examples/sea.mp4"},
+                        "start": 0,
+                        "length": 3,
                     }
                 ]
-            },
-        },
+            }
+        ]
     },
+}
+
+try:
+    job = rb.jobs.run(UntypedJob("compose", timeline))
+    print(job.output.files[0].url)
+except WaitTimeoutError as err:
+    # A long render can outlast the wait. The job keeps running: wait on it again.
+    print("still rendering", err.job_id)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
 )
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	// Compose params go through CustomParams. The API validates them.
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.CustomParams{
+			Type: rendobar.JobTypeCompose,
+			Fields: map[string]any{
+				"schemaVersion": 1,
+				"output": map[string]any{
+					"format":     "mp4",
+					"resolution": map[string]any{"width": 1080, "height": 1920},
+					"fps":        30,
+				},
+				"timeline": map[string]any{
+					"tracks": []any{
+						map[string]any{
+							"clips": []any{
+								map[string]any{
+									"asset":  map[string]any{"type": "video", "src": "https://cdn.rendobar.com/assets/examples/sea.mp4"},
+									"start":  0,
+									"length": 3,
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}, nil)
+	var timeout *rendobar.WaitTimeoutError
+	if errors.As(err, &timeout) {
+		// A long render can outlast the wait. The job keeps running: wait on it again.
+		fmt.Println("still rendering", timeout.JobID)
+		return
+	}
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL)
+}
 ```
 
 ```bash cURL
