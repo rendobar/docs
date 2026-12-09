@@ -147,7 +147,7 @@ fmt.Println(job.Status()) // complete
 ```
 
 ```bash cURL
-# Poll every 2 seconds until the job is terminal: complete, failed or cancelled.
+# Poll every 2 seconds until the job is terminal: complete, failed or cancelled. Needs jq.
 while :; do
   job=$(curl -s https://api.rendobar.com/jobs/job_abc123 \
     -H "Authorization: Bearer rb_YOUR_KEY")
@@ -192,6 +192,7 @@ if job.Complete != nil && job.Complete.Output.File != nil {
 ```
 
 ```bash cURL
+# Read the signed URL from the finished job (needs jq), then download it.
 url=$(curl -s https://api.rendobar.com/jobs/job_abc123 \
   -H "Authorization: Bearer rb_YOUR_KEY" | jq -r '.data.output.file.url')
 curl -o output.mp4 "$url"
