@@ -89,7 +89,7 @@ Because the submit gate checks `balance > 0` rather than an estimate, a single l
 
 `compose` bills per second of the video you get back, at \$0.04 per minute of output on every plan, with a 15-second minimum per render. Frame size and animated graphics do not change the rate. Plans differ in what they can render. 1440p needs Pro, 4K and 60 fps need Studio or Max, and a video above your plan returns `403 PLAN_LIMIT` before it renders. An enterprise plan carries its own contract rate. Email `hello@rendobar.com`.
 
-A compose render that fails on Rendobar's side is free. When the failure may come from your input, such as the render tool exiting on a bad file, it pays for the compute it used at 2x. `POST /compose/validate` returns the price before you render. Full detail: [compose pricing](/jobs/compose/pricing).
+A compose render that fails on Rendobar's side is free. Any other failed render, such as a source file that will not decode or a render that runs past its job timeout (`JOB_TIMEOUT`), pays its compute plus a small per-job fee, at 2x. `POST /compose/validate` returns the price before you render. Full detail: [compose pricing](/jobs/compose/pricing).
 
 If your balance is at or below zero when you submit:
 
