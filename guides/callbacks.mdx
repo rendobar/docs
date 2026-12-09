@@ -11,19 +11,71 @@ A callback attaches a completion hook to one [job](/concepts/job). You pass `cal
 
 ## How do I attach a callback?
 
-Add a `callback` object to `client.jobs.create(...)`. The only required field is `url`.
+Add a `callback` object when you create the job. The only required field is `url`.
 
-```ts
+<CodeGroup>
+
+```ts TypeScript
 import { createClient } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: process.env.RENDOBAR_API_KEY });
 
 await client.jobs.create({
   type: "ffmpeg",
-  params: { command: "ffmpeg -i input.mp4 -t 1 output.mp4" },
+  params: { command: "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -t 1 output.mp4" },
   callback: { url: "https://your-app.example.com/rb/job_a1b2c3d4" },
 });
 ```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar()  # reads RENDOBAR_API_KEY
+
+rb.jobs.create(
+    {
+        "type": "ffmpeg",
+        "params": {"command": "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -t 1 output.mp4"},
+    },
+    callback={"url": "https://your-app.example.com/rb/job_a1b2c3d4"},
+)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New() // reads RENDOBAR_API_KEY
+
+	_, err := rb.Jobs.Create(context.Background(), rendobar.CreateParams{
+		Params:   rendobar.FfmpegParams{Command: "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -t 1 output.mp4"},
+		Callback: &rendobar.Callback{URL: "https://your-app.example.com/rb/job_a1b2c3d4"},
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+```bash cURL
+curl -X POST https://api.rendobar.com/jobs \
+  -H "Authorization: Bearer $RENDOBAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "ffmpeg",
+    "params": { "command": "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -t 1 output.mp4" },
+    "callback": { "url": "https://your-app.example.com/rb/job_a1b2c3d4" }
+  }'
+```
+
+</CodeGroup>
 
 | Field | Type | Purpose |
 |---|---|---|
@@ -113,21 +165,44 @@ The waiting Workflow is the same as Shape A. It calls `waitForEvent({ type: "rb-
 
 ## How do I secure a callback?
 
-Callbacks are unsigned by default because the URL itself is the capability. Set `callback.verify: true` to sign the POST, then check it on your receiver. The signature is the same HMAC-SHA256 scheme as webhooks, over `${timestamp}.${body}`, and the SDK ships the same verifier.
+Callbacks are unsigned by default because the URL itself is the capability. Set `callback.verify: true` to sign the POST, then check it on your receiver. The signature is the same HMAC-SHA256 scheme as webhooks, over `${timestamp}.${body}`, so each SDK's webhook verifier checks it.
 
-```ts
+<CodeGroup>
+
+```ts TypeScript
 import { verifyCallback } from "@rendobar/sdk/webhooks";
 
 // Raw body (a string, not parsed JSON) plus the request headers.
-const ok = await verifyCallback(rawBody, req.headers, process.env.CALLBACK_SECRET);
+const ok = await verifyCallback(rawBody, req.headers, process.env.CALLBACK_SECRET ?? ""); // unset never verifies
 if (!ok) throw new Error("invalid signature");
 ```
 
-`verifyCallback` is the same function as `verifyWebhook`. Fetch the organization callback signing secret once and store it in your secret manager.
+```python Python
+import os
 
-```ts
-// GET /orgs/current/callback-secret -> { data: { secret: "cbsec_..." } }
-const { data } = await client.orgs.getCallbackSecret();
+from rendobar.webhooks import verify
+
+# Raw body (bytes, not parsed JSON) plus the request headers.
+if not verify(raw_body, headers, os.environ["CALLBACK_SECRET"]):
+    raise ValueError("invalid signature")
+```
+
+```go Go
+// Raw body (bytes, not parsed JSON) plus the request headers.
+if !webhooks.Verify(body, r.Header, os.Getenv("CALLBACK_SECRET")) {
+	http.Error(w, "invalid signature", http.StatusUnauthorized)
+	return
+}
+```
+
+</CodeGroup>
+
+`verifyCallback` is the same function as `verifyWebhook`. A receiver in any other language uses the [manual check](/guides/webhooks#verify-without-an-sdk). Fetch the organization callback signing secret once and store it in your secret manager. The SDKs don't wrap this call, so use the API directly. It needs a key with the `webhooks:write` scope.
+
+```bash
+curl https://api.rendobar.com/orgs/current/callback-secret \
+  -H "Authorization: Bearer rb_YOUR_KEY"
+# { "data": { "secret": "cbsec_..." } }
 ```
 
 Rotate the secret with `POST /orgs/current/callback-secret/rotate`. Reach for signing when the callback lands on an endpoint you own and you want to prove the POST came from Rendobar. For Shape B, where you already authenticate to Cloudflare through `callback.headers`, signing usually adds nothing.

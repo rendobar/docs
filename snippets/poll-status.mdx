@@ -42,7 +42,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if job.Complete != nil {
+	if job.Complete != nil && job.Complete.Output.File != nil {
 		fmt.Println(job.Status(), job.Complete.Output.File.URL)
 	}
 }
