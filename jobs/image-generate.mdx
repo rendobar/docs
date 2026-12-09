@@ -5,6 +5,7 @@ description: "Generate a webp image from a text prompt on hosted diffusion model
 icon: "image"
 keywords: ["image generation api", "text to image api", "flux api", "qwen image api", "ai image api", "diffusion api", "generate image from prompt", "webp image api", "text to image rest api"]
 canonical: "https://rendobar.com/docs/jobs/image-generate"
+tag: "Live"
 ---
 
 `image.generate` turns a text prompt into an image on a hosted diffusion model. Ask for a tier and the platform picks the model, or pin an exact model id to reach its own controls. The result is a webp file returned as a signed URL, the same async job shape as everything else on Rendobar.
@@ -82,7 +83,7 @@ No `inputs` are needed. The prompt is the whole request. Every generation job is
 
 ## What does an image job return?
 
-A completed job carries a single webp file in `output.file`. `output.data` is `null`, because generation writes a file rather than computing an answer.
+A completed job carries a single webp file in `output.file`. `output.data` is `null`, because generation writes a file rather than computing an answer. One job makes one image, so `output.files` always holds exactly that file. For several variations, submit one job per seed.
 
 ```json
 {
@@ -93,16 +94,18 @@ A completed job carries a single webp file in `output.file`. `output.data` is `n
     "type": "image",
     "size": 512000,
     "sha256": "9f2c41d0b7a3e5f48c1d6e02a97b3c5f1e8d4a60b2c7f9e3d5a1b8c4e6f0a41e",
-    "meta": { "format": "webp", "width": 1024, "height": 1024 }
+    "meta": { "format": "webp", "width": 1024, "height": 1024, "seed": 1234567 }
   },
   "files": [
-    { "url": "https://api.rendobar.com/dl/job_abc123?token=<token>", "path": "output.webp", "type": "image", "size": 512000, "meta": { "format": "webp", "width": 1024, "height": 1024 } }
+    { "url": "https://api.rendobar.com/dl/job_abc123?token=<token>", "path": "output.webp", "type": "image", "size": 512000, "sha256": "9f2c41d0b7a3e5f48c1d6e02a97b3c5f1e8d4a60b2c7f9e3d5a1b8c4e6f0a41e", "meta": { "format": "webp", "width": 1024, "height": 1024, "seed": 1234567 } }
   ],
   "expiresAt": 1735689600000
 }
 ```
 
-The real dimensions are in `output.file.meta`. Each model snaps your requested `width` and `height` to a size it can render, so the returned image can differ from what you asked for. The full [output shape](/concepts/job#the-output) is the same for every job type.
+The real dimensions are in `output.file.meta`. Each model snaps your requested `width` and `height` to a size it can render, so the returned image can differ from what you asked for. `meta.seed` is the seed the model used, a random one when you sent none. Send it back as `seed` to reproduce the image. The full [output shape](/concepts/job#the-output) is the same for every job type.
+
+The job itself carries a top-level `model` field with the exact model id that ran. When you ask for a tier, `model` and `params.model` both show the id the tier resolved to.
 
 ## Can I watch it render? {#watch-it-render}
 
@@ -182,14 +185,14 @@ The three tiers map to these models today. Aliases can be re-pointed as the cata
 | Tier | Model | Price | Controls when pinned | Best for |
 |---|---|---|---|---|
 | `economy` (default) | `flux-2-klein-4b` | `$` | prompt only | Drafts and fast iteration at the lowest cost |
-| `standard` | `z-image-turbo` | `$$` | steps (8 to 12) | Everyday images at turbo speed |
-| `premium` | `qwen-image-2512` | `$$$$` | steps, guidance, negative prompt | Highest fidelity with full control |
+| `standard` | `z-image-turbo` | `$$` | steps (8 to 12, default 9) | Everyday images at turbo speed |
+| `premium` | `qwen-image-2512` | `$$$$` | steps (20 to 50, default 50), guidance, negative prompt | Highest fidelity with full control |
 
 You can also pin a model that no tier points at:
 
 | Model | Price | Controls | Best for |
 |---|---|---|---|
-| `flux-2-dev` | `$$$$` | steps (10 to 50), guidance | FLUX.2 quality with guidance control |
+| `flux-2-dev` | `$$$$` | steps (10 to 50, default 50), guidance | FLUX.2 quality with guidance control |
 
 <Info>
 `Price` is the model's `priceTier`, a relative comparison from `$` to `$$$$`. It is not a per-image charge. Jobs bill on the compute they actually use, cost-plus, so a slower model on a bigger GPU costs more per image. See [credits and billing](/concepts/credits).
@@ -224,19 +227,19 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
 </ParamField>
 
 <ParamField body="width" type="integer">
-  Requested output width in pixels, up to 4096. Snapped to what the model can render. The real size comes back in `output.file.meta`.
+  Requested output width in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render. The real size comes back in `output.file.meta`.
 </ParamField>
 
 <ParamField body="height" type="integer">
-  Requested output height in pixels, up to 4096. Snapped to what the model can render.
+  Requested output height in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render.
 </ParamField>
 
 <ParamField body="seed" type="integer">
-  A fixed seed makes the result reproducible. Omit it for a fresh random image each time.
+  A fixed seed makes the result reproducible. Omit it for a fresh random image each time. The seed used comes back in `output.file.meta.seed`.
 </ParamField>
 
 <ParamField body="enhancePrompt" type="boolean">
-  Rewrite the prompt for the model before generating. Off by default on every model in the catalog today. The default is per model (`enhanceDefault` in [`GET /models`](#discover-models)), so omit it to keep whatever the model ships with.
+  Rewrite the prompt for the model before generating. Off by default on every model in the catalog today. The default is per model (`enhanceDefault` in [`GET /models`](#discover-models)), so omit it to keep whatever the model ships with. When the prompt is rewritten, the job's `params.prompt` holds the new prompt and `params.promptOriginal` holds yours.
 </ParamField>
 
 <ParamField body="steps" type="integer">
@@ -283,7 +286,13 @@ Read `tier` to group models, `priceTier` to sort them by cost, and `underReview`
 
 ## Errors
 
-A bad request fails on `POST /jobs` before anything is billed. An unknown model id, or a control the resolved model does not support, returns `VALIDATION_ERROR`. After the job starts, failures carry the standard [error](/support/errors) shape.
+A bad request fails on `POST /jobs` before anything is billed. An unknown model id, a model under review, or a control the resolved model does not support returns `VALIDATION_ERROR`. After the job starts, failures carry the standard [error](/support/errors) shape:
+
+| Code | When |
+|---|---|
+| `VALIDATION_ERROR` | The model refused the request when it ran. The message says what to change |
+| `GENERATION_FAILED` | The model failed while generating |
+| `RUNNER_TIMEOUT` | Generation ran past its time budget and was stopped. Not charged |
 
 ## See also
 
