@@ -63,6 +63,46 @@ if isinstance(job, JobComplete):
     print(job.output.files[0].url)
 ```
 
+```go Go
+// go get github.com/rendobar/rendobar-go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+	ctx := context.Background()
+
+	created, err := rb.Jobs.Create(ctx, rendobar.CreateParams{
+		Params: rendobar.FfmpegParams{
+			Command: "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
+		},
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	job, err := rb.Jobs.Wait(ctx, created.ID, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if job.Complete != nil {
+		fmt.Println(job.Complete.Output.File.URL)
+	}
+}
+```
+
+```bash CLI
+# curl -fsSL https://rendobar.com/install.sh | sh && rb login
+rb ffmpeg --url-only -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4
+```
+
 ```bash cURL
 curl -X POST https://api.rendobar.com/jobs \
   -H "Authorization: Bearer rb_YOUR_KEY" \
@@ -77,7 +117,7 @@ curl -X POST https://api.rendobar.com/jobs \
 
 </CodeGroup>
 
-The [TypeScript](/sdk) and [Python](/sdk/python) SDKs wait for the job for you, so with them you can skip to step 4. Put input URLs directly in `-i` flags. The output format is inferred from the trailing filename (`output.mp4` → MP4).
+The [TypeScript](/sdk), [Python](/sdk/python) and [Go](/sdk/go) SDKs and the [CLI](/cli) wait for the job for you, so with them you can skip to step 4. Put input URLs directly in `-i` flags. The output format is inferred from the trailing filename (`output.mp4` → MP4).
 
 Response:
 
