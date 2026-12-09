@@ -1,18 +1,19 @@
 ---
 title: "Run any FFmpeg command"
 sidebarTitle: "FFmpeg"
-description: "Run any FFmpeg command in the cloud with ~120 whitelisted flags, sandboxed execution, and a signed output URL."
+description: "Run any FFmpeg command in the cloud as written, on CPU or NVIDIA GPUs, in a sandbox. Every file it writes comes back with a signed download URL."
 icon: "terminal"
-keywords: ["ffmpeg api", "ffmpeg in cloud", "ffmpeg command api", "ffmpeg sandboxed execution", "ffmpeg flags whitelist", "ffmpeg rest api", "ffmpeg api reference"]
+keywords: ["ffmpeg api", "ffmpeg in cloud", "ffmpeg command api", "ffmpeg sandboxed execution", "ffmpeg gpu api", "ffmpeg rest api", "ffmpeg api reference"]
 canonical: "https://rendobar.com/docs/jobs/ffmpeg"
+tag: "Live"
 ---
 
-You write the FFmpeg command. Rendobar downloads inputs, runs the command in an isolated container, returns a signed download URL. Same syntax you would run locally.
+You write the FFmpeg command. Rendobar downloads inputs, runs your command as written on FFmpeg 9.0 in an isolated container, and returns a signed download URL for every file it writes. Same syntax you would run locally.
 
 The `inputs` map stages source files into the working directory by name. The command references them by bare name, and inline `-i` URLs also work.
 
 <Info>
-**Accepts:** video, audio, image
+**Accepts:** any file your command reads: video, audio, images, subtitles, fonts, LUTs, concat lists or data files.
 </Info>
 
 <Tip>
@@ -69,12 +70,12 @@ curl -X POST https://api.rendobar.com/jobs \
 
 ## How does an FFmpeg job run?
 
-1. **Validate**: command parsed against 8 security layers (flag whitelist, format/filter blocklists)
-2. **Download**: input URLs pulled to a sandboxed runner
+1. **Validate**: at submit, the command is parsed and checked against the [sandbox rules](#how-is-a-command-sandboxed). A rejected command never becomes a job.
+2. **Download**: every input URL (after `-i`, or in a `subtitles=`, `movie=` or `fontfile=` option) and every `inputs` file is staged into the job's folder
 3. **Substitute**: URLs replaced with local paths in the FFmpeg command
-4. **Execute**: FFmpeg runs in an isolated container with network disabled
-5. **Upload**: output goes to R2
-6. **Return**: signed `output.file.url` available via `GET /jobs/{id}`
+4. **Execute**: FFmpeg runs your arguments as written in an isolated container with network disabled
+5. **Upload**: every file the command wrote is stored
+6. **Return**: signed `output.file.url` and `output.files` available via `GET /jobs/{id}`
 
 ## What can I use as an input?
 
@@ -91,17 +92,20 @@ Most commands put the source URL straight in the command and skip `inputs` entir
 
 Reach for the `inputs` map only when a file cannot go inline: a file a filter reads by name (see below), inline text you do not want to host, an already-uploaded asset, or when you need a stable filename. Each key is a filename staged under that exact name, and the command references it by bare name.
 
-A value can be one of three shapes:
+A value can be one of four shapes:
 
 | Value | Use it for |
 |---|---|
 | `"https://..."` | A remote file. Shorthand for `{ "url": "..." }` |
 | `{ "url": "https://..." }` | A remote file, explicit form |
 | `{ "content": "...text..." }` | Inline text you do not want to host (≤64 KB) |
+| `{ "job": "job_..." }` | The output of a job you already ran |
 
 A file you already uploaded is referenced by its **content URL**: the `url`
 returned by the uploads endpoint, like `https://api.rendobar.com/assets/asset_abc123/content`.
-Pass it like any other URL.
+Pass it like any other URL. `storage://` and `asset://` references work wherever a URL does.
+
+Names like `__input_0` are reserved for URLs written directly after `-i`. Pick any other filename for your keys.
 
 ```json
 {
@@ -118,7 +122,7 @@ Pass it like any other URL.
 
 ### Auxiliary files read by a filter
 
-Some files are not passed as `-i` arguments. Filters like `subtitles=`, `lut3d=`, and `drawtext fontfile=`, and the lists read by the `concat` demuxer, read a file by name from the working directory. Provide those through `inputs` so they are staged before the command runs.
+Some files are not passed as `-i` arguments. A URL in a `subtitles=`, `movie=` or `fontfile=` option is downloaded with your other inputs, so `-vf "subtitles='https\://example.com/subs.srt'"` works as written. Other filters, like `lut3d=`, and the lists read by the `concat` demuxer, read a file by name from the working directory. Provide those through `inputs` so they are staged before the command runs.
 
 This burns a subtitle track that lives only in the request, with no file to host:
 
@@ -152,79 +156,56 @@ This burns a subtitle track that lives only in the request, with no file to host
     <ResponseField name="content" type="object">
       `{ "content": "...text..." }`. Inline text staged verbatim, up to 64 KB. For subtitles, `concat` lists, and LUTs with nothing to host.
     </ResponseField>
+    <ResponseField name="job" type="object">
+      `{ "job": "job_..." }`. The output of a completed job in your workspace.
+    </ResponseField>
     <ResponseField name="uploaded file" type="string">
       A file you already uploaded is referenced by its content URL: the `url` returned by the uploads endpoint, like `https://api.rendobar.com/assets/asset_abc123/content`. Pass it like any other URL string.
     </ResponseField>
   </Expandable>
 
-  Filters that read a file by name (`subtitles=`, `lut3d=`, `drawtext fontfile=`, `concat` lists) must get that file through `inputs`. They are not `-i` arguments. See [Input sources](#what-can-i-use-as-an-input).
+  Filters that read a file by name (`lut3d=`, `concat` lists) must get that file through `inputs`. They are not `-i` arguments. A URL in `subtitles=`, `movie=` or `fontfile=` is downloaded for you. See [Input sources](#what-can-i-use-as-an-input).
 </ParamField>
 
 <ParamField body="command" type="string" required>
-  Real FFmpeg command starting with `ffmpeg`. Input URLs go in `-i` positions, or reference staged `inputs` files by name.
-</ParamField>
-
-<ParamField body="outputFormat" type="enum" default="inferred">
-  Container format. Inferred from the trailing filename if omitted. One of: `mp4`, `mkv`, `webm`, `mov`, `avi`, `ts`, `gif`, `png`, `jpg`, `mp3`, `wav`, `flac`, `ogg`, `aac`, `opus`, `m4a`, `srt`, `vtt`.
+  Real FFmpeg command, up to 16,384 characters. The leading `ffmpeg` is optional. Input URLs go in `-i` positions, or reference staged `inputs` files by name. The command needs at least one `-i`. The output format comes from your filename or `-f`, as it does locally.
 </ParamField>
 
 <ParamField body="timeout" type="integer">
-  Max execution time in seconds. Defaults to your plan's full job budget (Free 1 hour, Pro and Studio 9 hours), so you only set this when you want a job to fail sooner. Asking for more than your plan allows is rejected at submit with `PLAN_LIMIT`.
+  Max execution time in seconds. Defaults to your plan's job time limit (see [plan limits](/support/limits)), so you only set this when you want a job to fail sooner. The clock covers the whole job, downloads and upload included. Asking for more than your plan allows is rejected at submit with `403 PLAN_LIMIT`.
 </ParamField>
 
 <ParamField body="compute" type="enum" default="auto">
   Which machine class runs the job. One of `auto`, `cpu`, `gpu`.
 
-  - `auto` (default): a command using an NVENC or CUDA encoder, like `h264_nvenc`, routes to a GPU. Everything else runs on CPU. You do not set anything.
+  - `auto` (default): a command using an NVENC or CUDA encoder, decoder or filter, like `h264_nvenc` or `-hwaccel cuda`, routes to a GPU. So does a job that names a `gpu` card. Everything else runs on CPU. You do not set anything.
   - `gpu`: force a GPU machine.
-  - `cpu`: force a CPU machine. A command that calls an NVENC encoder is rejected with `VALIDATION_ERROR`.
+  - `cpu`: force a CPU machine. A command that uses NVENC or CUDA, or a request that also sets `gpu`, is rejected with `VALIDATION_ERROR`.
 
-  GPU jobs run the hardware encoders `h264_nvenc`, `hevc_nvenc`, and `av1_nvenc` on NVIDIA GPUs, billed per second. `gpu` and `auto`-routed GPU jobs **require a paid plan**. A GPU job on the Free plan returns `403 PLAN_LIMIT`. `cpu` and `auto` work on every plan. See [GPU acceleration](#can-i-use-gpu-acceleration).
+  GPU jobs run the hardware encoders `h264_nvenc`, `hevc_nvenc`, and `av1_nvenc` on NVIDIA GPUs, billed per second. `gpu` and `auto`-routed GPU jobs **require a paid plan**. A GPU job on the Free plan returns `403 PLAN_LIMIT`. `cpu` and `auto` work on every plan. A CPU job gets up to 8 cores on Free, 16 on Pro, 32 on Studio and 64 on Max. See [GPU acceleration](#can-i-use-gpu-acceleration).
 </ParamField>
 
 <ParamField body="gpu" type="enum">
-  The GPU card the job starts on. One of `l4`, `l40s`, `rtx-pro-6000`. Leave it out and the job runs on the first card that is free. If the named card has no capacity, the job runs on another card and bills at that card's rate. Which cards you can name depends on your plan. See [Choose the GPU card](#choose-the-gpu-card).
+  The GPU card the job starts on. One of `l4`, `l40s`, `rtx-pro-6000`. Leave it out and the job runs on the first card that is free. If the named card has no capacity, the job runs on another card and bills at that card's rate. Which cards you can name depends on your plan (`limits.gpuCards` on `GET /account/capabilities`). See [Choose the GPU card](#choose-the-gpu-card).
 </ParamField>
 
 ## Can I validate a command without running it?
 
-Free, no auth:
+There is no separate validation endpoint. `POST /jobs` checks the command before it creates a job: a command that breaks a [sandbox rule](#how-is-a-command-sandboxed), has no `-i`, or reads a name that is neither a URL nor one of your `inputs` returns `400 VALIDATION_ERROR` with the reason, and nothing is charged.
 
-```bash
-curl -X POST https://api.rendobar.com/ffmpeg/validate \
-  -H "Content-Type: application/json" \
-  -d '{ "command": "ffmpeg -i video.mp4 -vf scale=1280:720 output.mp4" }'
-```
-
-Returns `{ data: { valid: true, args: [...], inferredOutputFormat: "mp4" } }` or `{ data: { valid: false, error: "..." } }`.
+Mistakes FFmpeg itself catches, like an unknown option or encoder, surface when the command runs, and the job is billed for the seconds it ran. To try a new command cheaply, run it with `-t 5` first and drop the flag once it passes.
 
 ## Which flags are allowed?
 
-~120 whitelisted flags. Common ones:
+Any flag FFmpeg accepts. Rendobar refuses only what would reach outside the sandbox, listed under [How is a command sandboxed?](#how-is-a-command-sandboxed). Stream specifiers like `-c:v:0`, `-f lavfi` sources, image sequences, `-pattern_type glob`, the `concat:` protocol and two-pass log files all work as they do locally.
 
-| Flag | Purpose |
-|---|---|
-| `-i` | Input file |
-| `-f` | Force format |
-| `-c:v`, `-c:a` | Video / audio codec (stream specifiers like `-c:v:0` work) |
-| `-vf`, `-af` | Video / audio filter |
-| `-filter_complex` | Complex filter graph |
-| `-map` | Stream mapping |
-| `-ss`, `-t` | Seek position, duration |
-| `-r`, `-s` | Frame rate, resolution |
-| `-b:v`, `-b:a` | Video / audio bitrate |
-| `-crf`, `-preset` | Quality + preset |
-| `-an`, `-vn` | Disable audio / video |
-| `-y` | Overwrite output |
-| `-movflags`, `-strict` | Container flags, strict standards |
-
-Unrecognised flags are rejected before dispatch with `VALIDATION_ERROR`.
+An option FFmpeg does not recognise is not rejected at submit. The job fails when FFmpeg runs, with FFmpeg's own error in `error.message`.
 
 ## Can I use GPU acceleration?
 
 Your jobs run on CPU-powered or GPU-powered machines. `compute` defaults to `auto`, so a command that uses an NVENC encoder routes to a GPU on its own. You do not send anything.
 
-Switch one flag to move an encode to the hardware encoder. The GPU path runs `h264_nvenc`, `hevc_nvenc`, and `av1_nvenc` on NVIDIA L4, L40S or RTX PRO 6000 GPUs, several times faster than software `libx264` at the same resolution.
+Switch one flag to move an encode to the hardware encoder. The GPU path runs `h264_nvenc`, `hevc_nvenc`, and `av1_nvenc` on NVIDIA L4, L40S or RTX PRO 6000 GPUs. A GPU speeds up the encode. Most filters still run on the CPU.
 
 <CodeGroup>
 
@@ -238,7 +219,7 @@ ffmpeg -i input.mp4 -c:v h264_nvenc -preset p5 -cq 23 output.mp4
 
 </CodeGroup>
 
-Set `compute` only to force a choice. `gpu` pins the job to a GPU. `cpu` pins it to CPU and rejects an NVENC command with `VALIDATION_ERROR`.
+Set `compute` only to force a choice. `gpu` pins the job to a GPU. `cpu` pins it to CPU and rejects an NVENC or CUDA command with `VALIDATION_ERROR`.
 
 ```json
 {
@@ -273,23 +254,28 @@ A GPU job runs on the first card that is free, smallest first. Set `gpu` to name
 
 If the card you name has no capacity, the job runs on another card, so it never waits on one model. You pay for the card it ran on. A card above your plan returns `403 PLAN_LIMIT`.
 
-GPU jobs require a paid plan and bill per second at GPU rates. A GPU job on the Free plan returns `403 PLAN_LIMIT`. CPU jobs run on every plan.
+GPU jobs require a paid plan and bill per second at the rate of the card they ran on. A GPU job on the Free plan returns `403 PLAN_LIMIT`. CPU jobs run on every plan.
 </Info>
 
 ## How is a command sandboxed?
 
 Every command is validated before it runs, then executed in an isolated, network-restricted sandbox.
 
-- **Flag allowlist.** Only known-safe flags pass. Anything unrecognised is rejected with `VALIDATION_ERROR` before dispatch.
-- **No reads through filters.** Filters and formats that read from disk, fetch over the network, or run external code are blocked.
-- **Path containment.** Inputs are limited to the files you provide. Path traversal and access to system paths are rejected.
+Everything except the rules below runs as written. A command that breaks one is rejected at submit with `400 VALIDATION_ERROR`, and the message names what to remove.
+
+- **No shell.** FFmpeg runs directly, so pipes, redirects, `&&` and `#` comments are refused. FFmpeg's log comes back with the job.
+- **No network from the command.** A URL works after `-i` or in a `subtitles=`, `movie=` or `fontfile=` option, and Rendobar downloads it before FFmpeg starts. Any other network address is refused, as are `-protocol_whitelist`, `-protocol_blacklist` and options that set protocol lists or format options.
+- **No options read from a file.** `-filter_script`, `-filter_complex_script` and `-/option file` are refused. Write the filter graph in the command (`-vf`, `-af` or `-filter_complex`).
+- **Path containment.** Every file the command reads or writes is a name relative to the job's folder. Absolute paths and `..` are refused.
 - **Sandboxed execution.** Each job runs in an isolated container with a clean environment, restricted I/O, and no ambient network access.
 
 ## What does it cost and when does it time out?
 
-Priced per compute second from your [credit balance](/concepts/credits), the wall-clock time FFmpeg ran, excluding file transfer.
+Billed per second from your [credit balance](/concepts/credits) for the time the job holds a machine, including downloading your inputs and uploading the outputs. Time spent waiting in the queue is free.
 
-Plan job budgets: 5 minutes (Free), 30 minutes (Pro), 2 hours (Studio), 9 hours (Max). That is a bound on processing time, not on how long your output can be. See [plan limits](/support/limits) for the full table. A job that runs past its budget fails with `JOB_TIMEOUT` and is billed for the compute it used. A job a runner accepted but never started fails with `RUNNER_TIMEOUT` and is not charged.
+A GPU job bills per second at the rate of the card it ran on, plus the CPU and memory it used above the machine's minimum and the bytes it sent out, which is mostly your output on its way to storage. The first job on a newly started GPU machine also pays about 45 seconds of GPU time for start-up and idle time. [Pricing](https://rendobar.com/pricing/) has the rates.
+
+Plan job budgets: 5 minutes (Free), 30 minutes (Pro), 2 hours (Studio), 9 hours (Max). The clock starts when the job starts, so downloads and the upload count. It is not a limit on how long your output can be. See [plan limits](/support/limits) for the full table. A job that runs past its budget fails with `JOB_TIMEOUT` and is billed for the compute it used. A job a runner accepted but never started fails with `RUNNER_TIMEOUT` and is not charged.
 
 ## Examples
 
@@ -343,14 +329,14 @@ The filenames your command writes define the output. You get back every file it 
 
 Every completed job, FFmpeg or otherwise, returns the same `output` shape. [Job output](/concepts/job#the-output) documents it in full. The short version:
 
-- `output.data`: the computed answer (a probe result, a transcript). `null` for FFmpeg jobs, which only write files.
+- `output.data`: the computed answer (a probe result, a transcript). `null` for an FFmpeg job that writes a file. A command that writes none, like `-af volumedetect -f null -`, completes with FFmpeg's log in `output.data.log` and an empty `output.files`.
 - `output.file`: the headline result you play or download, one file or a stream manifest. `null` for pure file sets.
 - `output.files`: every file the job produced, the complete list.
 - `output.expiresAt`: Unix ms when the URLs expire, present when `files` is non-empty.
 
-Each file is `{ url, path, type, size, meta? }`. The `type` is an open enum: `video`, `image`, `audio`, `captions`, `playlist`, `data`, or `other`. Tolerate values you do not recognise.
+Each file is `{ url, path, type, size, sha256, meta? }`. The `type` is an open enum: `video`, `image`, `audio`, `captions`, `playlist`, `data`, or `other`. Tolerate values you do not recognise.
 
-A command that writes one file sets `output.file` to that file, and `output.files` to a list of one:
+A command that writes one file sets `output.file` to that file, under the name you wrote, and `output.files` to a list of one:
 
 ```json
 {
@@ -383,7 +369,9 @@ A command that writes one file sets `output.file` to that file, and `output.file
 }
 ```
 
-`sha256` is the SHA-256 of the output file. To confirm a download or a delivered copy, hash it with `sha256sum` and compare the result with `output.file.sha256`. You do not need a second job with `-f hash` to get a checksum of an output.
+Output sent to `-` (stdout) comes back as a file named `stdout`.
+
+`sha256` is the SHA-256 of the output file. To confirm a download or a delivered copy, hash it with `sha256sum` and compare the result with `output.file.sha256`. Every entry in `output.files` carries its own `sha256` too. You do not need a second job with `-f hash` to get a checksum of an output.
 
 A command that writes a stream (HLS or DASH) sets `output.file` to the manifest, typed `playlist`. Point a player at `output.file.url` directly. `output.files` carries the manifest plus every segment:
 
@@ -409,12 +397,12 @@ A command that writes a stream (HLS or DASH) sets `output.file` to the manifest,
         "path": "master.m3u8",
         "type": "playlist",
         "size": 412,
-        "sha256": null
+        "sha256": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
       },
       "files": [
-        { "url": "https://api.rendobar.com/v/job_abc123/<token>/master.m3u8", "path": "master.m3u8", "type": "playlist", "size": 412, "sha256": null },
-        { "url": "https://api.rendobar.com/v/job_abc123/<token>/seg_000.ts", "path": "seg_000.ts", "type": "video", "size": 1048576, "sha256": null },
-        { "url": "https://api.rendobar.com/v/job_abc123/<token>/seg_001.ts", "path": "seg_001.ts", "type": "video", "size": 1041203, "sha256": null }
+        { "url": "https://api.rendobar.com/v/job_abc123/<token>/master.m3u8", "path": "master.m3u8", "type": "playlist", "size": 412, "sha256": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550" },
+        { "url": "https://api.rendobar.com/v/job_abc123/<token>/seg_000.ts", "path": "seg_000.ts", "type": "video", "size": 1048576, "sha256": "a7f1c2e94b3d58e06f2a91c47d8b3e5f10c6a2d9e4b7f83a5c1d06e29b4f7a3c" },
+        { "url": "https://api.rendobar.com/v/job_abc123/<token>/seg_001.ts", "path": "seg_001.ts", "type": "video", "size": 1041203, "sha256": "5e2d8a1f93c47b06d1e5a8f2c94b37e0a6d1f8c25b9e4a73d0c6f1b8e2a95d47" }
       ],
       "expiresAt": 1735689600000
     }
@@ -422,7 +410,7 @@ A command that writes a stream (HLS or DASH) sets `output.file` to the manifest,
 }
 ```
 
-A command that writes an unordered set (image sequence, `-f segment`, a resolution ladder) has no single headline result. `output.file` is `null`. Read `output.files` for the list:
+A command that writes an unordered set (image sequence, `-f segment`, a resolution ladder) has no single headline result. `output.file` is `null`. Read `output.files` for the list. It shows the first 1,000 files of a larger set:
 
 ```json
 {
@@ -433,9 +421,9 @@ A command that writes an unordered set (image sequence, `-f segment`, a resoluti
       "data": null,
       "file": null,
       "files": [
-        { "url": "https://api.rendobar.com/v/job_abc123/<token>/frame_000.png", "path": "frame_000.png", "type": "image", "size": 204800, "sha256": null },
-        { "url": "https://api.rendobar.com/v/job_abc123/<token>/frame_001.png", "path": "frame_001.png", "type": "image", "size": 205120, "sha256": null },
-        { "url": "https://api.rendobar.com/v/job_abc123/<token>/frame_002.png", "path": "frame_002.png", "type": "image", "size": 203904, "sha256": null }
+        { "url": "https://api.rendobar.com/v/job_abc123/<token>/frame_000.png", "path": "frame_000.png", "type": "image", "size": 204800, "sha256": "c4e9a2f71d3b85e06a1f4c92d7b3e8a50f6c1d29e8b4a73f5d0c6e1b9a2f84d3" },
+        { "url": "https://api.rendobar.com/v/job_abc123/<token>/frame_001.png", "path": "frame_001.png", "type": "image", "size": 205120, "sha256": "8d1f6b3a2e9c4705f1a8d3c6b9e2f4a71c0d5e8b3f6a9c2d4e7b1a0f5c8d3e96" },
+        { "url": "https://api.rendobar.com/v/job_abc123/<token>/frame_002.png", "path": "frame_002.png", "type": "image", "size": 203904, "sha256": "e6b2d9f40a3c87e15d2a6f9c3b8e1d4a70f5c2e9b6d3a8f14c7e0b5d2a9f6c38" }
       ],
       "expiresAt": 1735689600000
     }
@@ -449,7 +437,7 @@ URLs expire at `output.expiresAt`. Re-fetch the job with `GET /jobs/{id}` to min
 
 ## How do I handle an error?
 
-A failed job carries an `error` object with `code`, `message`, `detail`, and `retryable`. When FFmpeg exits non-zero, `error.detail` holds the last ~2 KB of the real stderr. Fetch the job to see exactly why FFmpeg stopped.
+A failed job carries an `error` object with `code`, `message`, `detail`, and `retryable`. When FFmpeg exits non-zero, `error.message` leads with FFmpeg's first error line and `error.detail` holds the last 20 lines of the real stderr (up to 2,000 characters). Fetch the job to see exactly why FFmpeg stopped.
 
 ```json
 {
@@ -457,8 +445,8 @@ A failed job carries an `error` object with `code`, `message`, `detail`, and `re
     "id": "job_abc123",
     "status": "failed",
     "error": {
-      "code": "RUNNER_ERROR",
-      "message": "FFmpeg process exited with code 1",
+      "code": "FFMPEG_ERROR",
+      "message": "FFmpeg exited with code 1 after 1s: [in#0 @ 0x55…] Error opening input: Invalid data found when processing input",
       "detail": "[in#0 @ 0x55…] Error opening input: Invalid data found when processing input\nError opening input file clip.mp4.\n",
       "retryable": false
     }
@@ -466,10 +454,25 @@ A failed job carries an `error` object with `code`, `message`, `detail`, and `re
 }
 ```
 
-A disallowed flag is rejected before dispatch. The request fails with the error envelope, so no job is created:
+`error.code` tells you what kind of failure it was. The FFmpeg codes are a best-effort reading of its stderr, so read `error.message` for the cause:
+
+| `code` | Meaning |
+|---|---|
+| `FFMPEG_ERROR` | FFmpeg exited with an error. Read `error.message` and `error.detail` |
+| `UNSUPPORTED_CODEC` | An encoder or decoder the command names is not available |
+| `INVALID_OPTION` | An option value FFmpeg refused, such as an unknown preset |
+| `INVALID_INPUT` | An input could not be read or has no media streams |
+| `INVALID_FORMAT` | The output format does not fit the output codec |
+| `NO_OUTPUT_STREAM` | The command kept no stream, for example `-vn` on a file with no audio, or a `-map` that matches nothing |
+| `FFMPEG_KILLED` | FFmpeg was stopped, most likely because the machine ran out of memory |
+| `INPUT_FETCH_FAILED` | An input URL could not be downloaded |
+| `INPUT_TOO_LARGE` | An input is over your plan's file size limit |
+| `JOB_TIMEOUT` | The job ran past its `timeout` or your plan's job time limit |
+
+A command that breaks a sandbox rule is rejected before a job exists. The request fails with the error envelope, so nothing is charged:
 
 ```json
-{ "error": { "code": "VALIDATION_ERROR", "message": "Flag '-protocol_whitelist' is not allowed in FFmpeg commands" } }
+{ "error": { "code": "VALIDATION_ERROR", "message": "Invalid FFmpeg command: Flag not allowed: -protocol_whitelist" } }
 ```
 
 Full error catalogue: [Error codes](/support/errors).

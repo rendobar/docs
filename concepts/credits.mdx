@@ -85,7 +85,7 @@ Because the submit gate checks `balance > 0` rather than an estimate, a single l
 
 ## How is a job priced?
 
-`ffmpeg` bills per compute second, which is the wall-clock time FFmpeg ran your command, excluding upload and download. The same per-second rate applies whether the job completes successfully or fails partway through. Every job type except compose bills this way.
+`ffmpeg` bills per compute second: the time the job holds a machine, from its start through downloading the inputs, running your command and uploading the outputs. Time waiting in the queue is free. The same per-second rate applies whether the job completes successfully or fails partway through. Every job type except compose bills this way.
 
 `compose` bills per second of the video you get back, at \$0.04 per minute of output on every plan, with a 15-second minimum per render. Frame size and animated graphics do not change the rate. Plans differ in what they can render. 1440p needs Pro, 4K and 60 fps need Studio or Max, and a video above your plan returns `403 PLAN_LIMIT` before it renders. An enterprise plan carries its own contract rate. Email `hello@rendobar.com`.
 

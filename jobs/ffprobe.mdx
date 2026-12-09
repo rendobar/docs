@@ -72,7 +72,7 @@ curl -X POST "https://api.rendobar.com/jobs" \
 
 </CodeGroup>
 
-A probe is a data job. The answer lands in `output.data`, and `output.file` is `null` because nothing is written. Most probes finish in a few seconds. The SDK's `jobs.wait` polls for you; over raw HTTP, poll `GET /jobs/{id}` or subscribe with [webhooks](/guides/webhooks).
+A probe is a data job. The answer lands in `output.data`, and `output.file` is `null` because nothing is written. Most probes finish in a few seconds. The SDK's `jobs.wait` polls for you. Over raw HTTP, poll `GET /jobs/{id}` or subscribe with [webhooks](/guides/webhooks).
 
 ## What does ffprobe return?
 
@@ -86,7 +86,14 @@ Your flags are honored. Rendobar fills in only what you left out:
 
 So a bare URL returns `summary`, `format`, `streams`, and `chapters`. Name one `-show_*` yourself and it replaces the whole trio, so `-show_frames -read_intervals %+#5` comes back with `frames` and no `summary`. Pick a writer other than JSON and nothing is parsed at all: ffprobe's text lands in `output.data.stdout`.
 
-Four things are rejected with `VALIDATION_ERROR` before the job is created: `-protocol_whitelist`, `-protocol_blacklist`, shell control characters (`>`, `|`, `;`), and `-o`/`-output_file`. Output always comes back to you and is never written to a file.
+A few things are rejected with `VALIDATION_ERROR` before the job is created:
+
+- `-o` and `-output_file`. Output always comes back to you and is never written to a file.
+- Shell control characters (`>`, `>>`, `<`, `|`, `&`, `;`). No shell runs here.
+- `-protocol_whitelist`, `-protocol_blacklist` and options that set protocol lists or format options.
+- Connection options such as `-http_proxy`, `-tls_verify`, `-ca_file`, `-listen`, `-method` and `-post_data`.
+- A network address other than the input URL, and paths outside the job folder (absolute paths or `..`).
+- A command with no `http(s)://`, `storage://` or `asset://` URL, or one that names an inline `data:` URL.
 
 Rendobar reads the URL directly, so a faststart MP4 transfers only its header and a file over your plan's input limit still probes. When a server refuses range requests, the runner downloads the file first and the input limit applies.
 
@@ -152,11 +159,11 @@ Every `summary` field name is stable. Write your checks against `summary.kind` a
 ## Parameters
 
 <ParamField body="command" type="string" required>
-  A raw ffprobe command, run as written. Minimal form is the media URL on its own. The `ffprobe` prefix is optional.
+  A raw ffprobe command, run as written, up to 16,384 characters. Minimal form is the media URL on its own. The `ffprobe` prefix is optional. The URL can be `http(s)://`, `storage://` or `asset://`, and an uploaded file's content URL or a job's download link works too.
 </ParamField>
 
 <ParamField body="timeout" type="integer" default="plan maximum">
-  Max execution time in seconds. Plan caps apply, same as [FFmpeg](/jobs/ffmpeg#parameters). A probe rarely approaches it.
+  Max execution time in seconds. Defaults to your plan's job time limit, same as [FFmpeg](/jobs/ffmpeg#parameters). A value above it returns `403 PLAN_LIMIT` at submit. A probe rarely approaches it.
 </ParamField>
 
 ## How do I read the result?
@@ -188,6 +195,8 @@ Pick a non-JSON writer and you get ffprobe's text verbatim instead, with nothing
 { "stdout": "format,https://cdn.rendobar.com/assets/examples/sample.mp4,2,0,mov,mp4,m4a,3gp,3g2,mj2,...\n" }
 ```
 
+When ffprobe writes anything to stderr, such as a decoder warning, it comes back verbatim in `output.data.stderr`.
+
 `warnings` appears only when there's something to say. Each entry is `{ code, message }`, and you branch on `code`.
 
 | `code` | Meaning |
@@ -199,18 +208,21 @@ Pick a non-JSON writer and you get ffprobe's text verbatim instead, with nothing
 
 Two things are caught before a job exists, so nothing is billed: a malformed `command` (no URL, a blocked flag, a shell redirect) returns `VALIDATION_ERROR`, and a URL that resolves somewhere Rendobar won't fetch from, such as a private address, returns `INPUT_URL_BLOCKED`. Both are 400s on `POST /jobs`.
 
-A probe that fails after it starts carries `error` with `code`, `message`, `detail`, and `retryable`.
+A probe that fails after it starts carries `error` with `code`, `message`, `detail`, and `retryable`. The reason is in `message`. `detail` is `null` for ffprobe jobs.
 
 | `code` | Meaning |
 |---|---|
-| `INPUT_UNREADABLE` | The file is corrupt, or a format ffprobe can't read. Never retryable. |
-| `INPUT_FETCH_FAILED` | The URL couldn't be fetched. Check `retryable`: a 404 or an expired link is `false`, a timeout or a 5xx is `true`. |
+| `INPUT_UNREADABLE` | The file is corrupt, or a format ffprobe can't read |
+| `INPUT_FETCH_FAILED` | The URL couldn't be fetched, for example a 404, an expired link or a server that kept failing |
+| `VALIDATION_ERROR` | The command never reads the input, such as `-version`, or ffprobe rejected its options |
+
+All three report `retryable: false`: sending the same command again gives the same result.
 
 ```json
 {
   "code": "INPUT_UNREADABLE",
-  "message": "ffprobe could not read the input",
-  "detail": "Invalid data found when processing input",
+  "message": "ffprobe could not read the input: … Invalid data found when processing input",
+  "detail": null,
   "retryable": false
 }
 ```
@@ -221,7 +233,7 @@ Read `error.retryable` rather than mapping codes yourself. A file that probes bu
 
 - [Job output](/concepts/job#the-output): the output shape every job returns
 - [FFmpeg](/jobs/ffmpeg): run a command against the file you probed
-- [Compress](/jobs/compress): shrink the file you just inspected
+- [Compress](/jobs/compress): shrink the file you inspected
 - [Compose](/jobs/compose): use the probed dimensions to lay out a timeline
 - [Burn captions](/jobs/captions/burn): read the subtitle streams a probe reports
 - [Webhooks](/guides/webhooks): receive `job.completed` instead of polling
