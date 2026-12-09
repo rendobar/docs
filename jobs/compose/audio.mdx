@@ -16,7 +16,7 @@ Sound comes from `audio` clips and from the sound in `video` clips. All tracks w
 }
 ```
 
-`length: "end"` runs the music to the end of the video, however long it is.
+`length: "end"` runs the music to the end of the video, however long it is. If the file is shorter than the video, the rest of the clip is silent, and the finished job names it under `clipOverruns` in the render step.
 
 ## Levels
 
