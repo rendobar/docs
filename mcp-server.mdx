@@ -9,7 +9,7 @@ canonical: "https://rendobar.com/docs/mcp-server"
 
 The MCP server at `https://api.rendobar.com/mcp` gives an MCP client the whole platform: submit a job, upload a file, poll status, chain a completed job into the next one, and manage API keys. Connect it with one command over OAuth, no API key to copy.
 
-Overviews for each client: the [Claude](https://rendobar.com/integrations/claude/), [ChatGPT](https://rendobar.com/integrations/chatgpt/), and [Cursor](https://rendobar.com/integrations/cursor/) integration pages.
+Overviews for each client: the [Claude](https://rendobar.com/integrations/claude/), [ChatGPT](https://rendobar.com/integrations/chatgpt/), and [Cursor](https://rendobar.com/integrations/cursor/) integration pages. To give an agent you build in code the core tools, use the [agent toolkit](/sdk/agent-toolkit) for TypeScript or the [Python SDK](/sdk/python#ai-agents).
 
 ## Connect
 
@@ -188,7 +188,7 @@ The hosted server can't read your disk, so even a shell-capable agent goes throu
 
 Every other tool is the hosted server's. The local server forwards each call to `https://api.rendobar.com/mcp`, so new hosted tools reach you without an update. It lists the default toolsets plus `storage`, so `browse_storage` can find a path inside a connected bucket. Change the list with `--toolsets` or `RENDOBAR_TOOLSETS`, for example `--toolsets=all`.
 
-Get an API key at [app.rendobar.com](https://app.rendobar.com), Settings, API keys.
+Get an API key at [app.rendobar.com](https://app.rendobar.com), Settings, API keys. The server reads it from `--api-key`, then `RENDOBAR_API_KEY`, then the credentials file that [`rb login`](/cli#authenticate) writes. `--mcp-url` (or `RENDOBAR_MCP_URL`) points it at another environment.
 
 <Tabs>
 <Tab title="Claude Code">
