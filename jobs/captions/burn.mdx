@@ -1,10 +1,11 @@
 ---
 title: "Burn captions into a video"
 sidebarTitle: "Burn"
-description: "Burn subtitles into a video from an SRT, VTT, or ASS file, or auto-transcribe in any language, with full styling control."
+description: "Burn subtitles into a video from an SRT, VTT, or ASS file, or auto-transcribe in 99 languages, with full styling control."
 icon: "closed-captioning"
 keywords: ["caption.burn", "burn subtitles", "SRT", "VTT", "ASS", "hardcoded subtitles", "subtitle styling"]
 canonical: "https://rendobar.com/docs/jobs/captions/burn"
+tag: "Live"
 ---
 
 The `caption.burn` job burns subtitles permanently into a video. Provide an SRT, VTT, or ASS file as the `subtitles` input, or omit it to auto-transcribe the audio. Style the text with web-hex colors, an outline, a background box, and a position.
@@ -17,43 +18,75 @@ The `caption.burn` job burns subtitles permanently into a video. Provide an SRT,
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
 
-const job = await client.jobs.create({
+const job = await client.jobs.run({
   type: "caption.burn",
   inputs: {
     source: "https://cdn.rendobar.com/assets/examples/sample.mp4",
     subtitles: "https://cdn.rendobar.com/assets/examples/sample.srt",
   },
-  params: { fontFamily: "Inter", fontSize: 48, boxEnabled: true },
+  params: { font: "Inter", fontSize: 48, boxEnabled: true },
 });
 
-const result = await client.jobs.wait(job.id);
-console.log(outputUrl(result));
+console.log(outputUrl(job));
 ```
 
 ```python Python
-import requests
-res = requests.post(
-    "https://api.rendobar.com/jobs",
-    headers={"Authorization": "Bearer rb_live_YOUR_KEY"},
-    json={
-        "type": "caption.burn",
-        "inputs": {
-            "source": "https://cdn.rendobar.com/assets/examples/sample.mp4",
-            "subtitles": "https://cdn.rendobar.com/assets/examples/sample.srt",
-        },
-        "params": {"fontFamily": "Inter", "fontSize": 48, "boxEnabled": True},
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+job = rb.jobs.run({
+    "type": "caption.burn",
+    "inputs": {
+        "source": "https://cdn.rendobar.com/assets/examples/sample.mp4",
+        "subtitles": "https://cdn.rendobar.com/assets/examples/sample.srt",
     },
+    "params": {"font": "Inter", "font_size": 48, "box_enabled": True},
+})
+
+print(job.output.files[0].url)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
 )
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.CaptionBurnParams{
+			Font:       "Inter",
+			FontSize:   rendobar.Ptr[int64](48),
+			BoxEnabled: rendobar.Ptr(true),
+		},
+		Inputs: map[string]rendobar.Input{
+			"source":    rendobar.URL("https://cdn.rendobar.com/assets/examples/sample.mp4"),
+			"subtitles": rendobar.URL("https://cdn.rendobar.com/assets/examples/sample.srt"),
+		},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL)
+}
 ```
 
 ```bash cURL
 curl -X POST https://api.rendobar.com/jobs \
-  -H "Authorization: Bearer rb_live_YOUR_KEY" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "type": "caption.burn",
@@ -61,8 +94,10 @@ curl -X POST https://api.rendobar.com/jobs \
       "source": "https://cdn.rendobar.com/assets/examples/sample.mp4",
       "subtitles": "https://cdn.rendobar.com/assets/examples/sample.srt"
     },
-    "params": { "fontFamily": "Inter", "fontSize": 48, "boxEnabled": true }
+    "params": { "font": "Inter", "fontSize": 48, "boxEnabled": true }
   }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>
@@ -76,17 +111,17 @@ Omit `subtitles` to auto-transcribe. The spoken language is detected by default 
 </ParamField>
 
 <ParamField body="subtitles" type="string">
-  URL of an SRT, VTT, or ASS subtitle file. A provided ASS file is burned as-is, preserving its own styling. Omit to auto-transcribe the audio.
+  URL of an SRT, VTT, or ASS subtitle file, up to 5 MB. UTF-8 and UTF-16 files are both read. A provided ASS file is burned as-is, preserving its own styling, so the style parameters below don't apply to it. Omit to auto-transcribe the audio.
 </ParamField>
 
 <ParamField body="font" type="string">
-  URL of your own font file (TTF, OTF, TTC, WOFF, WOFF2). Captions render in it, and it takes priority over `fontFamily`, so you do not need to know the family name inside your own file. An uploaded asset's content URL works here.
+  URL of your own font file (TTF, OTF, TTC, WOFF, WOFF2). Captions render in it, and it takes priority over the `font` parameter, so you do not need to know the family name inside your own file. An uploaded asset's content URL works here.
 </ParamField>
 
 ## Parameters
 
 <ParamField body="language" type="enum" default="auto">
-  Spoken language for the auto-transcribe path, as an ISO-639-1 code (e.g. `en`, `es`, `ja`) or `auto` to detect. English uses a faster model. Everything else routes to multilingual transcription. Ignored when a subtitle file is provided.
+  Spoken language for the auto-transcribe path, as an ISO-639-1 code (e.g. `en`, `es`, `ja`) or `auto` to detect. 99 languages are accepted, and the [schema](https://api.rendobar.com/jobs/types/caption.burn/schema) lists every code. English uses a faster model. Everything else, `auto` included, routes to multilingual transcription. Ignored when a subtitle file is provided.
 </ParamField>
 
 <ParamField body="font" type="string" default="Inter">
@@ -98,7 +133,7 @@ Omit `subtitles` to auto-transcribe. The spoken language is detected by default 
 </ParamField>
 
 <ParamField body="fontSize" type="integer" default="48">
-  Font size in output pixels. Range 8–400.
+  Font size in output pixels. Range 8 to 400.
 </ParamField>
 
 <ParamField body="fontColor" type="string" default="#FFFFFF">
@@ -118,11 +153,11 @@ Omit `subtitles` to auto-transcribe. The spoken language is detected by default 
 </ParamField>
 
 <ParamField body="outlineWidth" type="number" default="2">
-  Outline thickness in pixels. Range 0–20.
+  Outline thickness in pixels. Range 0 to 20.
 </ParamField>
 
 <ParamField body="shadow" type="number" default="1">
-  Drop-shadow depth in pixels. Range 0–20. `0` disables the shadow.
+  Drop-shadow depth in pixels. Range 0 to 20. `0` disables the shadow.
 </ParamField>
 
 <ParamField body="boxEnabled" type="boolean" default="false">
@@ -146,18 +181,24 @@ Omit `subtitles` to auto-transcribe. The spoken language is detected by default 
 </ParamField>
 
 <ParamField body="marginV" type="integer" default="60">
-  Vertical margin in pixels. Range 0–2000.
+  Vertical margin in pixels. Range 0 to 2000.
 </ParamField>
 
 <ParamField body="marginH" type="integer" default="40">
-  Horizontal margin in pixels. Range 0–2000. Also bounds the line-wrap width.
+  Horizontal margin in pixels. Range 0 to 2000. Also bounds the line-wrap width.
 </ParamField>
 
-<ParamField body="maxCharsPerLine" type="integer">
-  Maximum characters per line on the auto-transcribe path. Range 10–80.
+<ParamField body="maxCharsPerLine" type="integer" default="42">
+  Maximum characters per line on the auto-transcribe path. Range 10 to 80. A cue holds up to two lines.
 </ParamField>
 
-Like every job, this returns the standard response. See [Job output](/concepts/job#the-output) for the shape and how to read the result.
+Like every job, this returns the standard response. The captioned video, re-encoded with H.264, is `output.file`. See [Job output](/concepts/job#the-output) for the shape and how to read the result.
+
+The job is billed from your [credit balance](/concepts/credits) for the compute it uses, and `cost` on `GET /jobs/{id}` shows the charge. It runs up to your plan's job time limit.
+
+## Errors
+
+A bad parameter, such as a color that isn't web hex or a `fontSize` out of range, returns `VALIDATION_ERROR` on `POST /jobs` before anything runs. The job itself fails with `VALIDATION_ERROR` when the subtitle file is over 5 MB, can't be parsed as SRT, VTT, or ASS, or has no cues, and when auto-transcription finds no speech. See [error codes](/support/errors).
 
 For animated word-level captions instead, see [captions.animate](/jobs/captions/animate).
 
@@ -167,4 +208,4 @@ For animated word-level captions instead, see [captions.animate](/jobs/captions/
 - [ffprobe](/jobs/ffprobe): check the subtitle streams already in a file
 - [Compose](/jobs/compose): assemble the video before you burn subtitles onto it
 - [Error codes](/support/errors): the full error catalogue
-- [Plan limits](/support/limits): duration and file-size caps per plan
+- [Plan limits](/support/limits): job time and file-size limits per plan

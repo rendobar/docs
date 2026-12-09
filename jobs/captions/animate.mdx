@@ -5,9 +5,10 @@ description: "Generate animated word-level captions from a video, with 11 style 
 icon: "closed-captioning"
 keywords: ["captions.animate", "animated captions", "auto captions", "tiktok captions", "word-level captions", "hormozi captions"]
 canonical: "https://rendobar.com/docs/jobs/captions/animate"
+tag: "Live"
 ---
 
-The `captions.animate` job returns a video with word-level animated captions burned in. Speech is automatically transcribed, segmented into timed cues, and rendered as styled subtitles burned onto the source.
+The `captions.animate` job returns a video with word-level animated captions burned in. Speech is automatically transcribed, segmented into timed cues, and rendered as styled subtitles burned onto the source. Transcription is English only. To caption another spoken language, use [caption.burn](/jobs/captions/burn).
 
 <Info>
 **Accepts:** video · **Type:** `captions.animate`
@@ -17,12 +18,12 @@ The `captions.animate` job returns a video with word-level animated captions bur
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
 
-const job = await client.jobs.create({
+const job = await client.jobs.run({
   type: "captions.animate",
   inputs: {
     source: "https://cdn.rendobar.com/assets/examples/sample.mp4",
@@ -30,26 +31,49 @@ const job = await client.jobs.create({
   params: { preset: "hormozi", mode: "balanced" },
 });
 
-const result = await client.jobs.wait(job.id);
-console.log(outputUrl(result));
+console.log(outputUrl(job));
 ```
 
 ```python Python
-import requests
-res = requests.post(
-    "https://api.rendobar.com/jobs",
-    headers={"Authorization": "Bearer rb_YOUR_KEY"},
-    json={
-        "type": "captions.animate",
-        "inputs": {
-            "source": "https://cdn.rendobar.com/assets/examples/sample.mp4",
-        },
-        "params": {
-            "preset": "hormozi",
-            "mode": "balanced",
-        },
-    },
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+job = rb.jobs.run({
+    "type": "captions.animate",
+    "inputs": {"source": "https://cdn.rendobar.com/assets/examples/sample.mp4"},
+    "params": {"preset": "hormozi", "mode": "balanced"},
+})
+
+print(job.output.files[0].url)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
 )
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.CaptionsAnimateParams{
+			Preset: rendobar.CaptionsAnimatePresetHormozi,
+			Mode:   rendobar.CaptionsAnimateModeBalanced,
+		},
+		Inputs: map[string]rendobar.Input{"source": rendobar.URL("https://cdn.rendobar.com/assets/examples/sample.mp4")},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL)
+}
 ```
 
 ```bash cURL
@@ -66,6 +90,8 @@ curl -X POST https://api.rendobar.com/jobs \
       "mode": "balanced"
     }
   }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>
@@ -76,37 +102,47 @@ curl -X POST https://api.rendobar.com/jobs \
   Built-in caption style. One of: `hormozi`, `mrbeast`, `tiktok`, `pill`, `karaoke`, `word-pop`, `minimal`, `subtitle-block`, `neon`, `gold`, `reveal`.
 </ParamField>
 
-<ParamField body="language" type="string">
-  ISO-639-1 language hint (e.g. `en`, `es`). Absent = English. Non-English forces the `large-v3-turbo` model regardless of `mode`.
+<ParamField body="language" type="enum" default="en">
+  Spoken language of the source. `en` is the only accepted value. Any other code returns `VALIDATION_ERROR`. To show the captions in another language, use `translateTo`.
 </ParamField>
 
 <ParamField body="mode" type="enum" default="balanced">
   Speed-vs-accuracy tradeoff for transcription.
-  - `fast`: `base.en`, English only, ~3× faster, ~7-9% WER
+  - `fast`: `base.en`, ~3× faster, ~7-9% WER
   - `balanced`: `small.en`, default, ~5-7% WER
   - `accurate`: `large-v3-turbo`, ~3× slower, ~3-4% WER
+
+  Every mode transcribes English only.
 </ParamField>
 
 <ParamField body="style" type="object">
-  Style overrides layered on top of `preset`. Any field set here wins. Unset fields fall through to the preset. Key fields:
-  - `font`: font family name. A [bundled family](#which-fonts-can-i-use) or the family name of a custom font you pass via the `font` input.
-  - `layout`: `phrase` (up to two balanced lines) or `word` (one word at a time).
+  Style overrides layered on top of `preset`. Any field set here wins. Unset fields fall through to the preset. An unknown top-level field returns `VALIDATION_ERROR`. An unknown key inside a nested object, such as `stroke`, is dropped. Colors are `#RRGGBB` (the `#` is optional, no alpha). Fields:
+  - `font`: font family or CSS fallback stack. A [bundled family](#which-fonts-can-i-use) or any Google Fonts family by name.
+  - `fontSize`: integer, 8 to 400.
+  - `layout`: `phrase` (up to two balanced lines) or `word` (a single line of one to three words).
   - `position`: `top`, `center`, or `bottom`.
   - `entrance`: `fade`, `pop`, or `bounce`. Each word reveals at its spoken moment.
   - `highlight`: active-word treatment. `{ "mode": "color" | "box", "color": "#RRGGBB", "textColor": "#RRGGBB", "scale": 100-200 }`.
-  - `fill`, `stroke`, `shadow`, `bold`, `case`, `marginV`: colour, outline, and weight controls.
+  - `fill`: inactive-word text color.
+  - `stroke`: outline as `{ "color": "#RRGGBB", "width": 0-50 }`. Set both fields together.
+  - `shadow`: shadow distance in pixels, 0 to 20.
+  - `bold`: `true` or `false`.
+  - `case`: `upper` or `normal`.
+  - `marginV`: vertical margin from the frame edge in pixels, 0 to 2000.
+  - `punctuation`: `strip`, `emphatic`, or `keep`.
+  - `emphasis`: `{ "color": "#RRGGBB" }`, the color for words `autoEmphasis` marks.
 </ParamField>
 
 <ParamField body="autoEmphasis" type="boolean" default="false">
-  Let an in-stack model mark the important words so they render in the accent colour (the "gold words" look).
+  Let an in-stack model mark the important words so they render in the accent colour (the "gold words" look). If marking is unavailable, the captions render without emphasis.
 </ParamField>
 
 <ParamField body="translateTo" type="enum">
-  Translate captions before animating. One of `es`, `fr`, `de`, `pt`, `it`, `nl`. Omit to keep the original language.
+  Translate captions before animating. One of `es`, `fr`, `de`, `pt`, `it`, `nl`. Omit to keep the original language. If translation is unavailable, the captions keep the original text.
 </ParamField>
 
 <ParamField body="captionData" type="boolean" default="false">
-  Also return the word-level transcript plus SRT and VTT on `output.data`.
+  Also return the caption text on `output.data` as `{ language, words, srt, vtt }`. `words` holds `{ text, start, end }` per word, in seconds, with `emphasized: true` on words `autoEmphasis` marked. `srt` and `vtt` are built from the same cues burned into the video. A transcript too large to return inline drops `words` and sets `captionDataOmitted: "too_large_for_inline"`. If it is still too large, `srt` and `vtt` are dropped too.
 </ParamField>
 
 ## What inputs does it take?
@@ -116,7 +152,7 @@ curl -X POST https://api.rendobar.com/jobs \
 </ParamField>
 
 <ParamField body="subtitles" type="string">
-  URL of an SRT or VTT file. When provided, its text is animated and transcription is skipped.
+  URL of an SRT or VTT file. When provided, its text is animated and transcription is skipped. ASS files are not accepted here.
 </ParamField>
 
 <ParamField body="font" type="string">
@@ -156,9 +192,15 @@ To use your own font, pass its URL as the `font` input. It wins over
 Naming the family embedded in the file as `style.font` still works, so an
 existing integration that does both keeps rendering the same way.
 
-`style.font` must match the family name baked into the file, not the filename or URL. If it does not match, the renderer falls back to the preset font.
+If the file can't be used as a font, captions fall back to `style.font`, or to the preset's font when `style.font` is unset.
 
-Like every job, this returns the standard response. See [Job output](/concepts/job#the-output) for the shape and how to read the result.
+Like every job, this returns the standard response. The captioned video, re-encoded with H.264, is `output.file`. See [Job output](/concepts/job#the-output) for the shape and how to read the result.
+
+The job is billed from your [credit balance](/concepts/credits) for the compute it uses, and `cost` on `GET /jobs/{id}` shows the charge. It runs up to your plan's job time limit. There is no separate cap on video length.
+
+## Errors
+
+A bad parameter, such as a `language` other than `en` or an unknown `style` field, returns `VALIDATION_ERROR` on `POST /jobs` before anything runs. The job itself fails with `VALIDATION_ERROR` when the `subtitles` file isn't SRT or VTT, or when there is no caption text: silent or music-only audio, or an empty subtitle file. See [error codes](/support/errors).
 
 To burn existing subtitles instead, see [caption.burn](/jobs/captions/burn).
 
@@ -168,4 +210,4 @@ To burn existing subtitles instead, see [caption.burn](/jobs/captions/burn).
 - [Compose](/jobs/compose): build the video these captions sit on
 - [Compress](/jobs/compress): shrink the captioned output before you deliver it
 - [ffprobe](/jobs/ffprobe): check the audio stream before transcribing it
-- [Plan limits](/support/limits): duration and file-size caps per plan
+- [Plan limits](/support/limits): job time and file-size limits per plan

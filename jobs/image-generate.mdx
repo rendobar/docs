@@ -5,6 +5,7 @@ description: "Generate a webp image from a text prompt on hosted diffusion model
 icon: "image"
 keywords: ["image generation api", "text to image api", "flux api", "qwen image api", "ai image api", "diffusion api", "generate image from prompt", "webp image api", "text to image rest api"]
 canonical: "https://rendobar.com/docs/jobs/image-generate"
+tag: "Live"
 ---
 
 `image.generate` turns a text prompt into an image on a hosted diffusion model. Ask for a tier and the platform picks the model, or pin an exact model id to reach its own controls. The result is a webp file returned as a signed URL, the same async job shape as everything else on Rendobar.
@@ -15,7 +16,7 @@ This is one product in [Rendobar's Generation API](/concepts/generation).
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
@@ -34,6 +35,59 @@ const job = await client.jobs.run({
 console.log(outputUrl(job)); // signed URL to the webp
 ```
 
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "image.generate",
+    "params": {
+        "model": "economy",  # the default tier
+        "prompt": "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
+        "width": 1024,
+        "height": 1024,
+    },
+})
+
+print(job.output.files[0].url)  # the webp
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	// Jobs.Run submits and waits for the finished job in one call.
+	// A params struct per model or tier: Economy is the default tier.
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.ImageGenerateEconomyParams{
+			Prompt: "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
+			Width:  rendobar.Ptr[int64](1024),
+			Height: rendobar.Ptr[int64](1024),
+		},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL) // the webp
+}
+```
+
+```bash CLI
+rb generate --prompt "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows" --width 1024 --height 1024
+```
+
 ```bash cURL
 curl -X POST "https://api.rendobar.com/jobs" \
   -H "Authorization: Bearer rb_YOUR_KEY" \
@@ -50,39 +104,13 @@ curl -X POST "https://api.rendobar.com/jobs" \
 # Poll GET /jobs/{id} until "status": "complete".
 ```
 
-```python Python
-import requests, time
-
-base = "https://api.rendobar.com"
-headers = {"Authorization": "Bearer rb_YOUR_KEY"}
-
-job = requests.post(
-    f"{base}/jobs",
-    headers=headers,
-    json={
-        "type": "image.generate",
-        "params": {
-            "prompt": "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
-            "width": 1024,
-            "height": 1024,
-        },
-    },
-).json()["data"]
-
-while job["status"] not in ("complete", "failed", "cancelled"):
-    time.sleep(1)
-    job = requests.get(f"{base}/jobs/{job['id']}", headers=headers).json()["data"]
-
-print(job["output"]["file"]["url"])  # the webp
-```
-
 </CodeGroup>
 
 No `inputs` are needed. The prompt is the whole request. Every generation job is async, so you submit, then poll, [wait](/sdk#wait), or receive a [webhook](/guides/webhooks).
 
 ## What does an image job return?
 
-A completed job carries a single webp file in `output.file`. `output.data` is `null`, because generation writes a file rather than computing an answer.
+A completed job carries a single webp file in `output.file`. `output.data` is `null`, because generation writes a file rather than computing an answer. One job makes one image, so `output.files` always holds exactly that file. For several variations, submit one job per seed.
 
 ```json
 {
@@ -93,22 +121,26 @@ A completed job carries a single webp file in `output.file`. `output.data` is `n
     "type": "image",
     "size": 512000,
     "sha256": "9f2c41d0b7a3e5f48c1d6e02a97b3c5f1e8d4a60b2c7f9e3d5a1b8c4e6f0a41e",
-    "meta": { "format": "webp", "width": 1024, "height": 1024 }
+    "meta": { "format": "webp", "width": 1024, "height": 1024, "seed": 1234567 }
   },
   "files": [
-    { "url": "https://api.rendobar.com/dl/job_abc123?token=<token>", "path": "output.webp", "type": "image", "size": 512000, "meta": { "format": "webp", "width": 1024, "height": 1024 } }
+    { "url": "https://api.rendobar.com/dl/job_abc123?token=<token>", "path": "output.webp", "type": "image", "size": 512000, "sha256": "9f2c41d0b7a3e5f48c1d6e02a97b3c5f1e8d4a60b2c7f9e3d5a1b8c4e6f0a41e", "meta": { "format": "webp", "width": 1024, "height": 1024, "seed": 1234567 } }
   ],
   "expiresAt": 1735689600000
 }
 ```
 
-The real dimensions are in `output.file.meta`. Each model snaps your requested `width` and `height` to a size it can render, so the returned image can differ from what you asked for. The full [output shape](/concepts/job#the-output) is the same for every job type.
+The real dimensions are in `output.file.meta`. Each model snaps your requested `width` and `height` to a size it can render, so the returned image can differ from what you asked for. `meta.seed` is the seed the model used, a random one when you sent none. Send it back as `seed` to reproduce the image. The full [output shape](/concepts/job#the-output) is the same for every job type.
+
+The job itself carries a top-level `model` field with the exact model id that ran. When you ask for a tier, `model` and `params.model` both show the id the tier resolved to.
 
 ## Can I watch it render? {#watch-it-render}
 
 A generation job emits `job.preview` events while the model denoises, each carrying a small webp frame. Subscribe with the SDK to show the picture resolving instead of a spinner.
 
 ```ts
+const created = await client.jobs.create({ type: "image.generate", params: { prompt: "a red bicycle on a beach" } });
+
 const sub = client.realtime.subscribeJob(created.id, {
   onPreview: (e) => {
     // e.data is base64 webp, roughly 256px on its long edge.
@@ -134,7 +166,7 @@ Set `model` to a tier alias for a price and quality posture without naming a mod
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 // Tier alias: the platform picks the model.
 await client.jobs.run({
   type: "image.generate",
@@ -154,7 +186,54 @@ await client.jobs.run({
 });
 ```
 
+```python Python
+# Tier alias: the platform picks the model.
+rb.jobs.run({"type": "image.generate", "params": {"prompt": "A red bicycle leaning on a brick wall", "model": "premium"}})
+
+# Pinned model id: unlocks that model's own controls.
+rb.jobs.run({
+    "type": "image.generate",
+    "params": {
+        "prompt": "A red bicycle leaning on a brick wall",
+        "model": "qwen-image-2512",
+        "steps": 40,
+        "guidance": 4.5,
+        "negative_prompt": "blurry, low quality",
+    },
+})
+```
+
+```go Go
+// Tier alias: the platform picks the model.
+if _, err := rb.Jobs.Run(ctx, rendobar.CreateParams{
+	Params: rendobar.ImageGeneratePremiumParams{Prompt: "A red bicycle leaning on a brick wall"},
+}, nil); err != nil {
+	log.Fatal(err)
+}
+
+// Pinned model id: unlocks that model's own controls.
+if _, err := rb.Jobs.Run(ctx, rendobar.CreateParams{
+	Params: rendobar.ImageGenerateQwenImage2512Params{
+		Prompt:         "A red bicycle leaning on a brick wall",
+		Steps:          rendobar.Ptr[int64](40),
+		Guidance:       rendobar.Ptr(4.5),
+		NegativePrompt: "blurry, low quality",
+	},
+}, nil); err != nil {
+	log.Fatal(err)
+}
+```
+
+```bash CLI
+# Tier alias: the platform picks the model.
+rb generate --prompt "A red bicycle leaning on a brick wall" --model premium
+
+# Pinned model id: unlocks that model's own controls.
+rb generate --prompt "A red bicycle leaning on a brick wall" --model qwen-image-2512 --steps 40 --guidance 4.5 --negative "blurry, low quality"
+```
+
 ```bash cURL
+# Tier alias: the platform picks the model.
 curl -X POST "https://api.rendobar.com/jobs" \
   -H "Authorization: Bearer rb_YOUR_KEY" \
   -H "Content-Type: application/json" \
@@ -162,17 +241,23 @@ curl -X POST "https://api.rendobar.com/jobs" \
     "type": "image.generate",
     "params": { "prompt": "A red bicycle leaning on a brick wall", "model": "premium" }
   }'
-```
 
-```python Python
-requests.post(
-    f"{base}/jobs",
-    headers=headers,
-    json={
-        "type": "image.generate",
-        "params": {"prompt": "A red bicycle leaning on a brick wall", "model": "premium"},
-    },
-)
+# Pinned model id: unlocks that model's own controls.
+curl -X POST "https://api.rendobar.com/jobs" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "image.generate",
+    "params": {
+      "prompt": "A red bicycle leaning on a brick wall",
+      "model": "qwen-image-2512",
+      "steps": 40,
+      "guidance": 4.5,
+      "negativePrompt": "blurry, low quality"
+    }
+  }'
+# Each returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>
@@ -182,14 +267,14 @@ The three tiers map to these models today. Aliases can be re-pointed as the cata
 | Tier | Model | Price | Controls when pinned | Best for |
 |---|---|---|---|---|
 | `economy` (default) | `flux-2-klein-4b` | `$` | prompt only | Drafts and fast iteration at the lowest cost |
-| `standard` | `z-image-turbo` | `$$` | steps (8 to 12) | Everyday images at turbo speed |
-| `premium` | `qwen-image-2512` | `$$$$` | steps, guidance, negative prompt | Highest fidelity with full control |
+| `standard` | `z-image-turbo` | `$$` | steps (8 to 12, default 9) | Everyday images at turbo speed |
+| `premium` | `qwen-image-2512` | `$$$$` | steps (20 to 50, default 50), guidance, negative prompt | Highest fidelity with full control |
 
 You can also pin a model that no tier points at:
 
 | Model | Price | Controls | Best for |
 |---|---|---|---|
-| `flux-2-dev` | `$$$$` | steps (10 to 50), guidance | FLUX.2 quality with guidance control |
+| `flux-2-dev` | `$$$$` | steps (10 to 50, default 50), guidance | FLUX.2 quality with guidance control |
 
 <Info>
 `Price` is the model's `priceTier`, a relative comparison from `$` to `$$$$`. It is not a per-image charge. Jobs bill on the compute they actually use, cost-plus, so a slower model on a bigger GPU costs more per image. See [credits and billing](/concepts/credits).
@@ -224,19 +309,19 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
 </ParamField>
 
 <ParamField body="width" type="integer">
-  Requested output width in pixels, up to 4096. Snapped to what the model can render. The real size comes back in `output.file.meta`.
+  Requested output width in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render. The real size comes back in `output.file.meta`.
 </ParamField>
 
 <ParamField body="height" type="integer">
-  Requested output height in pixels, up to 4096. Snapped to what the model can render.
+  Requested output height in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render.
 </ParamField>
 
 <ParamField body="seed" type="integer">
-  A fixed seed makes the result reproducible. Omit it for a fresh random image each time.
+  A fixed seed makes the result reproducible. Omit it for a fresh random image each time. The seed used comes back in `output.file.meta.seed`.
 </ParamField>
 
 <ParamField body="enhancePrompt" type="boolean">
-  Rewrite the prompt for the model before generating. Off by default on every model in the catalog today. The default is per model (`enhanceDefault` in [`GET /models`](#discover-models)), so omit it to keep whatever the model ships with.
+  Rewrite the prompt for the model before generating. Off by default on every model in the catalog today. The default is per model (`enhanceDefault` in [`GET /models`](#discover-models)), so omit it to keep whatever the model ships with. When the prompt is rewritten, the job's `params.prompt` holds the new prompt and `params.promptOriginal` holds yours. If the rewrite fails, the job runs on your original prompt.
 </ParamField>
 
 <ParamField body="steps" type="integer">
@@ -283,7 +368,13 @@ Read `tier` to group models, `priceTier` to sort them by cost, and `underReview`
 
 ## Errors
 
-A bad request fails on `POST /jobs` before anything is billed. An unknown model id, or a control the resolved model does not support, returns `VALIDATION_ERROR`. After the job starts, failures carry the standard [error](/support/errors) shape.
+A bad request fails on `POST /jobs` before anything is billed. An unknown model id, a model under review, or a control the resolved model does not support returns `VALIDATION_ERROR`. After the job starts, failures carry the standard [error](/support/errors) shape:
+
+| Code | When |
+|---|---|
+| `VALIDATION_ERROR` | The model refused the request when it ran. The message says what to change |
+| `GENERATION_FAILED` | The model failed while generating |
+| `RUNNER_TIMEOUT` | Generation ran past its time budget and was stopped, or the job was accepted and never started. Not charged |
 
 ## See also
 

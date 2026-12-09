@@ -1,7 +1,7 @@
 ---
 title: "API error codes reference"
 sidebarTitle: "Error codes"
-description: "View all 27 API error codes, their HTTP status, and recommended action. Errors follow the {error: {code, message}} envelope on every endpoint."
+description: "View all 29 API error codes, their HTTP status, and recommended action, plus the codes a failed job reports and which of them are worth a retry."
 icon: "triangle-exclamation"
 keywords: ["rendobar error codes", "api error reference", "ffmpeg error troubleshooting", "insufficient credits", "rate limited"]
 canonical: "https://rendobar.com/docs/support/errors"
@@ -13,7 +13,7 @@ Every error response uses the same shape:
 { "error": { "code": "ERROR_CODE", "message": "Human-readable description" } }
 ```
 
-Check the HTTP status and `error.code` before reading `data`.
+Check the HTTP status and `error.code` before reading `data`. When there is more to say, `error.details` carries it. A refused request lists each problem there as `{ path, message }`.
 
 ## Codes
 
@@ -21,25 +21,27 @@ Check the HTTP status and `error.code` before reading `data`.
 |---|---|---|
 | `UNAUTHORIZED` | 401 | Missing or invalid auth. Check the `Authorization` header |
 | `FORBIDDEN` | 403 | Authenticated but not allowed for this resource |
-| `VALIDATION_ERROR` | 400 | Body failed schema validation. `details.path` points at the field |
-| `INVALID_JOB_TYPE` | 400 | Job type not registered or not on your plan |
+| `INSUFFICIENT_SCOPE` | 403 | The credential lacks the scope this endpoint needs. The `WWW-Authenticate` header names it. See [scopes](/concepts/scopes#what-happens-when-a-scope-is-missing) |
+| `VALIDATION_ERROR` | 400 | Body failed schema validation. Each entry in `details` has a `path` to the field and a `message` |
+| `INVALID_JOB_TYPE` | 400 | The job type does not exist or is not available yet. `GET /jobs/types` lists every live type |
 | `FEATURE_NOT_ENABLED` | 400 | A compose job uses animated text or 3D turns, which are still rolling out and not enabled for your account yet. Render without them, or contact support to get access |
 | `INSUFFICIENT_CREDITS` | 402 | Top up at [app.rendobar.com/billing](https://app.rendobar.com/billing) |
 | `PLAN_LIMIT` | 403 | Plan limit hit (job timeout, GPU, a compose frame or frame rate above the plan). See [Limits](/support/limits) and [which plan lifts it](#plan-limit-upgrade) |
 | `RATE_LIMITED` | 429 | Back off per `Retry-After` header |
 | `NOT_FOUND` | 404 | Resource doesn't exist or isn't visible to your org |
-| `CONFLICT` | 409 | Request conflicts with current state (e.g. cancelling a complete job) |
-| `RUNNER_ERROR` | 502 | Processing failed on the runner. Check `error.message` for details |
-| `RUNNER_TIMEOUT` | 504 | A runner accepted the job but never started it, or lost the run. No credits charged |
+| `CONFLICT` | 409 | Request conflicts with current state, such as cancelling a complete job, or reusing an `idempotencyKey` with a different request. `error.details.jobId` names the job the key belongs to |
+| `RUNNER_ERROR` | 502 | No runner could take the job. Retry |
+| `RUNNER_TIMEOUT` | 504 | A runner accepted the job but never started it or lost the run, or a generation job ran past its time budget. No credits charged |
 | `ORG_SUSPENDED` | 403 | Contact `hello@rendobar.com` |
 | `INTERNAL_ERROR` | 500 | Server bug. Persist? Contact support with the request ID |
 | `STORAGE_QUOTA_EXCEEDED` | 402 | Stored assets exceed the plan quota. Delete assets or upgrade |
 | `FILE_TOO_LARGE` | 413 | Input is larger than the plan allows. Check `maxInputFileSize` on [/account/capabilities](/sdk) |
 | `QUEUE_FULL` | 429 | Too many jobs already waiting. Let some finish, then retry |
 | `QUEUE_EXPIRED` | 400 | The job waited too long to be dispatched. Submit it again |
-| `GONE` | 410 | The output has passed its retention window and was deleted |
+| `GONE` | 410 | The upload session has expired or is no longer active. Start a new one |
 | `INPUT_URL_BLOCKED` | 400 | The input URL is not fetchable. Private and link-local addresses are refused |
 | `INPUT_FETCH_FAILED` | 400 | The input URL could not be downloaded. Check it is public and still there |
+| `INPUT_FETCH_STALLED` | 400 | The input host answered, then sent nothing for 30 seconds. Rendobar retries before it reports this |
 | `INPUT_NOT_MEDIA` | 422 | The input downloaded but is not media |
 | `INPUT_UNSUPPORTED` | 422 | The input is media of a kind this job type cannot take |
 | `PROCESSING_FAILED` | 422 | The input was readable but the job could not produce an output |
@@ -63,6 +65,36 @@ A compose video above your plan and a GPU job on Free return `PLAN_LIMIT` with `
 }
 ```
 
+## What does a failed job report?
+
+A job that fails after it was accepted carries `error` with `code`, `message`, `detail` and `retryable`, and sometimes `failedPhase` (`preparing`, `processing` or `finalizing`). Branch on `retryable` rather than on the code. It is `true` only when the job never ran, so the identical request can succeed and a retry costs nothing:
+
+| Code | What happened |
+|---|---|
+| `RUNNER_TIMEOUT` | A runner accepted the job but never started it or lost the run, or a generation job ran past its time budget. Not charged |
+| `RUNNER_ERROR` | No healthy runner had capacity |
+| `DISPATCH_EXHAUSTED`, `DISPATCH_UNAVAILABLE` | The job could not be dispatched after every attempt |
+| `PROVIDER_CLEARED` | The runner was taken out of service while the job was on it |
+
+Every other code is terminal: resubmitting the same input gives the same result. The ones you will meet most:
+
+| Code | What happened |
+|---|---|
+| `JOB_TIMEOUT` | The job ran past its `timeout` or your plan's job time limit. Billed for the compute it used |
+| `INPUT_FETCH_FAILED`, `INPUT_FETCH_STALLED` | An input URL could not be downloaded, or its host stopped sending |
+| `INPUT_TOO_LARGE` | An input is over your plan's file size limit. The message names the plan that takes it |
+| `INPUT_UNREADABLE` | A file `ffprobe` could not read: corrupt, or a format it does not know |
+| `FFMPEG_ERROR` | ffmpeg exited with an error. `error.message` is ffmpeg's first error line, `error.detail` the end of its log |
+| `INVALID_OPTION` | ffmpeg refused an option or its value, such as an unknown `-preset` |
+| `UNSUPPORTED_CODEC` | The command names an encoder or decoder this ffmpeg build does not have |
+| `FFMPEG_KILLED` | ffmpeg was stopped by the system, most often because the machine ran out of memory |
+| `GENERATION_FAILED` | An image model failed while generating, editing or upscaling |
+| `OUTPUT_UPLOAD_FAILED` | The result was produced but could not be stored |
+| `PROVIDER_CRASHED` | The run crashed after it started. It is billed and not marked retryable |
+| `VALIDATION_ERROR` | The job's input or parameters were refused once it ran, such as a subtitle file with no cues |
+
+Each [job type page](/jobs/ffmpeg) lists the codes that job type reports.
+
 ## Storage connections
 
 Creating, testing, or updating a [storage connection](/storage) returns these codes:
@@ -84,7 +116,7 @@ The three you'll hit most: `INSUFFICIENT_CREDITS`, `RATE_LIMITED`, `VALIDATION_E
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, isApiError } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
@@ -112,64 +144,76 @@ try {
 }
 ```
 
-```javascript JavaScript
-const res = await fetch("https://api.rendobar.com/jobs", {
-  method: "POST",
-  headers: {
-    "Authorization": "Bearer rb_YOUR_KEY",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    type: "ffmpeg",
-    params: { command: "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4" },
-  }),
-});
+```python Python
+from rendobar import Rendobar, RendobarError
 
-if (!res.ok) {
-  const { error } = await res.json();
-  switch (error.code) {
-    case "INSUFFICIENT_CREDITS":
-      // redirect to billing
-      break;
-    case "RATE_LIMITED":
-      // back off per Retry-After
-      break;
-    case "VALIDATION_ERROR":
-      // fix the body
-      break;
-    default:
-      console.error(`API error: ${error.code} - ${error.message}`);
-  }
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+try:
+    job = rb.jobs.create({"type": "ffmpeg", "params": {"command": "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"}})
+except RendobarError as err:
+    if err.code == "INSUFFICIENT_CREDITS":
+        pass  # redirect to billing
+    elif err.code == "RATE_LIMITED":
+        pass  # back off for err.retry_after seconds
+    elif err.code == "VALIDATION_ERROR":
+        pass  # fix the request
+    else:
+        print(f"API error: {err.code} - {err.message}")
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	_, err := rb.Jobs.Create(context.Background(), rendobar.CreateParams{
+		Params: rendobar.FfmpegParams{Command: "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"},
+	})
+	var apiErr *rendobar.Error
+	if errors.As(err, &apiErr) {
+		switch apiErr.Code {
+		case rendobar.CodeInsufficientCredits:
+			// redirect to billing
+		case rendobar.CodeRateLimited:
+			// back off for apiErr.RetryAfter
+		case rendobar.CodeValidation:
+			// fix the request
+		default:
+			fmt.Printf("API error: %s - %s\n", apiErr.Code, apiErr.Message)
+		}
+	} else if err != nil {
+		// Not an API error: a network failure or a cancelled context.
+		fmt.Printf("request failed: %v\n", err)
+	}
 }
 ```
 
-```python Python
-import requests
-res = requests.post(
-    "https://api.rendobar.com/jobs",
-    headers={"Authorization": "Bearer rb_YOUR_KEY"},
-    json={
-        "type": "ffmpeg",
-        "params": {"command": "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"},
-    },
-)
-if not res.ok:
-    error = res.json()["error"]
-    print(f"API error: {error['code']} - {error['message']}")
+```bash cURL
+# A refused request answers with { "error": { "code", "message" } }. Branch on the code.
+curl -sS -X POST https://api.rendobar.com/jobs \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"type":"ffmpeg","params":{"command":"ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"}}' \
+  | jq -r '.error.code // "ok"'
 ```
 
 </CodeGroup>
 
-## See also
+## Related
+
 - [FFmpeg](/jobs/ffmpeg): the flag and command errors this job returns
 - [Compress](/jobs/compress): why a target can be unreachable
-- [Plan limits](/support/limits): the caps that produce a limit error
-
-- [Limits](/support/limits)
-- [Job lifecycle](/concepts/job)
-- [Authentication](/quickstart)
-
-## Related
+- [Authentication](/quickstart): the `Authorization` header behind `UNAUTHORIZED`
 
 - [Plan limits](/support/limits): caps behind `PLAN_LIMIT` and `RATE_LIMITED`
 - [Job lifecycle](/concepts/job): where `RUNNER_ERROR` and `RUNNER_TIMEOUT` surface

@@ -13,17 +13,19 @@ or a dashboard session.
 
 ## Which scopes exist?
 
-Seven resources, each with a read and a write scope.
+Nine resources, each with a read and a write scope.
 
 | Resource | Read | Write | Write lets it |
 |---|---|---|---|
-| Jobs | `jobs:read` | `jobs:write` | Run jobs, which spends credits |
+| Jobs | `jobs:read` | `jobs:write` | Run and cancel jobs, which spends credits |
 | Assets | `assets:read` | `assets:write` | Upload and delete files |
-| Webhooks | `webhooks:read` | `webhooks:write` | Change where events are delivered |
-| Billing | `billing:read` | `billing:write` | Change the plan and what you are charged |
-| Organization | `orgs:read` | `orgs:write` | Add and remove members |
-| API keys | `keys:read` | `keys:write` | Create keys that act outside the session |
-| Storage | `storage:read` | `storage:write` | Connect, change and remove buckets |
+| Webhooks | `webhooks:read` | `webhooks:write` | Create, change and remove webhooks |
+| Billing | `billing:read` | `billing:write` | Buy credits and manage payment methods |
+| Settings | `orgs:read` | `orgs:write` | Change your workspace settings |
+| API keys | `keys:read` | `keys:write` | Create and revoke API keys |
+| Storage | `storage:read` | `storage:write` | Connect, rotate and remove storage |
+| Team | `team:read` | `team:write` | Manage members and invitations |
+| Plan and workspace | `workspace:read` | `workspace:write` | Change the plan or delete the workspace |
 
 Two rules cover the rest:
 
@@ -33,30 +35,40 @@ Two rules cover the rest:
 
 ## How do I narrow an API key?
 
-Pass `scopes` when you create a key and it can do only that.
+Pass `scopes` when you create a key and it can do only that. Creating a key takes an OAuth access token from an app you granted key management to, or a dashboard session, because no API key can create keys. The Python and Go SDKs authenticate with API keys only, so they can't run this call.
 
 <CodeGroup>
 
-```ts SDK
-const key = await rendobar.apiKeys.create({
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+// An API key can't create keys, so this runs as an app granted key management.
+const accessToken = process.env.RENDOBAR_ACCESS_TOKEN;
+// Unset, the client falls back to RENDOBAR_API_KEY, and the API refuses a key here.
+if (!accessToken) throw new Error("Set RENDOBAR_ACCESS_TOKEN to an OAuth access token");
+const client = createClient({ accessToken });
+
+const key = await client.apiKeys.create({
   name: "CI deploy key",
   scopes: ["jobs:write", "assets:write"],
 });
 
-key.scopes; // what it actually got
+console.log(key.scopes); // what it actually got
 ```
 
 ```bash cURL
 curl -X POST https://api.rendobar.com/api-keys \
-  -H "Authorization: Bearer $RENDOBAR_API_KEY" \
+  -H "Authorization: Bearer $RENDOBAR_ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"name":"CI deploy key","scopes":["jobs:write","assets:write"]}'
 ```
 
 </CodeGroup>
 
-Omit `scopes` and the key gets everything the credential creating it can pass on, which for a
-dashboard session is everything a key may hold. The response reports what the key actually
+Omit `scopes` and the key gets everything the credential creating it can pass on. From a dashboard
+session that depends on your workspace role: an Owner can put every key scope on a key,
+an Admin every one except `workspace:write`, and a Member `jobs:write`, `assets:write` and every read
+scope. The response reports what the key actually
 received, which is not always what was asked for.
 
 Two limits apply to every key, however it was made:

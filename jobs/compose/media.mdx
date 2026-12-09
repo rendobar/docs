@@ -12,11 +12,13 @@ A clip's `asset` sets what it plays. Four asset types read a file from a URL. Ti
 | `asset.type` | Plays | Takes |
 | --- | --- | --- |
 | `video` | Footage, with its own sound | `src`, `trim`, `volume` |
-| `image` | A png or jpg still | `src` |
+| `image` | A png, jpg, webp, gif or svg still | `src` |
 | `audio` | Music, a voice-over or a sound effect | `src`, `trim`, `volume`, `fadeIn`, `fadeOut` |
 | `animation` | A Lottie `.json` file, with its transparency | `src`, `trim` |
 
-`src` is an https URL, or the URL of a file you uploaded to Rendobar. Text, timers, subtitles, shapes and nested timelines are clips without a file, each on its own page.
+`src` is a public https URL, or a file you uploaded to Rendobar as `asset://<id>`, `storage://<id>/<path>` or the asset's content URL. Text, timers, subtitles, shapes and nested timelines are clips without a file, each on its own page.
+
+A URL Rendobar cannot reach is refused at submit with a `400`, before a job is created or anything is billed, and `details[0].path` points at the clip. That covers `localhost`, private network addresses and share pages such as a Dropbox preview or a OneDrive share link. [Validation](/jobs/compose/pricing#check-a-timeline-before-you-render) reports the same problem at the same path. A host that answers `408`, `429` or a `5xx`, or drops the connection, gets two more tries, a second or two apart. If it still refuses, the job fails right away with the reason. When a host keeps limiting requests, upload the files and pass their `asset://` URLs.
 
 ## Video
 
@@ -36,7 +38,7 @@ A clip's `asset` sets what it plays. Four asset types read a file from a URL. Ti
 
 ## Images
 
-An `image` shows one frame for the clip's `length`. A still with no motion looks like a mistake, so add a slow push-in: keyframe `transform.scale` from `1` to about `1.15` across the clip. See [Keyframes and easing](/jobs/compose/motion).
+An `image` shows one frame for the clip's `length`. An svg is drawn at the frame's size, so a logo stays sharp at any scale. A still with no motion looks like a mistake, so add a slow push-in: keyframe `transform.scale` from `1` to about `1.15` across the clip. See [Keyframes and easing](/jobs/compose/motion).
 
 ```json
 {
@@ -58,7 +60,7 @@ An `animation` plays a Lottie `.json` file, as exported by After Effects, Figma 
 { "asset": { "type": "animation", "src": "https://example.com/logo-reveal.json" }, "transform": { "scale": 0.4, "position": { "x": "50%", "y": "50%" } } }
 ```
 
-Export the file self-contained. The API refuses a file that loads images or fonts from elsewhere, because the render only gets files through a checked download.
+Export the file self-contained, with its images embedded and its text as shapes. A file that loads images or fonts from elsewhere fails the job, because the render only gets files through a checked download.
 
 <Frame caption="a Lottie lower third sweeping in, its words a compose text clip">
   <video src="https://cdn.rendobar.com/compose/showcase/animation/after.mp4" poster="https://cdn.rendobar.com/compose/showcase/animation/after.jpg" autoPlay loop muted playsInline controls />

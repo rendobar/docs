@@ -43,7 +43,7 @@ There are 34 built-in effects, 23 for the picture and 11 for sound, with paramet
 | Effect | What it does |
 | --- | --- |
 | `color` | Grade by hand: brightness, contrast, saturation, gamma, hue and temperature. Every setting is optional. |
-| `look` | A one-word look: greyscale, boost, muted, lighten, darken, contrast, negative, sepia or oldFilm. |
+| `look` | A one-word look: grayscale, boost, muted, lighten, darken, contrast, negative, sepia or oldFilm. |
 | `lut` | Grade with a `.cube` LUT, the file a colourist or a grading app exports. |
 | `blur` | Soften the picture. 5 to 15 makes a backdrop that keeps text over it readable. |
 | `sharpen` | Sharpen soft footage. |
@@ -60,7 +60,7 @@ There are 34 built-in effects, 23 for the picture and 11 for sound, with paramet
 | `sketch` | Turn the picture into a pencil drawing. |
 | `trails` | Moving lights and people leave streaks. Needs a camera that does not move. |
 | `chromaKey` | Remove a green screen or any solid colour, so the track below shows through. |
-| `mask` | Show the clip only where an image says: white or opaque keeps it, black or clear cuts it. |
+| `mask` | Show the clip only where an image or a video matte says: white or opaque keeps it, black or clear cuts it. |
 | `blurRegion` | Blur one part of the picture: a face, a number plate, a screen. |
 | `outline` | Draw a line around a layer with transparency, such as a keyed subject or a logo. |
 | `dropShadow` | Add a soft shadow under a layer with transparency, so it stands out from the background. |
@@ -68,7 +68,7 @@ There are 34 built-in effects, 23 for the picture and 11 for sound, with paramet
 
 The 11 sound effects are on [Audio and mixing](/jobs/compose/audio#sound-effects).
 
-Two effects read a file. `lut` takes a `.cube` grade and `mask` takes an image that sets which parts of the clip show. The file is fetched and checked like any clip source.
+Two effects read a file. `lut` takes a `.cube` grade and `mask` takes a png or jpg, or a video whose frames mask the clip frame by frame and loop if it is shorter. The file is fetched and checked like any clip source.
 
 ```json
 { "type": "mask", "src": "https://cdn.rendobar.com/assets/brand/logo-mark.png", "channel": "alpha" }
@@ -178,7 +178,7 @@ A picture effect on a clip with no picture, or a sound effect on a silent clip, 
   </Frame>
 </Columns>
 
-## Anything the engine can do
+## Anything the compose engine can do
 
 If no built-in effect fits, `{ "type": "engine" }` reaches more than 300 other filters by name. A typo in a filter or parameter returns a 400 before the job starts.
 
@@ -186,8 +186,8 @@ If no built-in effect fits, `{ "type": "engine" }` reaches more than 300 other f
 { "type": "engine", "filter": "colorize", "params": { "hue": 200, "saturation": 0.6 } }
 ```
 
-FFmpeg filters use their FFmpeg name and option names, so `colorize` takes `hue`, `saturation` and `lightness`. Other filters use a camelCase name, such as `cartoon` with `triplevel` and `diffspace`. `GET /compose/effects/engine` lists every filter an engine entry can name, with its parameters. `GET /compose/effects` does the same for the built-in effects.
+Many filters keep their usual name and option names, so `colorize` takes `hue`, `saturation`, `lightness` and `mix`. Others use a camelCase name, such as `cartoon` with `triplevel` and `diffspace`. `GET /compose/effects/engine` lists every filter an engine entry can name, with its parameters. `GET /compose/effects` does the same for the built-in effects.
 
-An engine entry that repeats a built-in effect is refused. The engine's filter list can change when the engine is upgraded. The built-in effects do not.
+An engine entry that repeats a built-in effect is refused. The compose engine's filter list can change when the compose engine is upgraded. The built-in effects do not.
 
 The [effect reference](/jobs/compose/reference/effects) lists every effect and parameter. Sound effects are on [Audio and mixing](/jobs/compose/audio).

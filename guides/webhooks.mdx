@@ -39,7 +39,7 @@ Hit **Send Test** on the card to fire a sample event and confirm your receiver r
 | `job.delivery_succeeded` | The output was written to one [storage destination](/storage#delivery-events). Carries `storageId`, `path`, and `url` |
 | `job.delivery_failed` | Writing the output to one storage destination failed. Carries `storageId` and the [`reason`](/storage#delivery-errors) |
 | `job.deliveries_settled` | Every storage destination of the job has resolved. Sent once, with every outcome |
-| `balance.low` | Credit balance crossed the low threshold |
+| `balance.low` | Credit balance fell below \$2 |
 | `balance.depleted` | Credit balance reached zero |
 | `service.status_changed` | A product on [status.rendobar.com](https://status.rendobar.com) changed state. Opt-in, see below |
 
@@ -160,7 +160,7 @@ X-Rendobar-Delivery: whd_x1y2z3
 X-Rendobar-Attempt: 1
 ```
 
-The body is a versioned envelope. The envelope fields identify the event and delivery. The event payload lives under `data`, which for job events matches [GET /jobs/{id}](/concepts/job#the-output).
+The body is a versioned envelope. The envelope fields identify the event and delivery. The event payload lives under `data`. For `job.created`, `job.started`, `job.completed`, `job.failed` and `job.cancelled` it carries `jobId`, `jobType`, `status` and `timing`, plus `output` and `cost` on `job.completed` or `error` on `job.failed`. The delivery events carry `jobId`, `storageId` and the outcome instead. `output` and `error` have the same shape [GET /jobs/{id}](/concepts/job#the-output) returns.
 
 | Field | Meaning |
 |---|---|
@@ -187,17 +187,17 @@ A `job.completed` delivery. `output.file.url` is a signed, time-limited URL, and
     "output": {
       "data": null,
       "file": {
-        "url": "https://r2.rendobar.com/...",
+        "url": "https://api.rendobar.com/dl/job_a1b2c3d4?token=<token>",
         "path": "output.mp4",
         "type": "video",
         "size": 15234567,
         "sha256": "9f2c41d0b7a3e5f48c1d6e02a97b3c5f1e8d4a60b2c7f9e3d5a1b8c4e6f0a41e",
         "meta": { "format": "mp4", "width": 1920, "height": 1080, "durationMs": 127500 }
       },
-      "files": [{ "url": "https://r2.rendobar.com/...", "path": "output.mp4", "type": "video", "size": 15234567, "sha256": "9f2c41d0b7a3e5f48c1d6e02a97b3c5f1e8d4a60b2c7f9e3d5a1b8c4e6f0a41e" }],
+      "files": [{ "url": "https://api.rendobar.com/dl/job_a1b2c3d4?token=<token>", "path": "output.mp4", "type": "video", "size": 15234567, "sha256": "9f2c41d0b7a3e5f48c1d6e02a97b3c5f1e8d4a60b2c7f9e3d5a1b8c4e6f0a41e" }],
       "expiresAt": 1707440415000
     },
-    "cost": { "amount": 50000000, "currency": "USD", "formatted": "$0.05" },
+    "cost": { "amount": 50000000, "currency": "USD", "formatted": "$0.05", "breakdown": "1min compute" },
     "timing": { "createdAt": 1707436800000, "startedAt": 1707436805000, "completedAt": 1707436815000 }
   }
 }
@@ -213,11 +213,12 @@ For `job.failed`, `data` carries `error` instead of `output`.
   "jobType": "ffmpeg",
   "status": "failed",
   "error": {
-    "code": "RUNNER_ERROR",
-    "message": "FFmpeg process exited with code 1",
-    "detail": "Invalid data found when processing input",
+    "code": "FFMPEG_ERROR",
+    "message": "FFmpeg exited with code 1 after 1s: Error opening input: Invalid data found when processing input",
+    "detail": "Error opening input: Invalid data found when processing input",
     "retryable": false
-  }
+  },
+  "timing": { "createdAt": 1707436800000, "startedAt": 1707436805000, "failedAt": 1707436815000 }
 }
 ```
 
@@ -233,7 +234,7 @@ If your endpoint does not return `2xx` within 10 seconds, Rendobar retries up to
 | 4th | 80 s |
 | 5th | 160 s |
 
-After that the delivery is marked `failed`. Re-send a `failed` or `cancelled` delivery from the card, or from code:
+After that the delivery is marked `failed`. Re-send a `failed` or `cancelled` delivery from the card, or from code. Manual re-sends and test sends share a limit of 10 per minute.
 
 ```ts
 await client.webhooks.retryDelivery(deliveryId);
@@ -244,6 +245,8 @@ An endpoint that fails 10 deliveries in a row is disabled automatically and flag
 ## How do I rotate the signing secret?
 
 Rotate from the card, or with `client.webhooks.rotateSecret(endpointId)`. For 24 hours Rendobar signs with both secrets, sending `X-Rendobar-Signature` (new) and `X-Rendobar-Signature-Previous` (old), so `verifyWebhook` keeps passing while you roll the new one out. After the window the old secret stops signing. An endpoint can rotate once per 24 hours.
+
+A receiver that moved and answers `301`, `302`, `307` or `308` gets the same signed POST at its new address, for up to 3 hops. Each hop must be HTTPS on a public address. A redirect to plain HTTP, or to a URL carrying a username or password, is not followed.
 
 <Info>
 Endpoint URLs must be HTTPS. Delivery to private and reserved ranges (`10.x`, `172.16-31.x`, `192.168.x`, `127.x`, `::1`) is blocked to prevent SSRF, so point webhooks at a publicly reachable host.

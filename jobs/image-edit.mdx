@@ -3,8 +3,9 @@ title: "Edit an image with an instruction"
 sidebarTitle: "Image edit"
 description: "Use a written instruction to edit one to four reference images on hosted diffusion models. Swap a background, restyle, or compose."
 icon: "wand-magic-sparkles"
-keywords: ["image editing api", "instruction image edit api", "ai image edit api", "qwen image edit api", "flux kontext api", "background swap api", "restyle image api", "reference image edit", "compose images api"]
+keywords: ["image editing api", "instruction image edit api", "ai image edit api", "qwen image edit api", "flux 2 image edit api", "background swap api", "restyle image api", "reference image edit", "compose images api"]
 canonical: "https://rendobar.com/docs/jobs/image-edit"
+tag: "Live"
 ---
 
 `image.edit` takes one to four reference images and a written instruction, then produces a new image on a hosted diffusion model. No masks and no coordinates. You describe the change in plain language and the model applies it. The result is a webp file returned as a signed URL.
@@ -17,7 +18,7 @@ Reference images go in `inputs.images` as an array of URLs. The instruction goes
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
@@ -33,6 +34,52 @@ const job = await client.jobs.run({
 console.log(outputUrl(job)); // signed URL to the edited webp
 ```
 
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+job = rb.jobs.run({
+    "type": "image.edit",
+    "inputs": {"images": ["https://cdn.rendobar.com/assets/examples/photo.jpg"]},
+    "params": {"model": "economy", "prompt": "Place the product on a pale grey studio backdrop with a soft shadow underneath"},  # economy is the default tier
+})
+
+print(job.output.files[0].url)  # the edited webp
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	// A params struct per model or tier: Economy is the default tier.
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.ImageEditEconomyParams{
+			Prompt: "Place the product on a pale grey studio backdrop with a soft shadow underneath",
+		},
+		Inputs: map[string]rendobar.Input{"images": rendobar.URLs{"https://cdn.rendobar.com/assets/examples/photo.jpg"}},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL) // the edited webp
+}
+```
+
+```bash CLI
+rb edit --prompt "Place the product on a pale grey studio backdrop with a soft shadow underneath" --image https://cdn.rendobar.com/assets/examples/photo.jpg
+```
+
 ```bash cURL
 curl -X POST "https://api.rendobar.com/jobs" \
   -H "Authorization: Bearer rb_YOUR_KEY" \
@@ -46,32 +93,9 @@ curl -X POST "https://api.rendobar.com/jobs" \
 # Poll GET /jobs/{id} until "status": "complete".
 ```
 
-```python Python
-import requests, time
-
-base = "https://api.rendobar.com"
-headers = {"Authorization": "Bearer rb_YOUR_KEY"}
-
-job = requests.post(
-    f"{base}/jobs",
-    headers=headers,
-    json={
-        "type": "image.edit",
-        "inputs": {"images": ["https://cdn.rendobar.com/assets/examples/photo.jpg"]},
-        "params": {"prompt": "Place the product on a pale grey studio backdrop with a soft shadow underneath"},
-    },
-).json()["data"]
-
-while job["status"] not in ("complete", "failed", "cancelled"):
-    time.sleep(1)
-    job = requests.get(f"{base}/jobs/{job['id']}", headers=headers).json()["data"]
-
-print(job["output"]["file"]["url"])  # the edited webp
-```
-
 </CodeGroup>
 
-Each URL can be a public link or an [uploaded asset's](/sdk#uploads) content URL. The output size follows the first reference image unless you set `width` and `height`.
+Each entry can be a public link, an [uploaded asset's](/sdk#uploads) content URL, a finished job's output (`"job://job_..."`, handy for editing what `image.generate` made), or an inline `data:image/...;base64,` value up to 10 MB per request. Without `width` and `height`, the `standard` and `premium` models size the output from the first reference image, and the `economy` model renders 1024x1024.
 
 ## How do reference images work?
 
@@ -92,8 +116,8 @@ Set `model` to a tier alias or pin an exact model id. Omit it and you get the `e
 | Tier | Model | Price | Reference images | Controls when pinned |
 |---|---|---|---|---|
 | `economy` (default) | `flux-2-klein-4b` | `$` | Up to 4 | prompt only |
-| `standard` | `qwen-image-edit-2511-lightning` | `$$$` | Up to 3 | steps (4 to 8) |
-| `premium` | `qwen-image-edit-2511` | `$$$$` | Up to 3 | steps (20 to 40), guidance, negative prompt |
+| `standard` | `qwen-image-edit-2511-lightning` | `$$$` | Up to 3 | steps (4 to 8, default 4) |
+| `premium` | `qwen-image-edit-2511` | `$$$$` | Up to 3 | steps (20 to 40, default 40), guidance, negative prompt |
 
 Every `image.edit` model is reachable through a tier. There is no pin-only model on this job type today.
 
@@ -107,7 +131,7 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 await client.jobs.run({
   type: "image.edit",
   inputs: { images: ["https://cdn.rendobar.com/assets/examples/photo.jpg"] },
@@ -119,6 +143,34 @@ await client.jobs.run({
     negativePrompt: "artifacts, halos",
   },
 });
+```
+
+```python Python
+rb.jobs.run({
+    "type": "image.edit",
+    "inputs": {"images": ["https://cdn.rendobar.com/assets/examples/photo.jpg"]},
+    "params": {
+        "prompt": "Turn the daytime sky into a clear starry night",
+        "model": "qwen-image-edit-2511",
+        "steps": 30,
+        "guidance": 4,
+        "negative_prompt": "artifacts, halos",
+    },
+})
+```
+
+```go Go
+if _, err := rb.Jobs.Run(ctx, rendobar.CreateParams{
+	Params: rendobar.ImageEditQwenImageEdit2511Params{
+		Prompt:         "Turn the daytime sky into a clear starry night",
+		Steps:          rendobar.Ptr[int64](30),
+		Guidance:       rendobar.Ptr(4.0),
+		NegativePrompt: "artifacts, halos",
+	},
+	Inputs: map[string]rendobar.Input{"images": rendobar.URLs{"https://cdn.rendobar.com/assets/examples/photo.jpg"}},
+}, nil); err != nil {
+	log.Fatal(err)
+}
 ```
 
 ```bash cURL
@@ -136,31 +188,15 @@ curl -X POST "https://api.rendobar.com/jobs" \
       "negativePrompt": "artifacts, halos"
     }
   }'
-```
-
-```python Python
-requests.post(
-    f"{base}/jobs",
-    headers=headers,
-    json={
-        "type": "image.edit",
-        "inputs": {"images": ["https://cdn.rendobar.com/assets/examples/photo.jpg"]},
-        "params": {
-            "prompt": "Turn the daytime sky into a clear starry night",
-            "model": "qwen-image-edit-2511",
-            "steps": 30,
-            "guidance": 4,
-            "negativePrompt": "artifacts, halos",
-        },
-    },
-)
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>
 
 ## What does an edit job return?
 
-A completed job carries a single webp file in `output.file`, typed `image`. `output.data` is `null`.
+A completed job carries a single webp file in `output.file`, typed `image`. `output.data` is `null`. One job makes one image, so `output.files` always holds exactly that file.
 
 ```json
 {
@@ -171,16 +207,16 @@ A completed job carries a single webp file in `output.file`, typed `image`. `out
     "type": "image",
     "size": 498000,
     "sha256": "9f2c41d0b7a3e5f48c1d6e02a97b3c5f1e8d4a60b2c7f9e3d5a1b8c4e6f0a41e",
-    "meta": { "format": "webp", "width": 1024, "height": 1024 }
+    "meta": { "format": "webp", "width": 1024, "height": 1024, "seed": 1234567 }
   },
   "files": [
-    { "url": "https://api.rendobar.com/dl/job_abc123?token=<token>", "path": "output.webp", "type": "image", "size": 498000, "meta": { "format": "webp", "width": 1024, "height": 1024 } }
+    { "url": "https://api.rendobar.com/dl/job_abc123?token=<token>", "path": "output.webp", "type": "image", "size": 498000, "sha256": "9f2c41d0b7a3e5f48c1d6e02a97b3c5f1e8d4a60b2c7f9e3d5a1b8c4e6f0a41e", "meta": { "format": "webp", "width": 1024, "height": 1024, "seed": 1234567 } }
   ],
   "expiresAt": 1735689600000
 }
 ```
 
-The full [output shape](/concepts/job#the-output) is the same for every job type.
+`meta.seed` is the seed the model used, a random one when you sent none. The job's top-level `model` field, like `params.model`, shows the exact model id a tier resolved to. The full [output shape](/concepts/job#the-output) is the same for every job type.
 
 ## Can I watch it render?
 
@@ -198,7 +234,7 @@ Previews are decoration and never hold up a job. The `standard` tier finishes in
 ## Parameters
 
 <ParamField body="inputs.images" type="string[]" required>
-  One to four reference image URLs. A public link or an uploaded asset's content URL. The per-model cap applies.
+  One to four reference image URLs. A public link, an uploaded asset's content URL, a finished job's output, or an inline `data:` image. The per-model cap applies.
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
@@ -210,19 +246,19 @@ Previews are decoration and never hold up a job. The `standard` tier finishes in
 </ParamField>
 
 <ParamField body="width" type="integer">
-  Requested output width in pixels, up to 4096. Defaults to the first reference image. Snapped to what the model can render.
+  Requested output width in pixels, up to 4096. Snapped to what the model can render. Omit both `width` and `height` and the `standard` and `premium` models follow the first reference image, while `economy` renders 1024 wide.
 </ParamField>
 
 <ParamField body="height" type="integer">
-  Requested output height in pixels, up to 4096. Defaults to the first reference image.
+  Requested output height in pixels, up to 4096. Snapped to what the model can render. Same default as `width`.
 </ParamField>
 
 <ParamField body="seed" type="integer">
-  A fixed seed makes the result reproducible. Omit it for a fresh result each time.
+  A fixed seed makes the result reproducible. Omit it for a fresh result each time. The seed used comes back in `output.file.meta.seed`.
 </ParamField>
 
 <ParamField body="enhancePrompt" type="boolean">
-  Rewrite the instruction for the model before editing. Off by default on every model in the catalog today. The default is per model (`enhanceDefault` in [`GET /models`](#how-do-i-discover-models)), so omit it to keep whatever the model ships with.
+  Rewrite the instruction for the model before editing. Off by default on every model in the catalog today. The default is per model (`enhanceDefault` in [`GET /models`](#how-do-i-discover-models)), so omit it to keep whatever the model ships with. When the instruction is rewritten, `params.promptOriginal` holds yours. If the rewrite fails, the job runs on your original instruction.
 </ParamField>
 
 <ParamField body="steps" type="integer">
@@ -245,6 +281,17 @@ Previews are decoration and never hold up a job. The `standard` tier finishes in
 curl "https://api.rendobar.com/models?job=image.edit" \
   -H "Authorization: Bearer rb_YOUR_KEY"
 ```
+
+## Errors
+
+A bad request fails on `POST /jobs` before anything is billed. An unknown model id, more reference images than the resolved model accepts, or a control it does not support returns `VALIDATION_ERROR`. After the job starts, failures carry the standard [error](/support/errors) shape:
+
+| Code | When |
+|---|---|
+| `INPUT_FETCH_FAILED` | A reference image could not be downloaded. The message names its position in `inputs.images` |
+| `VALIDATION_ERROR` | The model refused the request when it ran. The message says what to change |
+| `GENERATION_FAILED` | The model failed while editing |
+| `RUNNER_TIMEOUT` | The edit ran past its time budget and was stopped, or the job was accepted and never started. Not charged |
 
 ## See also
 

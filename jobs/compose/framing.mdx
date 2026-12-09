@@ -128,7 +128,7 @@ Every clip takes these fields, whatever it holds. Most live in `transform`. Each
 
 ## Pinning to a surface
 
-`corners` places a clip by four points in place of a position, to put footage on a screen or a sign in the shot. It does not combine with position, scale, rotate or fit. Keyframe the points to follow a moving surface.
+`corners` places a clip by four points in place of a position, to put footage on a screen or a sign in the shot. Text, timer, subtitles and shape clips do not take it, and it does not combine with position, size, scale, rotate, fit or a 3D turn. Keyframe the points to follow a moving surface.
 
 <Columns cols={2}>
   <Frame caption="before">
@@ -174,7 +174,7 @@ Every clip takes these fields, whatever it holds. Most live in `transform`. Each
 "transform": { "size": { "width": 304, "height": 540 }, "fit": "cover" }
 ```
 
-`blur` fills the whole frame around a clip that fills it, so it does not combine with position, size, scale or rotation.
+`blur` fills the whole frame around a clip that fills it, so it does not combine with position, size, scale, rotation, corners or a `crop.radius`.
 
 For opacity, speed and blend modes, see [Media clips](/jobs/compose/media).
 

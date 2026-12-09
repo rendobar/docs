@@ -34,7 +34,13 @@ Every job is a `type` plus the `inputs` and `params` that type expects:
 { "type": "ffmpeg", "inputs": { "source": "https://..." }, "params": { "command": "ffmpeg -i source out.mp4" } }
 ```
 
-`type` picks the operation, `inputs` maps names to source URLs, and `params` carries the options for that type. `POST` it to `/jobs` and you get back an id and a `waiting` status. Each [job type](/jobs/ffmpeg) documents its own `inputs` and `params`.
+`type` picks the operation, `inputs` maps names to source URLs, and `params` carries the options for that type. `POST` it to `/jobs` and you get back an id and a `waiting` status. Each [job type](/jobs/ffmpeg) documents its own `inputs` and `params`. `GET /jobs/types` lists every type you can run.
+
+An input that takes a URL also takes the output of a job you already ran: `{ "job": "job_..." }`, `job://job_...`, or that job's download link. Small files can go in the request as `data:image/...`, `data:audio/...` or `data:video/...` base64, up to 10 MB per request. Your plan's file size limit still applies.
+
+```json
+{ "type": "compress.target", "inputs": { "source": { "job": "job_8f2c41d07a9e4b1c" } }, "params": { "target": 50 } }
+```
 
 To also write the output to a bucket you own, add `destinations`. An input can come from that bucket too, as a `storage://` URI:
 
@@ -66,13 +72,15 @@ flowchart LR
 | `failed` | Errored. Read `error.code` and `error.message`. |
 | `cancelled` | Stopped before it finished. |
 
-On any terminal status the job is billed for the compute it used ([compose](/jobs/compose/pricing) bills per second of output it delivers, and its failures follow their own rule), and a [webhook](/guides/webhooks) fires if you configured one. A job that never started settles free. Failures carry an `error.code` from the [error catalogue](/support/errors). A job that runs past its plan's time limit fails with `JOB_TIMEOUT` and is billed for the compute it consumed, except a compose render, which is free. A job a runner accepted but never started fails with `RUNNER_TIMEOUT` and is not charged. Cancelling a `running` job stops the upstream execution too.
+On any terminal status the job is billed for the compute it used ([compose](/jobs/compose/pricing) bills per second of output it delivers, and its failures follow their own rule), and a [webhook](/guides/webhooks) fires if you configured one. A job that never started settles free. Failures carry an `error.code` from the [error catalogue](/support/errors). A job that runs past its time limit fails with `JOB_TIMEOUT` and is billed for the compute it consumed. A job a runner accepted but never started fails with `RUNNER_TIMEOUT` and is not charged. Cancelling a `running` job stops the upstream execution too.
+
+Every job also carries `terminal`: `false` while it waits or runs, `true` once it is `complete`, `failed` or `cancelled`. Stop waiting on `terminal` rather than on a list of statuses.
 
 ## What does a job return? {#the-output}
 
 A `complete` job carries one `output`. The shape is the same for every type, so you never branch on the job type to find the result.
 
-```json
+```text
 {
   "data": <job-type-specific JSON> | null,
   "file": <File> | null,
@@ -118,7 +126,7 @@ Each entry in `file` and `files` is the same shape:
 
 `url` is a signed link that expires at `output.expiresAt`. `path` is the filename the job wrote. `type` is an open enum (`video`, `image`, `audio`, `captions`, `playlist`, `data`, `other`), so tolerate values you do not recognize. `size` is bytes, and `meta` carries probed `format`, `width`, `height`, and `durationMs` when known.
 
-`sha256` is the SHA-256 of the file's bytes as 64 lowercase hex characters. Hash your download, or the copy delivered to your own bucket, and compare the two strings to confirm you have the file the job produced. The field is always present. It is `null` for a job that completed before 10 October 2026 and for the individual files of a multi-file output.
+`sha256` is the SHA-256 of the file's bytes as 64 lowercase hex characters. Hash your download, or the copy delivered to your own bucket, and compare the two strings to confirm you have the file the job produced. The field is always present. It is `null` only on older jobs: single files completed before 10 October 2026, and multi-file outputs completed before 22 October 2026.
 
 ### Four patterns, one shape
 
@@ -148,10 +156,10 @@ An HLS or DASH stream. `file` is the manifest, typed `playlist`. Point a player 
 ```json
 {
   "data": null,
-  "file": { "url": "https://api.rendobar.com/v/job_abc123/<token>/master.m3u8", "path": "master.m3u8", "type": "playlist", "size": 412, "sha256": null },
+  "file": { "url": "https://api.rendobar.com/v/job_abc123/<token>/master.m3u8", "path": "master.m3u8", "type": "playlist", "size": 412, "sha256": "3b8e0f6a1c2d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789ab" },
   "files": [
-    { "url": "https://api.rendobar.com/v/job_abc123/<token>/master.m3u8", "path": "master.m3u8", "type": "playlist", "size": 412, "sha256": null },
-    { "url": "https://api.rendobar.com/v/job_abc123/<token>/seg_000.ts", "path": "seg_000.ts", "type": "video", "size": 1048576, "sha256": null }
+    { "url": "https://api.rendobar.com/v/job_abc123/<token>/master.m3u8", "path": "master.m3u8", "type": "playlist", "size": 412, "sha256": "3b8e0f6a1c2d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789ab" },
+    { "url": "https://api.rendobar.com/v/job_abc123/<token>/seg_000.ts", "path": "seg_000.ts", "type": "video", "size": 1048576, "sha256": "c41d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d" }
   ],
   "expiresAt": 1735689600000
 }
@@ -167,8 +175,8 @@ An unordered set with no single headline, such as an image sequence or a resolut
   "data": null,
   "file": null,
   "files": [
-    { "url": "https://api.rendobar.com/v/job_abc123/<token>/frame_000.png", "path": "frame_000.png", "type": "image", "size": 204800, "sha256": null },
-    { "url": "https://api.rendobar.com/v/job_abc123/<token>/frame_001.png", "path": "frame_001.png", "type": "image", "size": 205120, "sha256": null }
+    { "url": "https://api.rendobar.com/v/job_abc123/<token>/frame_000.png", "path": "frame_000.png", "type": "image", "size": 204800, "sha256": "7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b" },
+    { "url": "https://api.rendobar.com/v/job_abc123/<token>/frame_001.png", "path": "frame_001.png", "type": "image", "size": 205120, "sha256": "e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4" }
   ],
   "expiresAt": 1735689600000
 }
@@ -207,7 +215,9 @@ Three invariants hold for every type, so you can code against them: `output.file
 
 ## Should I poll or use webhooks?
 
-Poll `GET /jobs/{id}` every second or two until the status is terminal, or skip polling entirely: register a [webhook](/guides/webhooks) and Rendobar pushes `job.completed` to your server the moment the job lands.
+`GET /jobs/{id}?wait=30` holds the answer until the job is terminal, or for 30 seconds, then returns the job as it stands. The longest wait is 45 seconds. `POST /jobs` takes `wait` too, in the body or the query string, and answers `202` with the full job. When a wait runs out, call `GET /jobs/{id}` again instead of submitting a second time.
+
+Or skip waiting entirely: register a [webhook](/guides/webhooks), or pass a per-job [callback](/guides/callbacks), and Rendobar pushes the result to your server the moment the job lands.
 
 ## See also
 

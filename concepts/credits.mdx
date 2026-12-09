@@ -36,7 +36,7 @@ For a full pricing breakdown and plan comparison, see [rendobar.com/pricing/](ht
 
 ## Credit packs
 
-\$10 / \$25 / \$50 / \$100 / \$250 (or custom, \$10 minimum). A purchase of \$25 or more earns your plan's bonus: 5% on Pro, 10% on Studio, 15% on Max. Buy \$100 on Studio and \$110 lands in your balance. Credits never expire.
+\$10 / \$25 / \$50 / \$100 / \$250 (or custom, from \$10 to \$10,000). A purchase of \$25 or more earns your plan's bonus: 5% on Pro, 10% on Studio, 15% on Max. Buy \$100 on Studio and \$110 lands in your balance. Credits never expire.
 
 ## Yearly billing
 
@@ -77,7 +77,7 @@ Every job is billed in nanodollars (one-billionth of a US dollar) drawn from you
 1. **Submit gate.** Submit is atomic and does not reject on concurrency. If your balance is greater than zero the job is accepted. Jobs run at your plan's concurrency and any extra wait in a queue, starting in order as slots free. We do not estimate cost at submit. For compose, `POST /compose/validate` returns the price before you submit. A zero balance returns `402 INSUFFICIENT_CREDITS`, and a full queue returns `429 QUEUE_FULL`.
 2. **Execution.** Job runs. Balance untouched.
 3. **Debit on terminal status.** Every terminal job (`complete`, `failed`, or `cancelled`) settles its charge here. The debit is atomic with the status update. [How is a job priced?](#how-is-a-job-priced) covers what each job type pays for.
-4. **No auto-refund.** Failed compute-billed jobs are still charged for the compute they consumed. A failed compose render follows its own rule, below. If you believe a job failed due to a platform bug, contact support. Refunds are issued at our discretion via the dispute process.
+4. **No auto-refund.** Failed compute-billed jobs are still charged for the compute they consumed. A job that never started is free: one cancelled while `waiting`, or one that fails with `RUNNER_TIMEOUT`. A failed compose render follows its own rule, below. If you believe a job failed due to a platform bug, contact support. Refunds are issued at our discretion via the dispute process.
 
 ## What happens when a balance goes negative?
 
@@ -85,11 +85,11 @@ Because the submit gate checks `balance > 0` rather than an estimate, a single l
 
 ## How is a job priced?
 
-`ffmpeg` bills per compute second, which is the wall-clock time FFmpeg ran your command, excluding upload and download. The same per-second rate applies whether the job completes successfully or fails partway through. Every job type except compose bills this way.
+`ffmpeg` bills per compute second: the time the job holds a machine, from its start through downloading the inputs, running your command and uploading the outputs. Time waiting in the queue is free. The same per-second rate applies whether the job completes successfully or fails partway through. Every job type except compose bills this way.
 
 `compose` bills per second of the video you get back, at \$0.04 per minute of output on every plan, with a 15-second minimum per render. Frame size and animated graphics do not change the rate. Plans differ in what they can render. 1440p needs Pro, 4K and 60 fps need Studio or Max, and a video above your plan returns `403 PLAN_LIMIT` before it renders. An enterprise plan carries its own contract rate. Email `hello@rendobar.com`.
 
-A compose render that fails on Rendobar's side is free. When the failure may come from your input, such as the render tool exiting on a bad file, it pays for the compute it used at 2x. `POST /compose/validate` returns the price before you render. Full detail: [compose pricing](/jobs/compose/pricing).
+A compose render that fails on Rendobar's side is free. Any other failed render, such as a source file that will not decode or a render that runs past its job timeout (`JOB_TIMEOUT`), pays its compute plus a small per-job fee, at 2x. `POST /compose/validate` returns the price before you render. Full detail: [compose pricing](/jobs/compose/pricing).
 
 If your balance is at or below zero when you submit:
 
@@ -131,16 +131,12 @@ Returns daily usage by job type: count, amount charged, and compute seconds.
 ## Practical advice
 
 - **Start on Free.** The $5 signup grant covers 125 minutes of compose output, or many hundreds of small FFmpeg jobs.
-- **Store `cost.nanodollars` from every response.** Reconcile against your monthly invoice.
-
-## See also
-
-- [Job lifecycle](/concepts/job): where the debit happens
-- [Limits](/support/limits): full quota table
-- [FFmpeg reference](/jobs/ffmpeg): the per-compute-second cost model
-- [Compose pricing](/jobs/compose/pricing): the per-output-minute cost model
+- **Store `cost.amount` (nanodollars) from every completed job.** Reconcile against your monthly invoice.
 
 ## Related
+
+- [FFmpeg reference](/jobs/ffmpeg): the per-compute-second cost model
+- [Compose pricing](/jobs/compose/pricing): the per-output-minute cost model
 
 - [Plan limits and quotas](/support/limits): exact rate, file, and storage caps per plan
 - [Job lifecycle](/concepts/job): when the debit lands and what statuses mean
