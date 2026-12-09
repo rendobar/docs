@@ -28,7 +28,8 @@ Prefer the terminal? Skip steps 2–4 and use [the CLI](/cli) instead.
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
+// npm install @rendobar/sdk
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
@@ -36,7 +37,7 @@ const client = createClient({ apiKey: "rb_YOUR_KEY" });
 const created = await client.jobs.create({
   type: "ffmpeg",
   params: {
-    command: "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
+    command: "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
   },
 });
 
@@ -45,19 +46,61 @@ console.log(outputUrl(job));
 ```
 
 ```python Python
-import requests
+# pip install rendobar
+from rendobar import JobComplete, Rendobar
 
-res = requests.post(
-    "https://api.rendobar.com/jobs",
-    headers={"Authorization": "Bearer rb_YOUR_KEY"},
-    json={
-        "type": "ffmpeg",
-        "params": {
-            "command": "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
-        },
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+created = rb.jobs.create({
+    "type": "ffmpeg",
+    "params": {
+        "command": "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
     },
+})
+
+job = rb.jobs.wait(created.id)
+if isinstance(job, JobComplete):
+    print(job.output.files[0].url)
+```
+
+```go Go
+// go get github.com/rendobar/rendobar-go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
 )
-print(res.json()["data"]["id"])  # job_abc123
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+	ctx := context.Background()
+
+	created, err := rb.Jobs.Create(ctx, rendobar.CreateParams{
+		Params: rendobar.FfmpegParams{
+			Command: "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
+		},
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	job, err := rb.Jobs.Wait(ctx, created.ID, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if job.Complete != nil {
+		fmt.Println(job.Complete.Output.File.URL)
+	}
+}
+```
+
+```bash CLI
+# curl -fsSL https://rendobar.com/install.sh | sh && rb login
+rb ffmpeg --url-only -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4
 ```
 
 ```bash cURL
@@ -67,14 +110,14 @@ curl -X POST https://api.rendobar.com/jobs \
   -d '{
     "type": "ffmpeg",
     "params": {
-      "command": "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4"
+      "command": "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4"
     }
   }'
 ```
 
 </CodeGroup>
 
-Put input URLs directly in `-i` flags. The output format is inferred from the trailing filename (`output.mp4` → MP4).
+The [TypeScript](/sdk), [Python](/sdk/python) and [Go](/sdk/go) SDKs and the [CLI](/cli) wait for the job for you, so with them you can skip to step 4. Put input URLs directly in `-i` flags. The output format is inferred from the trailing filename (`output.mp4` → MP4).
 
 Response:
 
@@ -105,7 +148,7 @@ When `status` is `complete`, the response contains an `output` object. The file 
     "output": {
       "data": null,
       "file": {
-        "url": "https://r2.rendobar.com/...",
+        "url": "https://api.rendobar.com/dl/job_abc123?token=...",
         "path": "output.mp4",
         "type": "video",
         "size": 4194304,
@@ -114,7 +157,7 @@ When `status` is `complete`, the response contains an `output` object. The file 
       },
       "files": [
         {
-          "url": "https://r2.rendobar.com/...",
+          "url": "https://api.rendobar.com/dl/job_abc123?token=...",
           "path": "output.mp4",
           "type": "video",
           "size": 4194304,
@@ -142,12 +185,7 @@ Every job type returns this same `output` shape: `data` for a computed answer, `
 - [Webhooks](/guides/webhooks): push events instead of polling
 - [Credits and billing](/concepts/credits): plans, balance, billing
 - [MCP](/mcp-server): drive Rendobar from an AI agent
-
-Need more credits? See [pricing](https://rendobar.com/pricing/) for plan and credit-pack options.
-
-## Related
-
-- [FFmpeg guide](/jobs/ffmpeg): security model, allowed flags, worked examples
 - [Job lifecycle](/concepts/job): the six statuses and what triggers each
-- [Pricing and plans](https://rendobar.com/pricing/): Free, Pro, Studio and Max plans and credit-pack pricing
 - [All supported FFmpeg operations](https://rendobar.com/features/): full feature index
+
+Need more credits? See [pricing](https://rendobar.com/pricing/) for the Free, Pro, Studio and Max plans and credit-pack options.

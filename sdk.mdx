@@ -3,7 +3,7 @@ title: "Use the TypeScript SDK"
 sidebarTitle: "TypeScript SDK"
 description: "Submit a job from Node, Deno, Bun, or Workers with @rendobar/sdk, wait for it to finish, and read the signed output URL."
 icon: "square-js"
-keywords: ["typescript sdk", "node sdk", "@rendobar/sdk", "javascript client", "createClient", "jobs.create", "jobs.wait", "outputUrl", "verifyWebhook"]
+keywords: ["typescript sdk", "node sdk", "@rendobar/sdk", "javascript client", "createClient", "jobs.create", "jobs.run", "jobs.wait", "outputUrl", "verifyWebhook", "parseWebhookPayload"]
 canonical: "https://rendobar.com/docs/sdk"
 ---
 
@@ -18,7 +18,7 @@ npm install @rendobar/sdk
 ```ts title="render.ts"
 import { createClient, outputUrl } from "@rendobar/sdk";
 
-const client = createClient({ apiKey: "rb_YOUR_KEY" });
+const client = createClient(); // reads RENDOBAR_API_KEY
 
 const created = await client.jobs.create({
   type: "ffmpeg",
@@ -34,7 +34,7 @@ if (job.status === "complete") {
 }
 ```
 
-`jobs.create` returns as soon as the job is queued. A job settles on one of three outcomes, and you learn which by polling or by being pushed to.
+`jobs.create` returns as soon as the job is queued. `jobs.run` does the create and the wait in one call, and throws `JobFailedError` when the job fails or is cancelled. A job settles on one of three outcomes, and you learn which by polling or by being pushed to.
 
 ```mermaid
 flowchart LR
@@ -54,15 +54,18 @@ Every method takes an optional `{ signal }` to abort the request or the `wait` l
 
 | Method | Returns |
 |---|---|
-| `jobs.create({ type, inputs, params })` | `{ id, status: "waiting" }` |
+| `jobs.create({ type, inputs, params })` | `{ id, status }`, `waiting` for a queued job |
 | `jobs.wait(id, options)` | the job once it is `complete`, `failed`, or `cancelled` |
+| `jobs.run({ type, inputs, params }, options)` | `create` plus `wait`, the completed job |
 | `jobs.get(id)` | one job |
 | `jobs.list({ status, type, limit, offset })` | `{ data, meta }` |
 | `jobs.listAll(params)` | async iterator across every page |
 | `jobs.cancel(id)` | the cancelled job |
 | `jobs.download(id)` | the output as a raw `Response` |
 | `jobs.logs(id)` | execution log lines |
+| `jobs.getTimings(id)` | where the job spent its time, in ms per stage |
 | `jobs.types()` | job types available to your org |
+| `jobs.typeSchema(type)` | one job type's params, as fields and JSON Schema |
 | `jobs.stats({ window })` | counts, success rate, and spend over `24h`, `7d`, `30d`, `90d`, `365d`, or `all` (since your first job) |
 
 `type`, `inputs`, and `params` are per [job type](/jobs/ffmpeg). Pass `idempotencyKey` so a retried request returns the original job instead of a second one.
@@ -133,17 +136,27 @@ await client.jobs.create({
 
 `webhooks.create({ name, url, subscribedEvents })` registers an endpoint. `rotateSecret`, `test`, `listDeliveries`, and `retryDelivery` operate it.
 
-Verify every delivery with `verifyWebhook`, a zero-dependency entry point that runs anywhere Web Crypto does.
+Verify every delivery with `verifyWebhook`, then read it with `parseWebhookPayload`. Both come from `@rendobar/sdk/webhooks`, a zero-dependency entry point that runs anywhere Web Crypto does.
 
 ```ts
-import { verifyWebhook } from "@rendobar/sdk/webhooks";
+import { isKnownWebhookEvent, parseWebhookPayload, verifyWebhook } from "@rendobar/sdk/webhooks";
 
-const raw = await req.text();
-const valid = await verifyWebhook(raw, req.headers, process.env.WEBHOOK_SECRET);
-if (!valid) return new Response("invalid signature", { status: 401 });
+export async function handleWebhook(req: Request): Promise<Response> {
+  const secret = process.env.RENDOBAR_WEBHOOK_SECRET;
+  if (!secret) throw new Error("Set RENDOBAR_WEBHOOK_SECRET");
+  const raw = await req.text();
+  if (!(await verifyWebhook(raw, req.headers, secret))) {
+    return new Response("invalid signature", { status: 401 });
+  }
+  const payload = parseWebhookPayload(raw);
+  if (isKnownWebhookEvent(payload) && payload.event === "job.completed") {
+    console.log(payload.data.jobId, payload.data.output.files);
+  }
+  return new Response(null, { status: 204 });
+}
 ```
 
-Pass the raw body, never parsed JSON. It checks the HMAC over `${timestamp}.${body}`, rejects deliveries more than 5 minutes old, and accepts the previous secret during the 24-hour rotation window.
+Pass the raw body, never parsed JSON. `verifyWebhook` checks the HMAC over `${timestamp}.${body}`, rejects deliveries more than 5 minutes old, and accepts the previous secret during the 24-hour rotation window. `parseWebhookPayload` types a known event by name, so `payload.data` narrows on `payload.event`. An event newer than your SDK comes back as an `UnknownWebhookEvent` rather than throwing. In a NestJS app, the [`@RendobarWebhook()` decorator](/sdk/nestjs#verify-webhooks) does both steps for you.
 
 ## Realtime
 
@@ -159,37 +172,43 @@ sub.unsubscribe();
 ```
 
 <Note>
-A WebSocket can't carry an `Authorization` header, so the SDK appends your API key to the URL as a query param. Subscribe from your server, not from a browser. First-party browser apps authenticate with the session cookie instead (`credentials: "include"`).
+A WebSocket can't carry an `Authorization` header, so the SDK appends your API key to the URL as a query param. Subscribe from your server, not from a browser. First-party browser apps authenticate with the session cookie instead (`credentials: "include"`). Realtime uses the runtime's global `WebSocket`, which Node has from version 22.
 </Note>
 
 ## Billing
 
-`billing.state()` returns balance and plan. `billing.usage({ start, end })` totals spend for a window, `billing.usageByClient({ days })` groups that spend by what submitted each job (`dashboard`, `sdk`, `cli`, `mcp`, `n8n`, `api`), and `billing.transactions({ page, limit })` reads the ledger. `billing.checkoutPlan("pro" | "studio")` returns a checkout URL, or moves an existing paid subscription to that plan. It replaces `billing.checkoutPro()`, which is deprecated.
+`billing.state()` returns balance and plan. `billing.usage({ start, end })` totals spend for a window, `billing.usageByClient({ days })` groups that spend by what submitted each job (such as `dashboard`, `sdk`, `cli`, `mcp`, `python` or `n8n`), and `billing.transactions({ page, limit })` reads the ledger. `billing.checkoutPlan("pro" | "studio" | "max")` returns a checkout URL, or moves an existing paid subscription to that plan. It replaces `billing.checkoutPro()`, which is deprecated.
 
-`compose.validate(params)` checks a [compose](/jobs/compose) timeline for free and, when it is valid, returns its price. `compose.effects()` and `compose.engineEffects()` list the effects a timeline can name.
+`compose.validate(params)` checks a [compose](/jobs/compose) timeline for free and, when it is valid, returns its price. `compose.effects()` and `compose.engineEffects()` list the effects a timeline can name. `migrate` from `@rendobar/sdk/migrate` converts the JSON you send another video API into a compose job, offline, and lists every field that did not carry over. [Migrate from Shotstack](https://rendobar.com/migrate/shotstack/) shows it on one video.
+
+`client.status()` reports whether Rendobar is up, overall and per product, and needs no API key. [Service status](/support/status) covers the same data.
 
 `apiKeys`, `assets`, and `orgs` follow the same shape. Organization membership lives on `orgs.members` (`invite`, `changeRole`, `remove`) and `orgs.invitations` (`revoke`). The older `team` resource still works and is marked deprecated.
 
 ## Client options
 
 ```ts
-const server  = createClient({ apiKey: "rb_YOUR_KEY" });   // server side
+const server  = createClient({ apiKey: "rb_YOUR_KEY" });   // server side, or omit apiKey to read RENDOBAR_API_KEY
 const browser = createClient({ credentials: "include" });  // first-party browser, cookie auth
 ```
 
 | Option | Default | Purpose |
 |---|---|---|
-| `apiKey` | — | `rb_` key from [Settings → API keys](https://app.rendobar.com). Required server-side. |
+| `apiKey` | `RENDOBAR_API_KEY` | `rb_` key from [Settings, API keys](https://app.rendobar.com). |
+| `accessToken` | none | An OAuth access token, instead of `apiKey`. |
 | `baseUrl` | `https://api.rendobar.com` | API origin. Override for staging. |
-| `timeout` | `30000` | Per-request timeout in ms. |
-| `maxRetries` | `2` | Retries for 429 and 5xx. |
-| `orgId` | — | Default org, sent as `X-Org-Id`. |
-| `client` | `"sdk"` | Attribution label, sent as `X-Rendobar-Client`. |
+| `timeout` | `30000` | Timeout per attempt in ms. A retry gets the full time again. |
+| `maxRetries` | `2` | Retries, as described under [Errors](#errors). |
+| `orgId` | none | Default org, sent as `X-Org-Id`. |
+| `app` | none | Your app's name, sent with `X-Rendobar-Client` so support can tell your apps apart. |
+| `client` | `sdk/<version>` | Attribution label, sent as `X-Rendobar-Client`. Override it only in a wrapper you publish. |
+| `onDeprecation` | `console.warn` | Called once per deprecated endpoint you use. |
+| `fetch` | global `fetch` | A custom fetch, for tests or special runtimes. |
 | `debug` | `false` | Log request metadata. |
 
 ## Errors
 
-A failed request throws an `ApiError` with `code`, `statusCode`, `message`, `details`, and `retryAfter` on `RATE_LIMITED`. When the API refuses a request with a list of problems, `problems` holds them typed (`path`, `message`, and `upgradeTo` on a plan refusal). Narrow it with `isApiError`.
+A failed request throws an `ApiError` with `code`, `statusCode`, `message`, `details`, `requestId` (quote it to support), and `retryAfter` on `RATE_LIMITED`. When the API refuses a request with a list of problems, `problems` holds them typed (`path`, `message`, and `upgradeTo` on a plan refusal). Narrow it with `isApiError`.
 
 ```ts
 import { isApiError } from "@rendobar/sdk";
@@ -201,7 +220,7 @@ try {
 }
 ```
 
-429 (respecting `Retry-After`) and 5xx retry with backoff before they throw. Every other 4xx throws on the first attempt. The codes are in the [error catalogue](/support/errors).
+A 429 retries on every request, respecting `Retry-After` up to 60 seconds. A 5xx or a dropped connection retries only where repeating the request is safe: GET, HEAD and job submits. Every other request, and every other 4xx, throws on the first attempt. A retried submit never creates a second job, because `jobs.create` sends one idempotency key on every attempt. When a submit fails anyway, `idempotencyKeyOf(err)` returns the key it sent, so you can resubmit and get the same job back. The codes are in the [error catalogue](/support/errors).
 
 Every response and param type is exported from `@rendobar/sdk` as a named `type`.
 
@@ -211,4 +230,4 @@ Every response and param type is exported from `@rendobar/sdk` as a named `type`
 - [How a job works](/concepts/job): statuses and the output shape
 - [Webhooks](/guides/webhooks): event payloads and delivery retries
 - [Error codes](/support/errors): every code a request or job returns
-- [Python SDK](/sdk/python) and [Go SDK](/sdk/go): the same API from Python and Go
+- [Python SDK](/sdk/python), [Go SDK](/sdk/go), [NestJS](/sdk/nestjs) and [agent toolkit](/sdk/agent-toolkit): the same API from other stacks

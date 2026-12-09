@@ -136,6 +136,8 @@
               "sdk",
               "sdk/python",
               "sdk/go",
+              "sdk/nestjs",
+              "sdk/agent-toolkit",
               "cli",
               "mcp-server"
             ]

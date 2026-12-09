@@ -3,7 +3,7 @@ title: "Use the Go SDK"
 sidebarTitle: "Go SDK"
 description: "Submit a job from Go with rendobar-go, wait for it under a context, and read the signed output URL, with a params struct per job type that the compiler checks."
 icon: "golang"
-keywords: ["go sdk", "golang sdk", "rendobar-go", "go video api", "Jobs.Run", "Jobs.Wait", "webhooks.Parse", "FfmpegParams", "go get rendobar"]
+keywords: ["go sdk", "golang sdk", "rendobar-go", "go video api", "Jobs.Run", "Jobs.Wait", "webhooks.Parse", "FfmpegParams", "go get rendobar", "Client.Status"]
 canonical: "https://rendobar.com/docs/sdk/go"
 ---
 
@@ -69,7 +69,7 @@ func newClient() *rendobar.Client {
 | `WithApp` | none | Your app's name, sent in `X-Rendobar-Client`. |
 | `WithDeprecationHandler` | logs to stderr | Called once per deprecated endpoint you use. |
 
-With no key, `Jobs.Types` and `Jobs.Schema` still work. Every other call fails with `CodeMissingAPIKey` before it sends anything.
+With no key, `Jobs.Types`, `Jobs.Schema` and `Status` still work. Every other call fails with `CodeMissingAPIKey` before it sends anything.
 
 ## Jobs
 
@@ -307,6 +307,12 @@ func listFailed(ctx context.Context, rb *rendobar.Client) error {
 	return nil
 }
 ```
+
+## Other resources
+
+Every other resource is a field on the client, named as in the TypeScript SDK: `Billing`, `Webhooks`, `Storage`, `APIKeys`, `Orgs`, `Account`, `Compose` and `Notifications`. Each call takes a `ctx`, and a call that sends a body takes a params struct that the SDK checks before sending.
+
+`rb.Status(ctx)` reports whether Rendobar is up, overall and per product, the same data as [service status](/support/status). It needs no API key.
 
 ## Examples
 

@@ -3,7 +3,7 @@ title: "Use the Python SDK"
 sidebarTitle: "Python SDK"
 description: "Submit a job from Python with the rendobar package, wait for it with a sync or asyncio client, and read the signed output URL and typed results."
 icon: "python"
-keywords: ["python sdk", "rendobar python", "pip install rendobar", "python video api", "asyncio client", "jobs.run", "jobs.wait", "webhooks.parse", "AsyncRendobar"]
+keywords: ["python sdk", "rendobar python", "pip install rendobar", "python video api", "asyncio client", "jobs.run", "jobs.wait", "webhooks.parse", "AsyncRendobar", "rendobar langchain", "rendobar crewai"]
 canonical: "https://rendobar.com/docs/sdk/python"
 ---
 
@@ -41,10 +41,11 @@ rb = Rendobar(
     timeout=30.0,                       # seconds per HTTP request
     max_retries=2,                      # retries of a 429, a 5xx or a failed connection
     app="my-app",                       # sent in X-Rendobar-Client, so your jobs show where they came from
+    on_deprecation=print,               # called once per deprecated endpoint you use
 )
 ```
 
-With no key and no `RENDOBAR_API_KEY`, `jobs.types()` and `jobs.schema()` still work, since they need no key. Every other call raises `AuthenticationError` with code `MISSING_API_KEY` before it sends anything.
+With no key and no `RENDOBAR_API_KEY`, `jobs.types()`, `jobs.schema()` and `status()` still work, since they need no key. Every other call raises `AuthenticationError` with code `MISSING_API_KEY` before it sends anything.
 
 ### asyncio
 
@@ -78,6 +79,8 @@ asyncio.run(main())
 | `jobs.cancel(job_id)` | `JobCancellation` |
 | `jobs.download(job_id, to)` | bytes written, streamed to a path or an open file |
 | `jobs.logs(job_id)` | execution log lines |
+| `jobs.get_timings(job_id)` | where the job spent its time, per stage |
+| `jobs.retry_deliveries(job_id)` | retries the job's failed [storage deliveries](/storage) |
 | `jobs.types()` | job types available to your org |
 | `jobs.schema(type)` | one job type's params |
 
@@ -85,7 +88,7 @@ The first argument says what to run: `type`, `params` and, for job types that re
 
 ### Typed params
 
-The job dict is typed per job type. Pyright, mypy and your editor know each type's params, so a misspelt or missing param, a wrong value type, or an unknown job type fails the type check before anything runs. Enum params are closed sets, so `"compute": "tpu"` fails too.
+The job dict is typed per job type. Pyright, mypy and your editor know each type's params, so a misspelt or missing param, a wrong value type, or an unknown job type fails the type check before anything runs. Enum params are closed sets, so `"compute": "tpu"` fails too. Param names are snake_case, such as `font_size` and `for_` (`for` is a Python keyword), and `image.generate` and `image.edit` jobs name their `model`, such as `economy`. The SDK sends the API's camelCase names.
 
 A dict built in a variable first needs the annotation, or the checker infers a plain `dict`:
 
@@ -262,6 +265,26 @@ rb = Rendobar()
 for job in rb.jobs.list_all(status="failed"):
     print(job.id, job.status)
 ```
+
+## AI agents
+
+`rendobar_tools()` gives a LangChain or CrewAI agent four tools: `list_job_types`, `run_job`, `get_job` and `probe_media`. They match the [MCP server](/mcp-server)'s tools, and `run_job` is `submit_job` followed by a wait. A failure reaches the model as data, so one bad call doesn't end the run.
+
+```bash
+pip install "rendobar[langchain]"
+```
+
+```python
+from langchain.agents import create_agent
+from langchain_core.language_models import BaseChatModel
+from rendobar.agents.langchain import rendobar_tools
+
+
+def build_agent(model: BaseChatModel):  # model: any LangChain chat model
+    return create_agent(model, tools=rendobar_tools())
+```
+
+For CrewAI, install `rendobar[crewai]` and pass `rendobar.agents.crewai.rendobar_tools()` as an agent's `tools`. With no argument, `rendobar_tools()` builds a client that reads `RENDOBAR_API_KEY`. Pass your own `Rendobar` client to choose the key or the server. The TypeScript equivalent is the [agent toolkit](/sdk/agent-toolkit).
 
 ## Examples
 

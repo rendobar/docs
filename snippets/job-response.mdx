@@ -1,10 +1,10 @@
-Every job creation endpoint returns this shape — an envelope with the job `id` and a starting `status`:
+`POST /jobs` returns an envelope with the job `id` and its starting `status`:
 
 ```json
 {
   "data": {
     "id": "job_abc123",
-    "status": "dispatched"
+    "status": "waiting"
   }
 }
 ```
