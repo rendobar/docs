@@ -123,6 +123,8 @@ curl https://api.rendobar.com/jobs \
     },
     "destinations": ["storage://demo-bucket/exports"]
   }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>
