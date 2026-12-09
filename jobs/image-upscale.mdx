@@ -5,13 +5,14 @@ description: "Run an image through a one-step diffusion restoration model to rai
 icon: "expand"
 keywords: ["image upscale api", "ai image upscaler api", "super resolution api", "upscale image api", "enlarge image api", "photo restoration api", "seedvr2 api", "png upscale api", "image upscaler rest api"]
 canonical: "https://rendobar.com/docs/jobs/image-upscale"
+tag: "Live"
 ---
 
 `image.upscale` increases an image's resolution on a hosted one-step diffusion model. Ask for a factor or a target height and the other side follows the source aspect ratio. The result is a png returned as a signed URL, the same async job shape as everything else on Rendobar.
 
-This model reconstructs detail rather than only sharpening what is already there. A compressed or soft source comes back rebuilt, not just enlarged. That is a different job from a faithful resize, and it is worth knowing which one you asked for.
+This model reconstructs detail rather than only sharpening what is already there. A compressed or soft source comes back rebuilt, not only enlarged. That is a different job from a faithful resize, and it is worth knowing which one you asked for.
 
-This is one product in [Rendobar's Generation API](/concepts/generation).
+This is one product in [Rendobar's Generation API](/concepts/generation). It runs on every plan, Free included.
 
 ## Upscale an image
 
@@ -97,13 +98,13 @@ Either way the output lands on exactly the size you asked for, as long as it fit
 | Parameter | Default | Description |
 | --- | --- | --- |
 | `model` | `seedvr2-3b` | `seedvr2-3b` or `seedvr2-7b`. The 7B is the larger checkpoint, offered as an option rather than an upgrade. |
-| `sizing` | `{ mode: "factor", factor: 2 }` | How large the output should be. |
+| `sizing` | `{ mode: "factor", factor: 2 }` | How large the output should be. `factor` is any number from 1 up, fractions allowed. `height` is a whole number of pixels. |
 | `inputNoise` | `0.1` | Artifact reduction, 0 to 1. Higher is smoother and reconstructs less. 0.1 to 0.3 is the useful band. |
 | `inputScale` | `1` | Shrink the source before upscaling, 0.25 to 1. Below 1 gives the model less to preserve and more to rebuild. |
-| `passes` | auto | Run the model repeatedly, each pass covering an equal share of the total factor. Left unset it follows the factor, keeping every step near a doubling. Costs one full render per pass. |
+| `passes` | auto | Whole number from 1 to 4. Run the model repeatedly, each pass covering an equal share of the total factor. Left unset it follows the factor, keeping every step near a doubling. Costs one full render per pass. |
 | `latentNoise` | `0` | Softens excessive detail, 0 to 1. Reach for it when a result looks overcooked rather than soft. 0.05 to 0.15 is the useful band. |
 | `colorCorrection` | `lab` | How colour is matched back to the source: `lab`, `wavelet`, `wavelet_adaptive`, `hsv`, `adain`, `none`. `lab` is the most faithful. |
-| `seed` | `42` | The same seed returns the same image. This model reconstructs detail rather than copying it, so a different seed is a different plausible result. |
+| `seed` | `42` | Whole number, 0 or more. The same seed returns the same image. This model reconstructs detail rather than copying it, so a different seed is a different plausible result. |
 
 Every parameter is optional. Send none of them and you get the defaults above,
 which are the settings this job was tuned on.
@@ -161,10 +162,18 @@ The limit is on output **pixels**, not on the factor, so how far you can go depe
 
 The ceiling also depends on the model. `seedvr2-7b` holds about twice the weights of `seedvr2-3b` and keeps less room for the image, so it caps roughly 40% sooner. If you are working near the limit, `seedvr2-3b` is the one that goes further, and it is also the default.
 
+## What does it cost?
+
+An upscale bills on the GPU time it uses, cost-plus, from your [credit balance](/concepts/credits). A larger output takes longer, and every pass is a full render, so a 4x job, which runs two passes, costs more than a 2x job on the same source. `seedvr2-7b` runs about twice as long as `seedvr2-3b` for the same output.
+
+## Errors
+
+A bad request fails on `POST /jobs` before anything is billed. An unknown model id, a parameter out of range, or a `sizing` object that mixes `factor` and `height` returns `VALIDATION_ERROR`. After the job starts, failures carry the standard [error](/support/errors) shape.
+
 ## Related
 
 - [Generate an image from a prompt](/jobs/image-generate)
 - [Edit an image from an instruction](/jobs/image-edit)
 - [How the Generation API works](/concepts/generation)
 - [Compress the result](/jobs/compress): shrink the enlarged file before delivery
-- [Plan limits](/support/limits): resolution and file-size caps per plan
+- [Plan limits](/support/limits): file-size caps and timeouts per plan
