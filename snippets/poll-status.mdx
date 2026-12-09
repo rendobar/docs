@@ -2,7 +2,7 @@ Poll `GET /jobs/{id}` until `status` is `complete`. The response then contains `
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_your_key" });
@@ -12,22 +12,45 @@ const job = await client.jobs.wait("job_abc123");
 console.log(job.status, outputUrl(job), job.cost?.formatted);
 ```
 
+```python Python
+from rendobar import JobComplete, Rendobar
+
+rb = Rendobar(api_key="rb_your_key")
+
+# wait() polls until the job reaches a terminal status
+job = rb.jobs.wait("job_abc123")
+if isinstance(job, JobComplete):
+    print(job.status, job.output.files[0].url, job.cost.formatted if job.cost else None)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_your_key"))
+
+	// Wait polls until the job reaches a terminal status.
+	job, err := rb.Jobs.Wait(context.Background(), "job_abc123", nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if job.Complete != nil {
+		fmt.Println(job.Status(), job.Complete.Output.File.URL)
+	}
+}
+```
+
 ```bash cURL
 curl https://api.rendobar.com/jobs/job_abc123 \
   -H "Authorization: Bearer rb_your_key"
-```
-
-```javascript JavaScript
-const job = await fetch("https://api.rendobar.com/jobs/job_abc123", {
-  headers: { "Authorization": "Bearer rb_your_key" },
-}).then(r => r.json());
-```
-
-```python Python
-job = requests.get(
-    "https://api.rendobar.com/jobs/job_abc123",
-    headers={"Authorization": "Bearer rb_your_key"},
-).json()
 ```
 
 </CodeGroup>
