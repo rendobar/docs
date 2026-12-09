@@ -31,7 +31,7 @@ Check the HTTP status and `error.code` before reading `data`. When there is more
 | `NOT_FOUND` | 404 | Resource doesn't exist or isn't visible to your org |
 | `CONFLICT` | 409 | Request conflicts with current state, such as cancelling a complete job, or reusing an `idempotencyKey` with a different request. `error.details.jobId` names the job the key belongs to |
 | `RUNNER_ERROR` | 502 | No runner could take the job. Retry |
-| `RUNNER_TIMEOUT` | 504 | A runner accepted the job but never started it, or lost the run. No credits charged |
+| `RUNNER_TIMEOUT` | 504 | A runner accepted the job but never started it or lost the run, or a generation job ran past its time budget. No credits charged |
 | `ORG_SUSPENDED` | 403 | Contact `hello@rendobar.com` |
 | `INTERNAL_ERROR` | 500 | Server bug. Persist? Contact support with the request ID |
 | `STORAGE_QUOTA_EXCEEDED` | 402 | Stored assets exceed the plan quota. Delete assets or upgrade |
@@ -71,7 +71,7 @@ A job that fails after it was accepted carries `error` with `code`, `message`, `
 
 | Code | What happened |
 |---|---|
-| `RUNNER_TIMEOUT` | A runner accepted the job but never started it. Not charged |
+| `RUNNER_TIMEOUT` | A runner accepted the job but never started it or lost the run, or a generation job ran past its time budget. Not charged |
 | `RUNNER_ERROR` | No healthy runner had capacity |
 | `DISPATCH_EXHAUSTED`, `DISPATCH_UNAVAILABLE` | The job could not be dispatched after every attempt |
 | `PROVIDER_CLEARED` | The runner was taken out of service while the job was on it |

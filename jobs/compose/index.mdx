@@ -528,6 +528,8 @@ curl -X POST https://api.rendobar.com/jobs \
       }
     }
   }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>

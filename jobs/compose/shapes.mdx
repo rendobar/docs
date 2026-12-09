@@ -54,7 +54,7 @@ A `10%` by `10%` box on a 16:9 frame is 192 by 108 pixels, so rounding it fully 
 }
 ```
 
-`shape: "circle"` is an `ellipse` that always uses this rule, so it needs a `size.width` and rejects a height if you set one. Leaving out the height works on every kind: a `rectangle` becomes a square and a `diamond` becomes a regular one.
+`shape: "circle"` is an `ellipse` that always uses this rule. It takes exactly one side of `transform.size`, `width` or `height`, as its diameter, and the API refuses a circle with both sides or neither. Use `ellipse` to set both. Leaving out the height works on every kind: a `rectangle` becomes a square and a `diamond` becomes a regular one.
 
 ## Anchor
 

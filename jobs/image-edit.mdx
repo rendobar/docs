@@ -188,6 +188,8 @@ curl -X POST "https://api.rendobar.com/jobs" \
       "negativePrompt": "artifacts, halos"
     }
   }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>
@@ -256,7 +258,7 @@ Previews are decoration and never hold up a job. The `standard` tier finishes in
 </ParamField>
 
 <ParamField body="enhancePrompt" type="boolean">
-  Rewrite the instruction for the model before editing. Off by default on every model in the catalog today. The default is per model (`enhanceDefault` in [`GET /models`](#how-do-i-discover-models)), so omit it to keep whatever the model ships with. When the instruction is rewritten, `params.promptOriginal` holds yours.
+  Rewrite the instruction for the model before editing. Off by default on every model in the catalog today. The default is per model (`enhanceDefault` in [`GET /models`](#how-do-i-discover-models)), so omit it to keep whatever the model ships with. When the instruction is rewritten, `params.promptOriginal` holds yours. If the rewrite fails, the job runs on your original instruction.
 </ParamField>
 
 <ParamField body="steps" type="integer">
@@ -289,7 +291,7 @@ A bad request fails on `POST /jobs` before anything is billed. An unknown model 
 | `INPUT_FETCH_FAILED` | A reference image could not be downloaded. The message names its position in `inputs.images` |
 | `VALIDATION_ERROR` | The model refused the request when it ran. The message says what to change |
 | `GENERATION_FAILED` | The model failed while editing |
-| `RUNNER_TIMEOUT` | The edit ran past its time budget and was stopped. Not charged |
+| `RUNNER_TIMEOUT` | The edit ran past its time budget and was stopped, or the job was accepted and never started. Not charged |
 
 ## See also
 

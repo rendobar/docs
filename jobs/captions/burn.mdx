@@ -96,6 +96,8 @@ curl -X POST https://api.rendobar.com/jobs \
     },
     "params": { "font": "Inter", "fontSize": 48, "boxEnabled": true }
   }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>
