@@ -102,7 +102,7 @@ Put an object in `inputs` to read it, and the connection in `destinations` to wr
 
 <CodeGroup>
 
-```typescript SDK
+```typescript TypeScript
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({
@@ -120,6 +120,55 @@ const job = await client.jobs.run({
 
 console.log(outputUrl(job));
 console.log(job.deliveries);
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar()  # reads RENDOBAR_API_KEY
+
+job = rb.jobs.run(
+    {
+        "type": "ffmpeg",
+        "inputs": {"source": "storage://test-1/raw/clip.mp4"},
+        "params": {"command": "ffmpeg -i source -vf scale=1280:-2 out.mp4"},
+    },
+    destinations=["storage://test-1/exports"],
+)
+
+print(job.output.files[0].url)
+print(job.deliveries)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New() // reads RENDOBAR_API_KEY
+
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params:       rendobar.FfmpegParams{Command: "ffmpeg -i source -vf scale=1280:-2 out.mp4"},
+		Inputs:       map[string]rendobar.Input{"source": rendobar.URL("storage://test-1/raw/clip.mp4")},
+		Destinations: []string{"storage://test-1/exports"},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL)
+	fmt.Println(job.Complete.Deliveries)
+}
+```
+
+```bash CLI
+rb ffmpeg --url-only --deliver storage://test-1/exports -i storage://test-1/raw/clip.mp4 -vf scale=1280:-2 out.mp4
 ```
 
 ```bash cURL
