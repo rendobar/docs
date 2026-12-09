@@ -18,7 +18,7 @@ canonical: "https://rendobar.com/docs/support/faq"
 </Accordion>
 
 <Accordion title="What video formats are supported?">
-  Every FFmpeg-compatible container and codec for input. Output defaults to the extension in your trailing filename (`output.mp4` → MP4). Override with `params.outputFormat`.
+  Every FFmpeg-compatible container and codec for input. An `ffmpeg` job writes the format of the filename in your command (`output.mp4` gives an MP4). Other job types document their output on their own page.
 </Accordion>
 
 <Accordion title="Can I drive Rendobar from an AI agent?">
@@ -26,23 +26,23 @@ canonical: "https://rendobar.com/docs/support/faq"
 </Accordion>
 
 <Accordion title="How long do jobs take?">
-  Seconds to minutes, depending on input size and command. Hard caps on processing time: 1 hour (Free), 9 hours (Pro and Studio). [Limits](/support/limits).
+  Seconds to minutes, depending on input size and command. Hard caps on processing time: 5 minutes (Free), 30 minutes (Pro), 2 hours (Studio), 9 hours (Max). [Limits](/support/limits).
 </Accordion>
 
 <Accordion title="Is there a rate limit?">
-  Yes. 120 req/min (Free), 600 req/min (Pro), 1200 req/min (Studio). Applies to REST and MCP. Limit hit returns `429 RATE_LIMITED` with a `Retry-After` header.
+  Yes. 120 req/min (Free), 600 req/min (Pro), 1200 req/min (Studio), 2400 req/min (Max). Applies to REST and MCP. Limit hit returns `429 RATE_LIMITED` with a `Retry-After` header.
 </Accordion>
 
 <Accordion title="What happens if a job fails?">
-  A failed compose render is free when the failure is on Rendobar's side. When it may come from your input, such as the render tool exiting on a bad file, it pays for the compute it used at 2x. Other failed jobs are charged for the compute they used, the same way successful jobs are. A job that never started is free. Rendobar has no auto-refund. If you believe a failure was caused by a Rendobar bug or platform issue, contact support and we will review for a discretionary refund. Inspect `error.code` and `error.message` on the job, and retry via `POST /jobs/{id}/retry` if appropriate. [Error codes](/support/errors).
+  A failed compose render is free when the failure is on Rendobar's side. When it may come from your input, such as the render tool exiting on a bad file, it pays for the compute it used at 2x. Other failed jobs are charged for the compute they used, the same way successful jobs are. A job that never started is free. Rendobar has no auto-refund. If you believe a failure was caused by a Rendobar bug or platform issue, contact support and we will review for a discretionary refund. Inspect `error.code` and `error.message` on the job. When `error.retryable` is `true`, submit the same request again. [Error codes](/support/errors).
 </Accordion>
 
 <Accordion title="Can I run custom FFmpeg commands?">
-  Yes. That is the entire `ffmpeg` job type. Commands run through 8 security layers (flag whitelist, format/filter blocklists, sandbox isolation) before execution. [FFmpeg](/jobs/ffmpeg).
+  Yes. That is the entire `ffmpeg` job type. Your command runs as written in an isolated container with no network access. Rendobar downloads the URLs you pass as inputs first. A few things are refused at submit: shell syntax such as pipes and redirects, a network address outside an input, a path outside the job folder, and options that change ffmpeg's protocol lists. [FFmpeg](/jobs/ffmpeg).
 </Accordion>
 
 <Accordion title="How do I get push updates instead of polling?">
-  Configure a [webhook](/guides/webhooks) endpoint on your organization. Rendobar POSTs signed JSON when jobs change status. The dashboard uses a WebSocket internally. Programmatic push is webhook-only.
+  Configure a [webhook](/guides/webhooks) endpoint on your organization, or pass a [per-job callback](/guides/callbacks) URL when you submit. Rendobar POSTs signed JSON when jobs change status. To wait without a server of your own, call `GET /jobs/{id}?wait=30`, which answers once the job ends or after 30 seconds.
 </Accordion>
 
 </AccordionGroup>
