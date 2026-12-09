@@ -1,0 +1,103 @@
+---
+title: "Give an AI agent media tools"
+sidebarTitle: "Agent toolkit"
+description: "Add Rendobar tools to a Vercel AI SDK, Mastra or LangChain.js agent with @rendobar/agent-toolkit, so it can run media jobs and read the results."
+icon: "robot"
+keywords: ["agent toolkit", "@rendobar/agent-toolkit", "vercel ai sdk tools", "mastra tools", "langchain.js tools", "langgraph tools", "ai agent video tools", "rendobarTools"]
+canonical: "https://rendobar.com/docs/sdk/agent-toolkit"
+---
+
+`@rendobar/agent-toolkit` gives an agent four tools: `list_job_types`, `run_job`, `get_job` and `probe_media`. It has one adapter each for the Vercel AI SDK, Mastra and LangChain.js, runs on Node 22 or later, and returns errors to the model as data instead of ending its loop.
+
+Overview and examples: [Vercel AI SDK](https://rendobar.com/integrations/vercel-ai-sdk/), [Mastra](https://rendobar.com/integrations/mastra/) and [LangChain](https://rendobar.com/integrations/langchain/) integrations.
+
+```bash
+npm install @rendobar/agent-toolkit @rendobar/sdk zod ai
+```
+
+```ts title="agent.ts"
+import { generateText, stepCountIs } from "ai";
+import { rendobarTools } from "@rendobar/agent-toolkit/ai-sdk";
+
+const { text } = await generateText({
+  model: "openai/gpt-4o",
+  tools: rendobarTools(), // reads RENDOBAR_API_KEY
+  stopWhen: stepCountIs(5),
+  prompt: "Cut https://cdn.rendobar.com/assets/examples/sample.mp4 to its first 5 seconds and give me the link.",
+});
+console.log(text);
+```
+
+The tool schemas are Zod 4 schemas. `ai`, `@mastra/core` and `@langchain/core` are optional peer dependencies, so install only the framework you use.
+
+## Mastra
+
+```ts
+import { Agent } from "@mastra/core/agent";
+import { rendobarTools } from "@rendobar/agent-toolkit/mastra";
+
+export const editor = new Agent({
+  id: "editor",
+  name: "Editor",
+  instructions: "You edit videos.",
+  model: "openai/gpt-4o",
+  tools: rendobarTools(),
+});
+```
+
+## LangChain.js
+
+```ts
+import { createAgent } from "langchain";
+import { rendobarTools } from "@rendobar/agent-toolkit/langchain";
+
+export const agent = createAgent({ model: "openai:gpt-4o", tools: rendobarTools() });
+```
+
+`rendobarTools()` returns a plain list of tools. In a LangGraph tool node, find a tool by its `name`, not by its place in the list.
+
+## The tools
+
+| Tool | What the agent can do |
+|---|---|
+| `list_job_types` | See every live job type, or one type's params schema and input names |
+| `run_job` | Run a job and get back its output URL, files and data |
+| `get_job` | Check a job's status and output |
+| `probe_media` | Read a file's duration, format, streams and resolution |
+
+They match the [MCP server](/mcp-server)'s tools of the same name. `run_job` is `submit_job` followed by a wait, so the agent gets the output in one call. Pass `wait: false` to get the created job back at once. The job list is read live, so a new job type reaches your agent with no upgrade.
+
+`run_job`'s inputs take an `http` or `https` URL, an uploaded asset (`asset://asset_...`) or a file in a [connected bucket](/storage) (`storage://<id>/<path>`). Any other scheme is refused before a request.
+
+## Options
+
+Every adapter takes one option, `client`: a client from `createClient` in the [TypeScript SDK](/sdk). Pass one to use another key, another API server, or your own timeout and retries.
+
+```ts
+import { createClient } from "@rendobar/sdk";
+import { rendobarTools } from "@rendobar/agent-toolkit/ai-sdk";
+
+const apiKey = process.env["RENDOBAR_KEY_FOR_AGENTS"];
+if (!apiKey) throw new Error("Set RENDOBAR_KEY_FOR_AGENTS");
+
+export const tools = rendobarTools({ client: createClient({ apiKey, timeout: 60_000 }) });
+```
+
+Without `client`, the toolkit reads `RENDOBAR_API_KEY`. If that is unset, `run_job`, `get_job` and `probe_media` return a `MISSING_API_KEY` error. `list_job_types` needs no key.
+
+## Errors and retries
+
+Every failure has one shape, `{ error: { code, message, requestId } }`, and `isToolFailure(result)` tells it apart from a result. A refusal that lists its problems carries them in `error.problems`, with `upgradeTo` when a higher plan would allow it.
+
+Every `run_job` call sends an idempotency key. When a submit fails before Rendobar answers, `error.idempotencyKey` carries that key, and a retry with it returns the job the first call created. Once a job exists, a failed wait returns its id and tells the model to call `get_job`, so a dropped connection never pays for a second job.
+
+Each adapter passes its framework's abort signal through. A `run_job` cancelled after its job was created returns `ABORTED` with the job's id, since the job keeps running on Rendobar.
+
+Agents that speak MCP, such as the OpenAI Agents SDK or the Claude Agent SDK, can connect to `https://api.rendobar.com/mcp` with no package. Python agents on LangChain or CrewAI use the [Python SDK's agent tools](/sdk/python#ai-agents).
+
+## See also
+
+- [MCP server](/mcp-server): the same tools for any MCP client
+- [TypeScript SDK](/sdk): the client the toolkit builds on
+- [Python SDK](/sdk/python#ai-agents): LangChain and CrewAI tools for Python
+- [Error codes](/support/errors): every code a tool can return
