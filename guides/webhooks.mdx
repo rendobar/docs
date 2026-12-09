@@ -78,17 +78,59 @@ In the TypeScript SDK the data is typed `ServiceStatusChangedData`, and `parseWe
 
 ## How do I verify a delivery?
 
-Rendobar signs each payload. Check the signature before you trust the body. The SDK does it in one call.
+Rendobar signs each payload. Check the signature before you trust the body. Each SDK does it in one call.
 
-```ts
+<CodeGroup>
+
+```ts TypeScript
 import { verifyWebhook } from "@rendobar/sdk/webhooks";
 
 // Raw body (a string, not parsed JSON) plus the request headers.
-const ok = await verifyWebhook(rawBody, req.headers, process.env.WEBHOOK_SECRET);
+const ok = await verifyWebhook(rawBody, req.headers, process.env.WEBHOOK_SECRET ?? ""); // unset never verifies
 if (!ok) throw new Error("invalid signature");
 ```
 
-`verifyWebhook` rebuilds the signed string, checks the HMAC, rejects stale deliveries so a captured request cannot be replayed, and accepts either secret during a [rotation](#how-do-i-rotate-the-signing-secret). It has no dependencies and runs on Node, Deno, Bun, Cloudflare Workers, and the browser.
+```python Python
+import os
+
+from rendobar.webhooks import verify
+
+# Raw body (bytes, not parsed JSON) plus the request headers.
+if not verify(raw_body, headers, os.environ["WEBHOOK_SECRET"]):
+    raise ValueError("invalid signature")
+```
+
+```go Go
+package main
+
+import (
+	"io"
+	"log"
+	"net/http"
+	"os"
+
+	"github.com/rendobar/rendobar-go/webhooks"
+)
+
+func handle(w http.ResponseWriter, r *http.Request) {
+	// Raw body (bytes, not parsed JSON) plus the request headers.
+	body, err := io.ReadAll(r.Body)
+	if err != nil || !webhooks.Verify(body, r.Header, os.Getenv("WEBHOOK_SECRET")) {
+		http.Error(w, "invalid signature", http.StatusUnauthorized)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+}
+
+func main() {
+	http.HandleFunc("/webhooks/rendobar", handle)
+	log.Fatal(http.ListenAndServe(":3000", nil))
+}
+```
+
+</CodeGroup>
+
+Each one rebuilds the signed string, checks the HMAC, rejects stale deliveries so a captured request cannot be replayed, and accepts either secret during a [rotation](#how-do-i-rotate-the-signing-secret). `rendobar.webhooks.parse` in Python and `webhooks.Parse` in Go run the same check and also return the typed event, as the [Python](/sdk/python#webhooks) and [Go](/sdk/go#webhooks) SDK pages show. The TypeScript `verifyWebhook` has no dependencies and runs on Node, Deno, Bun, Cloudflare Workers, and the browser.
 
 A full receiver on Express. The one rule: verify the raw bytes, before any JSON parser touches them.
 
@@ -104,7 +146,7 @@ app.post(
   async (req, res) => {
     const raw = req.body.toString("utf8");
 
-    if (!(await verifyWebhook(raw, req.headers, process.env.WEBHOOK_SECRET))) {
+    if (!(await verifyWebhook(raw, req.headers, process.env.WEBHOOK_SECRET ?? ""))) {
       return res.status(401).send("invalid signature");
     }
 
@@ -118,7 +160,9 @@ app.post(
 app.listen(3000);
 ```
 
-Not on Node? The signature is HMAC-SHA256 over `{timestamp}.{body}`, hex-encoded, in `X-Rendobar-Signature` as `sha256=<hex>`.
+### Verify without an SDK
+
+In a language with no Rendobar SDK, check the signature yourself. It is HMAC-SHA256 over `{timestamp}.{body}`, hex-encoded, in `X-Rendobar-Signature` as `sha256=<hex>`. The timestamp is the `X-Rendobar-Timestamp` header.
 
 <CodeGroup>
 
@@ -236,15 +280,34 @@ If your endpoint does not return `2xx` within 10 seconds, Rendobar retries up to
 
 After that the delivery is marked `failed`. Re-send a `failed` or `cancelled` delivery from the card, or from code. Manual re-sends and test sends share a limit of 10 per minute.
 
-```ts
+<CodeGroup>
+
+```ts TypeScript
 await client.webhooks.retryDelivery(deliveryId);
 ```
+
+```python Python
+rb.webhooks.retry_delivery(delivery_id)
+```
+
+```go Go
+if _, err := rb.Webhooks.RetryDelivery(ctx, deliveryID); err != nil {
+	log.Fatal(err)
+}
+```
+
+```bash cURL
+curl -X POST https://api.rendobar.com/webhooks/deliveries/whd_x1y2z3/retry \
+  -H "Authorization: Bearer rb_YOUR_KEY"
+```
+
+</CodeGroup>
 
 An endpoint that fails 10 deliveries in a row is disabled automatically and flagged in the dashboard. Update or re-enable it to reset the counter.
 
 ## How do I rotate the signing secret?
 
-Rotate from the card, or with `client.webhooks.rotateSecret(endpointId)`. For 24 hours Rendobar signs with both secrets, sending `X-Rendobar-Signature` (new) and `X-Rendobar-Signature-Previous` (old), so `verifyWebhook` keeps passing while you roll the new one out. After the window the old secret stops signing. An endpoint can rotate once per 24 hours.
+Rotate from the card, or from code: `client.webhooks.rotateSecret(endpointId)` in TypeScript, `rb.webhooks.rotate_secret(endpoint_id)` in Python, `rb.Webhooks.RotateSecret(ctx, endpointID)` in Go. For 24 hours Rendobar signs with both secrets, sending `X-Rendobar-Signature` (new) and `X-Rendobar-Signature-Previous` (old), so `verifyWebhook` and the Python and Go verifiers keep passing while you roll the new one out. After the window the old secret stops signing. An endpoint can rotate once per 24 hours.
 
 A receiver that moved and answers `301`, `302`, `307` or `308` gets the same signed POST at its new address, for up to 3 hops. Each hop must be HTTPS on a public address. A redirect to plain HTTP, or to a URL carrying a username or password, is not followed.
 
