@@ -1,7 +1,7 @@
 ---
 title: "API error codes reference"
 sidebarTitle: "Error codes"
-description: "View all 27 API error codes, their HTTP status, and recommended action. Errors follow the {error: {code, message}} envelope on every endpoint."
+description: "View all 29 API error codes, their HTTP status, and recommended action, plus the codes a failed job reports and which of them are worth a retry."
 icon: "triangle-exclamation"
 keywords: ["rendobar error codes", "api error reference", "ffmpeg error troubleshooting", "insufficient credits", "rate limited"]
 canonical: "https://rendobar.com/docs/support/errors"
@@ -13,7 +13,7 @@ Every error response uses the same shape:
 { "error": { "code": "ERROR_CODE", "message": "Human-readable description" } }
 ```
 
-Check the HTTP status and `error.code` before reading `data`.
+Check the HTTP status and `error.code` before reading `data`. When there is more to say, `error.details` carries it. A refused request lists each problem there as `{ path, message }`.
 
 ## Codes
 
@@ -21,15 +21,16 @@ Check the HTTP status and `error.code` before reading `data`.
 |---|---|---|
 | `UNAUTHORIZED` | 401 | Missing or invalid auth. Check the `Authorization` header |
 | `FORBIDDEN` | 403 | Authenticated but not allowed for this resource |
-| `VALIDATION_ERROR` | 400 | Body failed schema validation. `details.path` points at the field |
+| `INSUFFICIENT_SCOPE` | 403 | The credential lacks the scope this endpoint needs. The `WWW-Authenticate` header names it. See [scopes](/concepts/scopes#what-happens-when-a-scope-is-missing) |
+| `VALIDATION_ERROR` | 400 | Body failed schema validation. Each entry in `details` has a `path` to the field and a `message` |
 | `INVALID_JOB_TYPE` | 400 | Job type not registered or not on your plan |
 | `FEATURE_NOT_ENABLED` | 400 | A compose job uses animated text or 3D turns, which are still rolling out and not enabled for your account yet. Render without them, or contact support to get access |
 | `INSUFFICIENT_CREDITS` | 402 | Top up at [app.rendobar.com/billing](https://app.rendobar.com/billing) |
 | `PLAN_LIMIT` | 403 | Plan limit hit (job timeout, GPU, a compose frame or frame rate above the plan). See [Limits](/support/limits) and [which plan lifts it](#plan-limit-upgrade) |
 | `RATE_LIMITED` | 429 | Back off per `Retry-After` header |
 | `NOT_FOUND` | 404 | Resource doesn't exist or isn't visible to your org |
-| `CONFLICT` | 409 | Request conflicts with current state (e.g. cancelling a complete job) |
-| `RUNNER_ERROR` | 502 | Processing failed on the runner. Check `error.message` for details |
+| `CONFLICT` | 409 | Request conflicts with current state, such as cancelling a complete job, or reusing an `idempotencyKey` with a different request. `error.details.jobId` names the job the key belongs to |
+| `RUNNER_ERROR` | 502 | No runner could take the job. Retry |
 | `RUNNER_TIMEOUT` | 504 | A runner accepted the job but never started it, or lost the run. No credits charged |
 | `ORG_SUSPENDED` | 403 | Contact `hello@rendobar.com` |
 | `INTERNAL_ERROR` | 500 | Server bug. Persist? Contact support with the request ID |
@@ -40,6 +41,7 @@ Check the HTTP status and `error.code` before reading `data`.
 | `GONE` | 410 | The output has passed its retention window and was deleted |
 | `INPUT_URL_BLOCKED` | 400 | The input URL is not fetchable. Private and link-local addresses are refused |
 | `INPUT_FETCH_FAILED` | 400 | The input URL could not be downloaded. Check it is public and still there |
+| `INPUT_FETCH_STALLED` | 400 | The input host answered, then sent nothing for 30 seconds. Rendobar retries before it reports this |
 | `INPUT_NOT_MEDIA` | 422 | The input downloaded but is not media |
 | `INPUT_UNSUPPORTED` | 422 | The input is media of a kind this job type cannot take |
 | `PROCESSING_FAILED` | 422 | The input was readable but the job could not produce an output |
@@ -62,6 +64,19 @@ A compose video above your plan and a GPU job on Free return `PLAN_LIMIT` with `
   }
 }
 ```
+
+## What does a failed job report?
+
+A job that fails after it was accepted carries `error` with `code`, `message`, `detail` and `retryable`, and sometimes `failedPhase` (`preparing`, `processing` or `finalizing`). Branch on `retryable` rather than on the code. It is `true` only when the job never ran, so the identical request can succeed and a retry costs nothing:
+
+| Code | What happened |
+|---|---|
+| `RUNNER_TIMEOUT` | A runner accepted the job but never started it. Not charged |
+| `RUNNER_ERROR` | No healthy runner had capacity |
+| `DISPATCH_EXHAUSTED`, `DISPATCH_UNAVAILABLE` | The job could not be dispatched after every attempt |
+| `PROVIDER_CLEARED` | The runner was taken out of service while the job was on it |
+
+Every other code is terminal: resubmitting the same input gives the same result. `JOB_TIMEOUT` means the job ran past its `timeout` or your plan's job time limit, and is billed for the compute it used. `PROVIDER_CRASHED` means the run crashed after it started, so it is billed and not marked retryable. Each [job type page](/jobs/ffmpeg) lists the codes that job type reports.
 
 ## Storage connections
 
@@ -160,16 +175,11 @@ if not res.ok:
 
 </CodeGroup>
 
-## See also
+## Related
+
 - [FFmpeg](/jobs/ffmpeg): the flag and command errors this job returns
 - [Compress](/jobs/compress): why a target can be unreachable
-- [Plan limits](/support/limits): the caps that produce a limit error
-
-- [Limits](/support/limits)
-- [Job lifecycle](/concepts/job)
-- [Authentication](/quickstart)
-
-## Related
+- [Authentication](/quickstart): the `Authorization` header behind `UNAUTHORIZED`
 
 - [Plan limits](/support/limits): caps behind `PLAN_LIMIT` and `RATE_LIMITED`
 - [Job lifecycle](/concepts/job): where `RUNNER_ERROR` and `RUNNER_TIMEOUT` surface
