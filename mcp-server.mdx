@@ -50,28 +50,66 @@ Clients without OAuth support can authenticate with an API key instead: header `
 </Tab>
 </Tabs>
 
+## Which tools does it list?
+
+Tools come in toolsets. A connection lists `core`, `media`, `jobs` and `assets` unless its URL asks for others. Add `?toolsets=` with a comma list, or `all`:
+
+```text
+https://api.rendobar.com/mcp?toolsets=core,media,jobs,assets,storage,billing
+```
+
+| Toolset | Default | Tools |
+|---|---|---|
+| `core` | Always on | `get_account`, `list_job_types` |
+| `media` | On | `submit_job`, `get_job`, `upload_media`, `get_upload`, `complete_upload`, `probe_media`, `validate_compose`, `list_models` |
+| `jobs` | On | `list_jobs`, `cancel_job`, `get_job_logs`, `share_job_output`, `unshare_job_output` |
+| `assets` | On | `list_assets`, `get_asset`, `delete_asset`, `list_storage` |
+| `storage` | Off | `browse_storage`, `get_storage`, `connect_storage`, `update_storage`, `test_storage`, `rotate_storage_keys`, `delete_storage`, `list_account_buckets`, `look_up_bucket` |
+| `webhooks` | Off | `list_webhooks`, `get_webhook`, `create_webhook`, `update_webhook`, `delete_webhook`, `test_webhook`, `rotate_webhook_secret`, `list_webhook_deliveries`, `retry_webhook_delivery`, `get_callback_secret`, `rotate_callback_secret` |
+| `keys` | Off | `list_api_keys`, `create_api_key`, `update_api_key`, `revoke_api_key` |
+| `team` | Off | `list_members`, `invite_members`, `change_member_role`, `remove_member`, `revoke_invitation` |
+| `workspace` | Off | `get_workspace`, `update_workspace`, `list_notifications`, `mark_notifications_read` |
+| `billing` | Off | `get_billing`, `buy_credits`, `change_plan`, `cancel_subscription`, `resume_subscription`, `cancel_scheduled_plan_change`, `cancel_credit_schedule`, `add_payment_method`, `update_billing_details`, `list_invoices`, `open_billing_portal`, `dispute_job_charge` |
+| `insights` | Off | `get_usage`, `get_job_stats`, `get_job_performance`, `list_transactions`, `list_audit_log`, `retry_job_deliveries` |
+
+A tool also needs its [scope](/concepts/scopes). Over OAuth, a listed tool whose scope you have not granted asks for it on its first call: the client sends you back to approve that scope, then retries. Decline and its tools stay hidden. Some tools also need the Admin or Owner role.
+
 ## What can I do with it?
 
 Call `list_job_types` first. It returns every active job type fresh, so it never goes stale like a hardcoded list would. Pass `type` (for example `"compose"`) to get that one job type's complete parameter schema instead, with per-field documentation: ranges, defaults, units, and usage notes. Agents should do this before authoring a complex payload like a compose timeline. On `compose` it also carries the editor guide. Add `effect` to read one compose effect's parameters on its own, or `effect: "engine"` for the engine's other filters, instead of pulling the whole reference.
 
-| Tool | What it does | Returns |
-|---|---|---|
-| `list_job_types` | Every active job type: use cases, what it chains with, a params digest, and an example payload. With `type`, the full annotated parameter schema for that one type. | `{ jobTypes[], guidance }` or `{ type, paramsJsonSchema, example, guidance }` |
-| `validate_compose` | Check compose params without rendering and get the price of the render. Free, nothing is stored, and it runs the same checks a submit does. Call it before `submit_job` on any timeline you wrote. | `{ valid: true, params, upgraded[], warnings[], price }` or `{ valid: false, problems[], params, upgraded[], warnings[] }`. `params` is null when the document did not parse. |
-| `submit_job` | Submit a job. `inputs` accepts a URL string, `{ url }`, `{ content }` (inline text), or `{ job: "job_..." }` for chaining. A URL can be a `storage://` URI, and `destinations` writes the output to a connected bucket. | `{ jobId, status }` |
-| `get_job` | Check status and results. `wait: true` blocks up to 45 seconds instead of polling. A completed video job includes an inline poster image. | `{ id, status, output?, cost?, error? }` |
-| `list_jobs` | Recent jobs, filterable by `status` and `type`. | `{ jobs[], total }` |
-| `probe_media` | Run ffprobe against a media URL as an async job. Poll `get_job` for the normalized summary and full report. | `{ jobId, status }` |
-| `get_account` | Credit balance, plan limits, active jobs, and rate limit usage. | `{ balance, plan, limits }` |
-| `cancel_job` | Cancel a `waiting`, `dispatched` or `running` job. | `{ id, status: "cancelled" }` |
-| `upload_media` | Open an upload session. Presigned URLs for shell-capable callers, or a `pageUrl` for the user to upload from their own device. | `{ session, pageUrl, files[] }` |
-| `complete_upload` | Finalize an asset after its bytes land in storage. | `{ asset: { id, url, status } }` |
-| `get_upload` | Check an upload session's progress. `wait: true` blocks up to 45 seconds. | `{ status, assets[] }` |
-| `list_storage` | The organization's [connected buckets](/storage). Use an id as `storage://<id>/<path>` in `inputs`, or as `storage://<id>` in `destinations` unless its `access` is `"read"`. Credentials are never returned. | `{ storage[], note }` |
+The default tools:
+
+| Tool | What it does |
+|---|---|
+| `list_job_types` | Every active job type: use cases, what it chains with, a params digest, and an example payload. With `type`, the full annotated parameter schema for that one type. |
+| `get_account` | Credit balance, plan limits, active jobs, and rate limit usage. |
+| `submit_job` | Submit a job. `inputs` accepts a URL string, `{ url }`, `{ content }` (inline text), or `{ job: "job_..." }` for chaining. A URL can be a `storage://` URI, and `destinations` writes the output to a connected bucket. `wait` (0 to 30 seconds) returns the finished job when it is done in time. |
+| `get_job` | Check status and results. `wait: true` blocks up to 45 seconds instead of polling. |
+| `validate_compose` | Check compose params without rendering and get the price of the render. Free, nothing is stored, and it runs the same checks a submit does. Call it before `submit_job` on any timeline you wrote. |
+| `probe_media` | Run ffprobe against a media URL as an async job. Poll `get_job` for the normalized summary and full report. |
+| `list_models` | The models generation jobs take as `params.model`, with the job types each serves, tier and relative price. |
+| `upload_media` | Open an upload session. Presigned URLs for shell-capable callers, or a `pageUrl` for the user to upload from their own device. In ChatGPT, a file attached to the chat goes straight in. |
+| `get_upload` | Check an upload session's progress. `wait: true` blocks up to 45 seconds. |
+| `complete_upload` | Finalize an asset after its bytes land in storage. |
+| `list_jobs` | Recent jobs, filterable by `status` and `type`, with the total. |
+| `cancel_job` | Cancel a `waiting`, `dispatched` or `running` job. |
+| `get_job_logs` | A job's execution log, step by step. Use it to explain a failure. |
+| `share_job_output` / `unshare_job_output` | Make a completed job's output public with a permanent link, or remove the link. |
+| `list_assets` / `get_asset` / `delete_asset` | Files uploaded to the workspace. An asset's `url` is a `submit_job` input. |
+| `list_storage` | The workspace's [connected buckets](/storage). Use an id as `storage://<id>/<path>` in `inputs`, or as `storage://<id>` in `destinations` unless its `access` is `"read"`. Credentials are never returned. |
 
 `{ job: "job_..." }` inside `submit_job`'s `inputs` chains a completed job straight into the next one today for `ffmpeg` inputs. For any other job type, pass the prior job's output URL (from `get_job`) as a plain URL input instead.
 
-A failed call returns `isError: true` with `{ error: { code, message, retryable } }` instead of throwing, so the agent can react to it. See the [error catalogue](/support/errors) for codes.
+A failed call returns `isError: true` with `{ error: { code, message, retryable } }` instead of throwing, and the message names the next step, for example `Job "job_..." not found. Call list_jobs to find job ids.` See the [error catalogue](/support/errors) for codes.
+
+## Long renders and results in the chat
+
+A client that supports MCP tasks (the `io.modelcontextprotocol/tasks` extension) gets a task back from `submit_job` instead of waiting. The task id is the job id. The client polls `tasks/get` and can stop the job with `tasks/cancel`. Other clients wait with `get_job({ wait: true })`.
+
+Hosts that render MCP Apps show the finished job inside the conversation, with a player for video and audio and a preview for images, and show the upload page there too.
+
+The hosted server records each tool call for product analytics: the tool name, whether it succeeded, how long it took, and the name and version of your MCP client. It never records arguments, results or file contents.
 
 ## Can I use it from my phone?
 
@@ -140,7 +178,7 @@ submit_job({
 ```text
 get_job({ jobId: "job_a71f", wait: true })
 ```
-Blocks up to 45 seconds, then returns `output.file.url`.
+Blocks up to 45 seconds, then returns the finished job with a download link for each output file.
 </Step>
 </Steps>
 
@@ -148,7 +186,7 @@ Blocks up to 45 seconds, then returns `output.file.url`.
 
 The hosted server can't read your disk, so even a shell-capable agent goes through the presigned-URL handshake above. `@rendobar/mcp`, the local stdio server, skips that: its `upload_file` tool reads a file off disk and uploads it in a single call.
 
-It has the same storage tools as the hosted server, plus `list_storage_files` for finding a path inside a connected bucket.
+Every other tool is the hosted server's. The local server forwards each call to `https://api.rendobar.com/mcp`, so new hosted tools reach you without an update. It lists the default toolsets plus `storage`, so `browse_storage` can find a path inside a connected bucket. Change the list with `--toolsets` or `RENDOBAR_TOOLSETS`, for example `--toolsets=all`.
 
 Get an API key at [app.rendobar.com](https://app.rendobar.com), Settings, API keys.
 
@@ -188,6 +226,10 @@ Cursor, Cline, Windsurf, Zed, and Continue all run the same `npx -y @rendobar/mc
 </Tabs>
 
 <Info>Needs Node 20.10 or later. The server checks at startup and exits with a clear message if it's older.</Info>
+
+<Note>
+Version 2.0 (December 2026) replaced the server's own tools with the hosted ones. Coming from 1.x: `list_storage_files` is now `browse_storage`, the `createRendobarMcpServer` export is gone, outputs follow the hosted server (`get_account` returns `balanceNanodollars`, not `balanceUsd`), and the server checks `RENDOBAR_API_KEY` at startup. `npx -y @rendobar/mcp` picks up 2.0 on its own. To stay on 1.x, run `npx -y @rendobar/mcp@1`.
+</Note>
 
 ## How do I limit what it can reach?
 
