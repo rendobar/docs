@@ -11,6 +11,8 @@ canonical: "https://rendobar.com/docs/sdk/agent-toolkit"
 
 Overview and examples: [Vercel AI SDK](https://rendobar.com/integrations/vercel-ai-sdk/), [Mastra](https://rendobar.com/integrations/mastra/) and [LangChain](https://rendobar.com/integrations/langchain/) integrations.
 
+On the Vercel AI SDK:
+
 ```bash
 npm install @rendobar/agent-toolkit @rendobar/sdk zod ai
 ```
@@ -32,6 +34,10 @@ The tool schemas are Zod 4 schemas. `ai`, `@mastra/core` and `@langchain/core` a
 
 ## Mastra
 
+```bash
+npm install @rendobar/agent-toolkit @rendobar/sdk zod @mastra/core
+```
+
 ```ts
 import { Agent } from "@mastra/core/agent";
 import { rendobarTools } from "@rendobar/agent-toolkit/mastra";
@@ -46,6 +52,10 @@ export const editor = new Agent({
 ```
 
 ## LangChain.js
+
+```bash
+npm install @rendobar/agent-toolkit @rendobar/sdk zod langchain @langchain/core
+```
 
 ```ts
 import { createAgent } from "langchain";
