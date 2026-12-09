@@ -101,10 +101,42 @@ HTTP `402`. Top up at [app.rendobar.com/billing](https://app.rendobar.com/billin
 
 ## How do I check my balance?
 
-```bash
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+const state = await client.billing.state();
+console.log(state.balance.amount); // dollars, such as 5
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+state = rb.billing.state()
+print(state.balance.amount)  # dollars, such as 5.0
+```
+
+```go Go
+state, err := rb.Billing.State(ctx)
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(state.Balance.Amount) // dollars, such as 5
+```
+
+```bash cURL
 curl https://api.rendobar.com/billing/state \
   -H "Authorization: Bearer rb_YOUR_KEY"
 ```
+
+</CodeGroup>
+
+The REST response:
 
 ```json
 {
@@ -121,10 +153,35 @@ curl https://api.rendobar.com/billing/state \
 
 ## How do I track usage?
 
-```bash
+<CodeGroup>
+
+```ts TypeScript
+const usage = await client.billing.usage({ start: "2026-02-01", end: "2026-02-09" });
+console.log(usage.totalAmountFormatted, usage.byJobType);
+```
+
+```python Python
+usage = rb.billing.usage(start="2026-02-01", end="2026-02-09")
+print(usage.total_amount_formatted, usage.by_job_type)
+```
+
+```go Go
+usage, err := rb.Billing.Usage(ctx, rendobar.UsageParams{
+	Start: time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC),
+	End:   time.Date(2026, 2, 9, 0, 0, 0, 0, time.UTC),
+})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(usage.TotalAmountFormatted, usage.ByJobType)
+```
+
+```bash cURL
 curl "https://api.rendobar.com/billing/usage?start=2026-02-01&end=2026-02-09" \
   -H "Authorization: Bearer rb_YOUR_KEY"
 ```
+
+</CodeGroup>
 
 Returns daily usage by job type: count, amount charged, and compute seconds.
 
