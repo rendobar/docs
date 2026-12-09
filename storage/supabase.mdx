@@ -138,6 +138,7 @@ func main() {
 ```
 
 ```bash CLI
+# The CLI takes storage:// URIs straight in -i, no inputs map needed.
 rb ffmpeg --url-only --deliver storage://bucket-demo/exports -i storage://bucket-demo/raw/clip.mp4 -vf scale=1280:-2 out.mp4
 ```
 
