@@ -40,6 +40,8 @@ A job with `destinations` also sends `job.deliveries_settled` to `callback.url` 
 
 Custom headers let the POST reach an authenticated endpoint with no receiver of your own. Framing headers and any `X-Rendobar-*` header are reserved. If you set one, the platform's value wins.
 
+A callback URL that answers `301`, `302`, `307` or `308` gets the same POST at its new address, for up to 3 hops, with each hop checked like the original URL. Your custom headers are not sent to a different host.
+
 <Warning>
 Rendobar never returns `callback.url` or `callback.headers` in any API response. Both are secrets. `GET /jobs/{id}` reports only `callback.status`.
 </Warning>
