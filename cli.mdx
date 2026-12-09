@@ -9,7 +9,7 @@ canonical: "https://rendobar.com/docs/cli"
 
 `rb` runs FFmpeg in the cloud from your shell. Write the same `ffmpeg` command you'd run locally, prefix it with `rb`, and it uploads your inputs, runs the job, and downloads the result.
 
-<Frame>
+<Frame caption="rb ffmpeg uploads a local file, runs the job in the cloud, and downloads the result.">
   <img src="/images/cli-demo.gif" alt="Rendobar CLI rendering a video in the cloud" />
 </Frame>
 
@@ -21,7 +21,7 @@ rb ffmpeg -i clip.mp4 -vf scale=1280:720 -c:v libx264 -crf 23 out.mp4
 
 That's the whole loop. `rb login` opens your browser for OAuth. The render command uploads `clip.mp4`, runs an [`ffmpeg`](/jobs/ffmpeg) job, and writes the output to `out.mp4`. Progress goes to stderr, so stdout stays clean for piping.
 
-The CLI also runs [`ffprobe`](/jobs/ffprobe), [image generation](/jobs/image-generate), and [image editing](/jobs/image-edit) jobs, browses your connected storage, and prints the AI integration prompt. For any other job type, or for a Node or TypeScript program, use the [SDK](https://www.npmjs.com/package/@rendobar/sdk).
+The CLI also runs [`ffprobe`](/jobs/ffprobe), [image generation](/jobs/image-generate), and [image editing](/jobs/image-edit) jobs, browses your connected storage, and prints the AI integration prompt. For any other job type, or from code, use the [TypeScript](/sdk), [Python](/sdk/python) or [Go](/sdk/go) SDK.
 
 Overview, install, and examples: [Rendobar CLI integration](https://rendobar.com/integrations/cli/).
 
@@ -50,7 +50,7 @@ rb doctor
 The installer takes the latest stable release. To pin a version for a Dockerfile or provisioning script, set `RENDOBAR_VERSION` to a tag from the [releases page](https://github.com/rendobar/cli/releases). Set it on `sh`, the side of the pipe that runs the installer:
 
 ```bash
-curl -fsSL https://rendobar.com/install.sh | RENDOBAR_VERSION=v1.14.0 sh
+curl -fsSL https://rendobar.com/install.sh | RENDOBAR_VERSION=v1.15.1 sh
 ```
 
 `rb update` self-replaces the binary in place (SHA-256 verified, rolls back on failure). To remove `rb`, run `curl -fsSL https://rendobar.com/uninstall.sh | sh` (or the `.ps1` on Windows).
@@ -103,6 +103,7 @@ These flags belong to `rb ffmpeg`. Everything else after the subcommand passes t
 | `--no-wait` | Submit and exit, printing the job ID |
 | `--timeout N` | Max execution time in seconds. The CLI sends 120 unless you set it, and caps the value at 900. A value that isn't a positive whole number falls back to 120 |
 | `--compute <mode>` | `auto`, `cpu`, or `gpu`. Omit it and the job uses `auto`. GPU jobs need a paid plan. See [GPU acceleration](/jobs/ffmpeg#can-i-use-gpu-acceleration) |
+| `--gpu <card>` | The GPU card the job starts on: `l4`, `l40s`, or `rtx-pro-6000`. Which cards you can name depends on your plan. See [Choose the GPU card](/jobs/ffmpeg#choose-the-gpu-card) |
 | `--deliver <uri>` | Also write the output to connected storage, for example `storage://prod-media/exports`. Repeat for more buckets. Also on `rb generate` and `rb edit` |
 
 Local inputs (`-i ./clip.mp4`) upload before submission and are rewritten to short-lived URLs. Remote inputs (`-i https://...`) pass through untouched. The trailing output filename is where the result downloads to. A multi-file output downloads into a folder named after it.
@@ -160,7 +161,7 @@ jobs:
           curl -fsSL https://rendobar.com/install.sh | sh
           echo "$HOME/.rendobar/bin" >> "$GITHUB_PATH"
         env:
-          RENDOBAR_VERSION: v1.14.0
+          RENDOBAR_VERSION: v1.15.1
       - name: Render
         run: rb ffmpeg -i ./input.mp4 -c:v libx264 -crf 23 out.mp4
         env:
@@ -178,7 +179,7 @@ URL=$(rb ffmpeg --url-only -i in.mp4 -c:v libx264 out.mp4)
 rb ffmpeg --json -i in.mp4 -c:v libx264 out.mp4 | jq -r '.id'
 ```
 
-The CLI has no `--idempotency-key`. If a retried step must not double-charge, submit via the [SDK](https://www.npmjs.com/package/@rendobar/sdk) or [`POST /jobs`](/jobs/ffmpeg) with an `idempotencyKey` field.
+The CLI has no `--idempotency-key`. If a retried step must not double-charge, submit via the [SDK](/sdk) or [`POST /jobs`](/jobs/ffmpeg) with an `idempotencyKey` field.
 
 ## What do I do when a command fails?
 
@@ -202,5 +203,5 @@ For anything else, run `rb doctor --json` and file a bug at [github.com/rendobar
 
 - [FFmpeg job reference](/jobs/ffmpeg): the API the CLI calls per run
 - [API authentication](/quickstart): keys and OAuth across REST and MCP
-- [SDK](https://www.npmjs.com/package/@rendobar/sdk): every job type, typed, for Node and TypeScript
+- [TypeScript SDK](/sdk): every job type, typed, for Node and TypeScript
 - [Changelog](https://rendobar.com/changelog/): version history and release notes
