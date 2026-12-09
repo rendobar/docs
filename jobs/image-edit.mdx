@@ -223,6 +223,12 @@ A completed job carries a single webp file in `output.file`, typed `image`. `out
 An edit job emits `job.preview` events while the model denoises, each carrying a small webp frame. Subscribe with the SDK to show the edit resolving instead of a spinner.
 
 ```ts
+const created = await client.jobs.create({
+  type: "image.edit",
+  inputs: { images: ["https://cdn.rendobar.com/assets/examples/photo.jpg"] },
+  params: { prompt: "Turn the daytime sky into a clear starry night" },
+});
+
 const sub = client.realtime.subscribeJob(created.id, {
   onPreview: (e) => setPreview(`data:image/webp;base64,${e.data}`),
   onComplete: (job) => sub.unsubscribe(),

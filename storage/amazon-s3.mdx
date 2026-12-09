@@ -184,6 +184,8 @@ curl https://api.rendobar.com/jobs \
     },
     "destinations": ["storage://test-1/exports"]
   }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>

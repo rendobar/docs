@@ -61,7 +61,7 @@ The CLI reads the `RENDOBAR_API_KEY` env var first, then the credential file `rb
 
 ```bash
 rb login                 # browser OAuth, saves a refreshing token
-rb login --key rb_xxx    # paste a key for headless or SSH sessions
+rb login --key rb_YOUR_KEY    # paste a key for headless or SSH sessions
 rb whoami                # print org, plan, balance
 rb logout                # revoke the token and delete the credential file
 ```
@@ -193,7 +193,7 @@ The CLI has no `--idempotency-key`. If a retried step must not double-charge, su
     GitHub Releases rate-limits at 60/hr per IP when unauthenticated. Pass a token to the installer: `curl -fsSL https://rendobar.com/install.sh | RENDOBAR_GITHUB_TOKEN=ghp_xxx sh`. The installer also reads `GITHUB_TOKEN`, so in GitHub Actions you can set `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` in the install step's `env`.
   </Accordion>
   <Accordion title="Login fails or port 14832 is in use">
-    Another process holds the OAuth callback port, or your network blocks loopback HTTP. Skip the browser entirely: `rb login --key rb_xxx`. A `Refresh failed: invalid_grant` means the token was revoked, so run `rb logout && rb login`.
+    Another process holds the OAuth callback port, or your network blocks loopback HTTP. Skip the browser entirely: `rb login --key rb_YOUR_KEY`. A `Refresh failed: invalid_grant` means the token was revoked, so run `rb logout && rb login`.
   </Accordion>
 </AccordionGroup>
 

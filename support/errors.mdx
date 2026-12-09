@@ -124,7 +124,7 @@ const client = createClient({ apiKey: "rb_YOUR_KEY" });
 try {
   const job = await client.jobs.create({
     type: "ffmpeg",
-    params: { command: "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4" },
+    params: { command: "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 output.mp4" },
   });
 } catch (err) {
   if (!isApiError(err)) throw err;
@@ -150,7 +150,7 @@ from rendobar import Rendobar, RendobarError
 rb = Rendobar(api_key="rb_YOUR_KEY")
 
 try:
-    job = rb.jobs.create({"type": "ffmpeg", "params": {"command": "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"}})
+    job = rb.jobs.create({"type": "ffmpeg", "params": {"command": "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 output.mp4"}})
 except RendobarError as err:
     if err.code == "INSUFFICIENT_CREDITS":
         pass  # redirect to billing
@@ -177,7 +177,7 @@ func main() {
 	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
 
 	_, err := rb.Jobs.Create(context.Background(), rendobar.CreateParams{
-		Params: rendobar.FfmpegParams{Command: "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"},
+		Params: rendobar.FfmpegParams{Command: "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 output.mp4"},
 	})
 	var apiErr *rendobar.Error
 	if errors.As(err, &apiErr) {
@@ -203,7 +203,7 @@ func main() {
 curl -sS -X POST https://api.rendobar.com/jobs \
   -H "Authorization: Bearer rb_YOUR_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"type":"ffmpeg","params":{"command":"ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"}}' \
+  -d '{"type":"ffmpeg","params":{"command":"ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 output.mp4"}}' \
   | jq -r '.error.code // "ok"'
 ```
 

@@ -45,7 +45,7 @@ Any client that speaks Streamable HTTP with OAuth 2.1 connects the same way: poi
 https://api.rendobar.com/mcp
 ```
 
-Clients without OAuth support can authenticate with an API key instead: header `Authorization: Bearer rb_...`, from [Settings, API keys](https://app.rendobar.com) on the dashboard.
+Clients without OAuth support can authenticate with an API key instead: header `Authorization: Bearer rb_YOUR_KEY`, from [Settings, API keys](https://app.rendobar.com) on the dashboard.
 
 </Tab>
 </Tabs>
@@ -173,6 +173,7 @@ submit_job({
   params: { command: "ffmpeg -i out.mp4 -vf drawtext=text='done':x=10:y=10 final.mp4" }
 })
 ```
+Returns `{ jobId: "job_a71f", status: "waiting" }`.
 </Step>
 <Step title="Wait for the result">
 ```text

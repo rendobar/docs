@@ -57,6 +57,8 @@ A job moves through six statuses. Three are terminal.
 ```mermaid
 flowchart LR
     waiting --> dispatched --> running --> complete
+    waiting --> failed
+    dispatched --> failed
     running --> failed
     waiting --> cancelled
     dispatched --> cancelled

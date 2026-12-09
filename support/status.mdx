@@ -17,11 +17,63 @@ Live status is on [status.rendobar.com](https://status.rendobar.com), which runs
 
 ## How do I read status from code?
 
-`GET /status` returns the overall state and one entry per component. It answers `200` whatever the state, including during an outage, so read `data.status`.
+`GET /status` returns the overall state and one entry per component. It answers `200` whatever the state, including during an outage, so read `data.status`. The SDKs unwrap `data` and return the same fields.
 
-```bash
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient(); // status() needs no API key
+
+const { status, components } = await client.status();
+console.log(status); // operational
+for (const c of components) console.log(c.id, c.status);
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar()  # status() needs no API key
+
+s = rb.status()
+print(s.status)  # operational
+for c in s.components:
+    print(c.id, c.status)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New() // Status needs no API key
+
+	s, err := rb.Status(context.Background())
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(s.Status) // operational
+	for _, c := range s.Components {
+		fmt.Println(c.ID, c.Status)
+	}
+}
+```
+
+```bash cURL
 curl https://api.rendobar.com/status
 ```
+
+</CodeGroup>
+
+The cURL response:
 
 ```json
 {
