@@ -74,28 +74,68 @@ If the API itself is down, `GET /status` cannot answer either. Treat a timeout a
 
 ## What should my client do during an incident?
 
-Wait for the component you need, then submit. This loop checks the FFmpeg API once a minute until it answers `200`. A `503` and a timeout both count as not ready.
+Wait for the component you need, then submit. This loop checks the FFmpeg API once a minute until it is `operational` (`GET /status/ffmpeg` answers `200`). A `503`, an error and a timeout all count as not ready.
 
 <CodeGroup>
 
-```bash Shell
-until curl -sf -m 10 -o /dev/null https://api.rendobar.com/status/ffmpeg; do sleep 60; done
-```
-
 ```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ timeout: 10_000 }); // status() needs no API key
+
 async function waitFor(component: string): Promise<void> {
   for (;;) {
     try {
-      const res = await fetch(`https://api.rendobar.com/status/${component}`, {
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (res.ok) return;
+      const { components } = await client.status();
+      if (components.find((c) => c.id === component)?.status === "operational") return;
     } catch {
       // Network error or timeout: treat as not ready.
     }
     await new Promise((resolve) => setTimeout(resolve, 60_000));
   }
 }
+```
+
+```python Python
+import time
+
+from rendobar import Rendobar, RendobarError
+
+rb = Rendobar(timeout=10.0)  # status() needs no API key
+
+
+def wait_for(component: str) -> None:
+    while True:
+        try:
+            if any(c.id == component and c.status == "operational" for c in rb.status().components):
+                return
+        except RendobarError:
+            pass  # network error or timeout: treat as not ready
+        time.sleep(60)
+```
+
+```go Go
+// rb := rendobar.New(rendobar.WithTimeout(10 * time.Second)) // Status needs no API key
+func waitFor(ctx context.Context, rb *rendobar.Client, component string) error {
+	for {
+		if s, err := rb.Status(ctx); err == nil { // an error or timeout counts as not ready
+			for _, c := range s.Components {
+				if c.ID == component && c.Status == rendobar.ServiceStateOperational {
+					return nil
+				}
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Minute):
+		}
+	}
+}
+```
+
+```bash cURL
+until curl -sf -m 10 -o /dev/null https://api.rendobar.com/status/ffmpeg; do sleep 60; done
 ```
 
 </CodeGroup>

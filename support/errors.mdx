@@ -116,7 +116,7 @@ The three you'll hit most: `INSUFFICIENT_CREDITS`, `RATE_LIMITED`, `VALIDATION_E
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
 import { createClient, isApiError } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
@@ -144,50 +144,64 @@ try {
 }
 ```
 
-```javascript JavaScript
-const res = await fetch("https://api.rendobar.com/jobs", {
-  method: "POST",
-  headers: {
-    "Authorization": "Bearer rb_YOUR_KEY",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    type: "ffmpeg",
-    params: { command: "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4" },
-  }),
-});
+```python Python
+from rendobar import Rendobar, RendobarError
 
-if (!res.ok) {
-  const { error } = await res.json();
-  switch (error.code) {
-    case "INSUFFICIENT_CREDITS":
-      // redirect to billing
-      break;
-    case "RATE_LIMITED":
-      // back off per Retry-After
-      break;
-    case "VALIDATION_ERROR":
-      // fix the body
-      break;
-    default:
-      console.error(`API error: ${error.code} - ${error.message}`);
-  }
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+try:
+    job = rb.jobs.create({"type": "ffmpeg", "params": {"command": "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"}})
+except RendobarError as err:
+    if err.code == "INSUFFICIENT_CREDITS":
+        pass  # redirect to billing
+    elif err.code == "RATE_LIMITED":
+        pass  # back off for err.retry_after seconds
+    elif err.code == "VALIDATION_ERROR":
+        pass  # fix the request
+    else:
+        print(f"API error: {err.code} - {err.message}")
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	_, err := rb.Jobs.Create(context.Background(), rendobar.CreateParams{
+		Params: rendobar.FfmpegParams{Command: "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"},
+	})
+	var apiErr *rendobar.Error
+	if errors.As(err, &apiErr) {
+		switch apiErr.Code {
+		case rendobar.CodeInsufficientCredits:
+			// redirect to billing
+		case rendobar.CodeRateLimited:
+			// back off for apiErr.RetryAfter
+		case rendobar.CodeValidation:
+			// fix the request
+		default:
+			fmt.Printf("API error: %s - %s\n", apiErr.Code, apiErr.Message)
+		}
+	}
 }
 ```
 
-```python Python
-import requests
-res = requests.post(
-    "https://api.rendobar.com/jobs",
-    headers={"Authorization": "Bearer rb_YOUR_KEY"},
-    json={
-        "type": "ffmpeg",
-        "params": {"command": "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"},
-    },
-)
-if not res.ok:
-    error = res.json()["error"]
-    print(f"API error: {error['code']} - {error['message']}")
+```bash cURL
+# A refused request answers with { "error": { "code", "message" } }. Branch on the code.
+curl -sS -X POST https://api.rendobar.com/jobs \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"type":"ffmpeg","params":{"command":"ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 output.mp4"}}' \
+  | jq -r '.error.code // "ok"'
 ```
 
 </CodeGroup>

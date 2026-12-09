@@ -35,22 +35,27 @@ Two rules cover the rest:
 
 ## How do I narrow an API key?
 
-Pass `scopes` when you create a key and it can do only that.
+Pass `scopes` when you create a key and it can do only that. Creating a key takes an OAuth access token from an app you granted key management to, or a dashboard session, because no API key can create keys. The Python and Go SDKs authenticate with API keys only, so they can't run this call.
 
 <CodeGroup>
 
-```ts SDK
-const key = await rendobar.apiKeys.create({
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+// An API key can't create keys, so this runs as an app granted key management.
+const client = createClient({ accessToken: process.env.RENDOBAR_ACCESS_TOKEN });
+
+const key = await client.apiKeys.create({
   name: "CI deploy key",
   scopes: ["jobs:write", "assets:write"],
 });
 
-key.scopes; // what it actually got
+console.log(key.scopes); // what it actually got
 ```
 
 ```bash cURL
 curl -X POST https://api.rendobar.com/api-keys \
-  -H "Authorization: Bearer $RENDOBAR_API_KEY" \
+  -H "Authorization: Bearer $RENDOBAR_ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"name":"CI deploy key","scopes":["jobs:write","assets:write"]}'
 ```
