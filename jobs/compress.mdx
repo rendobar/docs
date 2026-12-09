@@ -124,12 +124,12 @@ Every completed job carries the search's account of itself:
   "originalBytes": 179208,
   "outputBytes": 64031,
   "qualityLevel": 82,
-  "probes": 7,
+  "probes": 5,
   "scoredOn": "full"
 }
 ```
 
-`status` is the honest part. `ok` means the target was met. `infeasible_quality` means even the best encode could not reach the score you asked for, and you got the best effort. `infeasible_size` means the byte cap and the quality floor could not both hold. `skipped_no_improvement` means no encode beat your original, so the original came back untouched with `compressionRatio: 1` and `verdict: "passthrough"`. Set `forceReencode: true` to get the re-encode anyway. A passthrough result reports `achievedScore: null` and `qualityLevel: null`, because the file you got back was never encoded. A `dryRun` predicts passthrough the same way.
+`status` is the honest part. `ok` means the target was met. `infeasible_quality` means even the best encode could not reach the score you asked for, and you got the best effort. `infeasible_size` means nothing fit under the byte cap, or the byte cap and the quality floor could not both hold. `skipped_no_improvement` means no encode beat your original, so the original came back untouched with `compressionRatio: 1` and `verdict: "passthrough"`. Set `forceReencode: true` to get the re-encode anyway. A passthrough result reports `achievedScore: null` and `qualityLevel: null`, because the file you got back was never encoded. A `dryRun` predicts passthrough the same way.
 
 `scoredOn` says where the score was measured, and is left out when there is no score. `full` means the delivered file. `sample` means a long video was searched on samples taken across its length, and the score is the samples' score. A `dryRun` report also carries `dryRun: true`.
 
@@ -148,7 +148,7 @@ Every completed job carries the search's account of itself:
 
 The tier thresholds per medium: images clear SSIMULACRA2 90 / 85 / 78, video clears VMAF 94 / 91 / 86. Video is scored with the VMAF NEG model, which reads one to two points under the standard VMAF scale, so 94 here sits near 96 on the numbers you may know. Audio has no metric loop. Tiers map to a channel-aware Opus bitrate ladder, so a mono voice track gets half the budget of stereo music.
 
-A byte budget on H.264 video runs one two-pass encode at a planned bitrate, with no search. When the budget is too small for the source resolution, the video steps down to a smaller frame, because a sharp small picture beats a blocky large one. The result reports `probes: 1` and `qualityLevel: null`, and the audio is re-encoded to AAC to fit. A video that already fits the budget comes back untouched. Other codecs and images still search for the best level under the cap.
+A byte budget on H.264 video runs one two-pass encode at a planned bitrate, with no search. When the budget is too small for the source resolution, the video steps down to a smaller frame, because a sharp small picture beats a blocky large one. The result reports `probes: 1` and `qualityLevel: null`, and the audio is re-encoded to AAC to fit. A video that already fits the budget comes back untouched, unless the request changes it: `compatibility: "legacy"`, a `maxResolution` below the source, `audioTracks: "none"` on a file with audio, or `forceReencode`. Other codecs and images still search for the best level under the cap.
 
 A JPEG headed for JPEG XL is also repacked with its pixels untouched, and the smaller of that and the lossy search ships. A repacked result reports `mode: "lossless"` with no score.
 
@@ -166,7 +166,9 @@ Or pin one: `av1`, `hevc`, `h264`, `vp9`, `avif`, `jxl`, `jpegli`, `webp`, `png`
 
 With `compatibility: "modern"` and `codec: "auto"`, an image runs the search on both JPEG XL and AVIF and ships the smaller file, so `codec` in the report can read `avif`. AVIF decodes everywhere JPEG XL does.
 
-`for: "archive"` skips the lossy ladder entirely and produces a lossless master: PNG for images, FFV1 in MKV for video, FLAC for audio.
+`for: "archive"` with no `target` skips the lossy ladder entirely and produces a lossless master: PNG for images, FFV1 in MKV for video, FLAC for audio. A lossy `codec` you pin is replaced by that lossless one. Set a `target` and `archive` only keeps all metadata.
+
+With `codec: "auto"`, a `legacy` image reports `codec: "jpeg"`. Pin `jpegli` to choose the JPEG encoder yourself.
 
 ## Can I predict the result without encoding?
 
@@ -175,11 +177,11 @@ With `compatibility: "modern"` and `codec: "auto"`, an image runs the search on 
 ## Parameters
 
 <ParamField body="for" type="string">
-  Delivery posture. `"web"` resolves the defaults to sRGB + stripped metadata. `"archive"` resolves to lossless with everything preserved. Any explicit field you set wins over the profile.
+  Delivery posture. `"web"` sets `colorspace` to `"srgb"`. `"archive"` sets the target to lossless and `metadata` to `"all"`. Any explicit field you set wins over the profile, except `codec`: under a lossless target, a lossy codec is swapped for the lossless one.
 </ParamField>
 
 <ParamField body="target" type="string | number | object" default="balanced">
-  The compression target. One of the four shapes above.
+  The compression target. One of the four shapes above. With `for: "archive"` and no `target`, the default is lossless instead of `balanced`.
 </ParamField>
 
 <ParamField body="compatibility" type="string" default="broad">
@@ -227,7 +229,7 @@ With `compatibility: "modern"` and `codec: "auto"`, an image runs the search on 
 </ParamField>
 
 <ParamField body="tuning" type="object">
-  Expert knobs. `metric`: `"auto"` (default), `"ssimulacra2"`, or `"vmaf"` to override the scoring oracle. `floor`: a hard minimum score from 0 to 100 the output must never drop below, in any mode, or `null` (default) for none.
+  Expert knobs. `metric`: `"auto"` (default), `"ssimulacra2"`, or `"vmaf"` to override the scoring oracle. `floor`: a hard minimum score from 0 to 100 the output must never drop below, in quality and size modes, or `null` (default) for none. Bitrate and lossless encodes ignore it.
 </ParamField>
 
 <ParamField body="timeout" type="integer" default="plan maximum">
@@ -236,9 +238,9 @@ With `compatibility: "modern"` and `codec: "auto"`, an image runs the search on 
 
 ## How does the search pick an encode?
 
-The search is a binary search over the encoder's quality scale, so a job costs about 7 probe encodes at most, each scored against the source. A video longer than about 20 seconds probes on samples spread across its length instead of the full file, and only the final encode runs over everything. Each sample is 2% of the duration, held between 4 and 20 seconds, with one sample per 12 minutes, from 3 to 10 samples. A byte-budget search always encodes the full file, because the budget is exact.
+The search is a binary search over the encoder's quality scale, so a job usually costs 4 to 5 probe encodes, up to about 8 per codec, each scored against the source. A video longer than about 20 seconds probes on samples spread across its length instead of the full file, and only the final encode runs over everything. Each sample is 2% of the duration, held between 4 and 20 seconds, with one sample per 12 minutes, from 3 to 10 samples. A byte-budget search always encodes the full file, because the budget is exact.
 
-The job bills per compute second from your [credit balance](/concepts/credits), the same way FFmpeg does. Every probe is part of that time, so a long video or `effort: "thorough"` costs more than a quick image, and a `dryRun` is billed for the search it ran.
+The job is billed from your [credit balance](/concepts/credits) for the compute it uses, and `cost` on `GET /jobs/{id}` shows the charge. Every probe is part of that work, so a long video or `effort: "thorough"` costs more than a quick image, and a `dryRun` is billed for the search it ran.
 
 Compression ratios depend on the input. A camera original shrinks hard. A file that is already well-compressed often comes back as `skipped_no_improvement`, which is the job telling you the original was already the smallest honest answer.
 
