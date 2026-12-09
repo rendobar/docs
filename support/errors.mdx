@@ -76,7 +76,24 @@ A job that fails after it was accepted carries `error` with `code`, `message`, `
 | `DISPATCH_EXHAUSTED`, `DISPATCH_UNAVAILABLE` | The job could not be dispatched after every attempt |
 | `PROVIDER_CLEARED` | The runner was taken out of service while the job was on it |
 
-Every other code is terminal: resubmitting the same input gives the same result. `JOB_TIMEOUT` means the job ran past its `timeout` or your plan's job time limit, and is billed for the compute it used. `PROVIDER_CRASHED` means the run crashed after it started, so it is billed and not marked retryable. Each [job type page](/jobs/ffmpeg) lists the codes that job type reports.
+Every other code is terminal: resubmitting the same input gives the same result. The ones you will meet most:
+
+| Code | What happened |
+|---|---|
+| `JOB_TIMEOUT` | The job ran past its `timeout` or your plan's job time limit. Billed for the compute it used |
+| `INPUT_FETCH_FAILED`, `INPUT_FETCH_STALLED` | An input URL could not be downloaded, or its host stopped sending |
+| `INPUT_TOO_LARGE` | An input is over your plan's file size limit. The message names the plan that takes it |
+| `INPUT_UNREADABLE` | A file `ffprobe` could not read: corrupt, or a format it does not know |
+| `FFMPEG_ERROR` | ffmpeg exited with an error. `error.message` is ffmpeg's first error line, `error.detail` the end of its log |
+| `INVALID_OPTION` | ffmpeg refused an option or its value, such as an unknown `-preset` |
+| `UNSUPPORTED_CODEC` | The command names an encoder or decoder this ffmpeg build does not have |
+| `FFMPEG_KILLED` | ffmpeg was stopped by the system, most often because the machine ran out of memory |
+| `GENERATION_FAILED` | An image model failed while generating, editing or upscaling |
+| `OUTPUT_UPLOAD_FAILED` | The result was produced but could not be stored |
+| `PROVIDER_CRASHED` | The run crashed after it started. It is billed and not marked retryable |
+| `VALIDATION_ERROR` | The job's input or parameters were refused once it ran, such as a subtitle file with no cues |
+
+Each [job type page](/jobs/ffmpeg) lists the codes that job type reports.
 
 ## Storage connections
 
