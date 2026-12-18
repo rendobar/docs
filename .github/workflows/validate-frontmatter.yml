@@ -16,6 +16,7 @@ on:
       - "scripts/check-webhooks-guide.mjs"
       - "scripts/check-template-links.mjs"
       - "scripts/check-apex-links.mjs"
+      - "scripts/check-api-snippets.mjs"
       - "package.json"
   # Every PR, not only ones touching the checked files: this is the required check,
   # and a required check that never reports blocks the PR (Renovate's action bumps).
@@ -42,3 +43,5 @@ jobs:
         run: node scripts/check-template-links.mjs
       - name: Check rendobar.com links point at the served URL, not a redirect
         run: node scripts/check-apex-links.mjs
+      - name: Check every API route the pages name exists in the live spec
+        run: node scripts/check-api-snippets.mjs --strict
