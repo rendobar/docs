@@ -112,7 +112,7 @@ created = rb.jobs.create({"type": "ffprobe", "params": {"command": "https://cdn.
 job = rb.jobs.wait(created.id, timeout=600, on_progress=lambda j: print(j.status))
 ```
 
-`wait` polls until the job is `complete`, `failed`, or `cancelled`. Polling starts at 2 s and backs off to 10 s. Past the timeout it raises `WaitTimeoutError` with the job id and the last status seen. The job may still finish.
+`wait` returns once the job is `complete`, `failed`, or `cancelled`. Each poll asks the API to hold the answer for up to 25 seconds, so `wait` returns the moment the job ends. A poll that comes back unfinished is followed by a pause that starts at 2 s and backs off to 10 s. Past the timeout it raises `WaitTimeoutError` with the job id and the last status seen. The job may still finish.
 
 With no `timeout`, the wait allows 5 minutes. Once the job reports its own budget (your plan's per-job limit), the wait extends to that budget plus 2 minutes, so a long job is never reported as timed out while it runs. `wait` returns a failed job unless you pass `throw_on_failure=True`.
 

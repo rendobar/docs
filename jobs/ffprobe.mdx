@@ -99,7 +99,7 @@ curl -X POST "https://api.rendobar.com/jobs" \
 
 </CodeGroup>
 
-A probe is a data job. The answer lands in `output.data`, and `output.file` is `null` because nothing is written. Most probes finish in a few seconds. The SDK's `jobs.wait` polls for you. Over raw HTTP, poll `GET /jobs/{id}` or subscribe with [webhooks](/guides/webhooks).
+A probe is a data job. The answer lands in `output.data`, and `output.file` is `null` because nothing is written. Most probes finish in a few seconds. The SDK's `jobs.wait` waits for you. Over raw HTTP, call `GET /jobs/{id}?wait=30`, which answers once the job ends or after 30 seconds, or subscribe with [webhooks](/guides/webhooks).
 
 ## What does ffprobe return?
 
