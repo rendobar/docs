@@ -1,7 +1,7 @@
 ---
 title: "API error codes reference"
 sidebarTitle: "Error codes"
-description: "View all 29 API error codes, their HTTP status, and recommended action, plus the codes a failed job reports and which of them are worth a retry."
+description: "View all 36 API error codes, their HTTP status, and recommended action, plus the codes a failed job reports and which of them are worth a retry."
 icon: "triangle-exclamation"
 keywords: ["rendobar error codes", "api error reference", "ffmpeg error troubleshooting", "insufficient credits", "rate limited"]
 canonical: "https://rendobar.com/docs/support/errors"
@@ -22,14 +22,19 @@ Check the HTTP status and `error.code` before reading `data`. When there is more
 | `UNAUTHORIZED` | 401 | Missing or invalid auth. Check the `Authorization` header |
 | `FORBIDDEN` | 403 | Authenticated but not allowed for this resource |
 | `INSUFFICIENT_SCOPE` | 403 | The credential lacks the scope this endpoint needs. The `WWW-Authenticate` header names it. See [scopes](/concepts/scopes#what-happens-when-a-scope-is-missing) |
+| `INVALID_SIGNATURE` | 401 | A runner callback carried a bad signature. Only the runner fleet calls that endpoint, so there is nothing to fix on your side. Verifying [webhook signatures](/guides/webhooks) is a separate check |
 | `VALIDATION_ERROR` | 400 | Body failed schema validation. Each entry in `details` has a `path` to the field and a `message` |
+| `HTTP_ERROR` | 400 | The request was rejected before it reached an endpoint, for example malformed JSON. The response status is the real one. Send valid JSON with `Content-Type: application/json` |
 | `INVALID_JOB_TYPE` | 400 | The job type does not exist or is not available yet. `GET /jobs/types` lists every live type |
 | `FEATURE_NOT_ENABLED` | 400 | A compose job uses animated text or 3D turns, which are still rolling out and not enabled for your account yet. Render without them, or contact support to get access |
 | `INSUFFICIENT_CREDITS` | 402 | Top up at [app.rendobar.com/billing](https://app.rendobar.com/billing) |
+| `PAYMENT_DECLINED` | 402 | The card was declined, so the plan did not change. Update the payment method in [billing](https://app.rendobar.com/billing), then retry |
+| `PAYMENT_METHOD_IN_USE` | 400 | This card pays for the current plan and is the only one saved. Add another card first, or cancel the plan |
 | `PLAN_LIMIT` | 403 | Plan limit hit (job timeout, GPU, a compose frame or frame rate above the plan). See [Limits](/support/limits) and [which plan lifts it](#plan-limit-upgrade) |
 | `RATE_LIMITED` | 429 | Back off per `Retry-After` header |
 | `NOT_FOUND` | 404 | Resource doesn't exist or isn't visible to your org |
 | `CONFLICT` | 409 | Request conflicts with current state, such as cancelling a complete job, or reusing an `idempotencyKey` with a different request. `error.details.jobId` names the job the key belongs to |
+| `CHECKIN_ANSWERED` | 409 | The check-in already has an answer. Nothing to do |
 | `RUNNER_ERROR` | 502 | No runner could take the job. Retry |
 | `RUNNER_TIMEOUT` | 504 | A runner accepted the job but never started it or lost the run, or a generation job ran past its time budget. No credits charged |
 | `ORG_SUSPENDED` | 403 | Contact `hello@rendobar.com` |
@@ -38,6 +43,8 @@ Check the HTTP status and `error.code` before reading `data`. When there is more
 | `FILE_TOO_LARGE` | 413 | Input is larger than the plan allows. Check `maxInputFileSize` on [/account/capabilities](/sdk) |
 | `QUEUE_FULL` | 429 | Too many jobs already waiting. Let some finish, then retry |
 | `QUEUE_EXPIRED` | 400 | The job waited too long to be dispatched. Submit it again |
+| `TOO_MANY_CONNECTIONS` | 429 | The organization holds the most realtime connections it may open. Close idle WebSocket connections, then reconnect |
+| `UPGRADE_REQUIRED` | 426 | The endpoint only speaks WebSocket. Open it with a WebSocket client |
 | `GONE` | 410 | The upload session has expired or is no longer active. Start a new one |
 | `INPUT_URL_BLOCKED` | 400 | The input URL is not fetchable. Private and link-local addresses are refused |
 | `INPUT_FETCH_FAILED` | 400 | The input URL could not be downloaded. Check it is public and still there |
