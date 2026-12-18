@@ -7,6 +7,7 @@
     "validate:webhooks": "node scripts/check-webhooks-guide.mjs",
     "validate:templates": "node scripts/check-template-links.mjs",
     "validate:apex-links": "node scripts/check-apex-links.mjs",
+    "validate:api-routes": "node scripts/check-api-snippets.mjs --strict",
     "validate:build": "mint validate"
   }
 }
