@@ -13,7 +13,9 @@
  * serve fails the check.
  *
  * Usage: node scripts/check-api-snippets.mjs [spec.json] [--strict]
- * Without a spec path it fetches https://api.rendobar.com/openapi.json.
+ * Without a spec path it fetches https://api.rendobar.com/openapi.json, and
+ * skips with exit 0 when that fetch fails. The live spec is production, so a
+ * page about a route that is not deployed yet fails until the deploy.
  */
 
 import { readFileSync, readdirSync } from "fs";
@@ -25,12 +27,19 @@ const args = process.argv.slice(2);
 const strict = args.includes("--strict");
 const specPath = args.find((a) => !a.startsWith("--"));
 
-const spec = specPath
-  ? JSON.parse(readFileSync(specPath, "utf8"))
-  : await fetch("https://api.rendobar.com/openapi.json").then((r) => {
-      if (!r.ok) throw new Error(`spec fetch failed: ${r.status}`);
-      return r.json();
-    });
+async function liveSpec() {
+  try {
+    const r = await fetch("https://api.rendobar.com/openapi.json");
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } catch (error) {
+    // An API outage must not block every docs PR; the next run checks again.
+    console.log(`Skipped: could not fetch the live spec (${error.message}).`);
+    process.exit(0);
+  }
+}
+
+const spec = specPath ? JSON.parse(readFileSync(specPath, "utf8")) : await liveSpec();
 
 const METHODS = ["get", "post", "put", "patch", "delete"];
 const routes = Object.entries(spec.paths).map(([path, ops]) => ({
