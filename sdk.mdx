@@ -172,7 +172,9 @@ sub.unsubscribe();
 ```
 
 <Note>
-A WebSocket can't carry an `Authorization` header, so the SDK appends your API key to the URL as a query param. Subscribe from your server, not from a browser. First-party browser apps authenticate with the session cookie instead (`credentials: "include"`). Realtime uses the runtime's global `WebSocket`, which Node has from version 22.
+On Node 22+, Bun and Deno 2.5+ the SDK sends your API key or OAuth access token as an `Authorization: Bearer` header. A browser WebSocket can't carry that header, so there the SDK puts an API key in the URL as `?token=` and refuses an OAuth access token. Subscribe from your server, not from a browser. First-party browser apps authenticate with the session cookie instead (`credentials: "include"`). Realtime uses the runtime's global `WebSocket`, which Node has from version 22.
+
+A failed connection is retried forever by default. Pass `maxRetries` to `connect()` or `subscribeJob()` to stop after that many failed attempts in a row, and `onConnectionFailed` to hear about it.
 </Note>
 
 ## Billing
