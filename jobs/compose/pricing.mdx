@@ -49,7 +49,7 @@ A video above your plan returns `403 PLAN_LIMIT` at submit, before anything rend
 
 You pay nothing for a render that fails on Rendobar's side, such as no render machine being free or part of the render going missing, or for a job that never started.
 
-Any other failed render, for example one where a source file will not decode or one that runs past its job timeout (`JOB_TIMEOUT`), is not priced by length. It pays what the run cost, its compute plus a small per-job infrastructure fee, at 2x. `GET /jobs/{id}` returns the job's `cost` once it is billed, so you can see what a failed render was charged.
+Any other failed render, for example one where a source file will not decode or one that runs past its job timeout (`JOB_TIMEOUT`), is not priced by length. It pays what the run cost, its compute plus a small per-job infrastructure fee, at 2x, and at least \$0.01. `GET /jobs/{id}` returns the job's `cost` once it is billed, so you can see what a failed render was charged.
 
 ## Check a timeline before you render
 
@@ -109,7 +109,7 @@ The charge is the video's length in minutes times `perMinuteUsd`, counted by the
 
 `GET /compose/effects` lists every built-in effect with its settings. `GET /compose/effects/engine` lists every filter an `engine` entry can name. Build from these live lists instead of a copy. In the SDK, use `client.compose.effects()` and `client.compose.engineEffects()`.
 
-All other job types, [FFmpeg](/jobs/ffmpeg) included, bill per second of compute, with a \$0.01 minimum for a job that completes. See [how a job is priced](/concepts/credits#how-is-a-job-priced).
+All other job types, [FFmpeg](/jobs/ffmpeg) included, bill per second of compute, with a \$0.01 minimum for every job that runs. See [how a job is priced](/concepts/credits#how-is-a-job-priced).
 
 ## See also
 
