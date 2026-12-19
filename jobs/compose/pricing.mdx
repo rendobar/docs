@@ -7,16 +7,16 @@ keywords: ["compose pricing", "json to video pricing", "video render cost per mi
 canonical: "https://rendobar.com/docs/jobs/compose/pricing"
 ---
 
-Compose bills per second of the video you get back, not per second of compute. The rate is \$0.04 per minute of output video, on every plan and for every video your plan can render. You can check the price before you render.
+Compose bills per second of the video you get back, not per second of compute. The rate is \$0.06 per minute of output video, on every plan and for every video your plan can render. You can check the price before you render.
 
-Each render bills at least 15 seconds, which is 1 cent. You pay from your [credit balance](/concepts/credits). The \$5 signup credit covers 125 minutes of compose output.
+Each render bills at least 15 seconds, which is 1.5 cents. You pay from your [credit balance](/concepts/credits). The \$5 signup credit covers 83 minutes of compose output.
 
 | Render | Price |
 | --- | --- |
-| 10 s (bills the 15 s minimum) | \$0.01 |
-| 30 s | \$0.02 |
-| 2 min | \$0.08 |
-| 10 min | \$0.40 |
+| 10 s (bills the 15 s minimum) | \$0.015 |
+| 30 s | \$0.03 |
+| 2 min | \$0.12 |
+| 10 min | \$0.60 |
 
 Frame size and animated graphics do not change the price. A 2-minute render costs the same at 720p or 4K. Animated text and 3D turns render up to 1080p at 30 fps, and adding them does not change the price.
 
@@ -60,7 +60,7 @@ Any other failed render, for example one where a source file will not decode or 
 ```ts TypeScript
 const check = await client.compose.validate(params);
 if (!check.valid) console.error(check.problems);
-else console.log(check.price); // { perMinuteUsd: 0.04, minSeconds: 15 }
+else console.log(check.price); // { perMinuteUsd: 0.06, minSeconds: 15 }
 ```
 
 ```python Python
@@ -70,7 +70,7 @@ check = rb.compose.validate(params)
 if isinstance(check, ComposeInvalid):
     print(check.problems)
 else:
-    print(check.price)  # per_minute_usd=0.04 min_seconds=15
+    print(check.price)  # per_minute_usd=0.06 min_seconds=15
 ```
 
 ```go Go
@@ -81,7 +81,7 @@ if err != nil {
 if !check.Valid {
 	fmt.Println(check.Problems)
 } else {
-	fmt.Println(check.Price.PerMinuteUSD, check.Price.MinSeconds) // 0.04 15
+	fmt.Println(check.Price.PerMinuteUSD, check.Price.MinSeconds) // 0.06 15
 }
 ```
 
@@ -103,13 +103,13 @@ The REST response wraps these fields in `data`:
 | `params` | The timeline as the render reads it, with every default filled in. `null` when the document did not parse. |
 | `upgraded` | Anything written for an older API version and upgraded to the current shape. Old timelines keep rendering. |
 | `warnings` | Settings the render will ignore or adjust, such as a transition longer than a clip, or a font that falls back |
-| `price` | Only when `valid` is `true`: `{ "perMinuteUsd": 0.04, "minSeconds": 15 }` |
+| `price` | Only when `valid` is `true`: `{ "perMinuteUsd": 0.06, "minSeconds": 15 }` |
 
 The charge is the video's length in minutes times `perMinuteUsd`, counted by the second, and never less than `minSeconds`.
 
 `GET /compose/effects` lists every built-in effect with its settings. `GET /compose/effects/engine` lists every filter an `engine` entry can name. Build from these live lists instead of a copy. In the SDK, use `client.compose.effects()` and `client.compose.engineEffects()`.
 
-All other job types, [FFmpeg](/jobs/ffmpeg) included, bill per second of compute. See [how a job is priced](/concepts/credits#how-is-a-job-priced).
+All other job types, [FFmpeg](/jobs/ffmpeg) included, bill per second of compute, with a \$0.01 minimum for a job that completes. See [how a job is priced](/concepts/credits#how-is-a-job-priced).
 
 ## See also
 

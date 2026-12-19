@@ -7,7 +7,7 @@ keywords: ["credit-based billing", "nanodollar pricing", "rendobar credits", "vi
 canonical: "https://rendobar.com/docs/concepts/credits"
 ---
 
-Per-job billing from a prepaid credit balance. New accounts get $5 free. [Compose](/jobs/compose/pricing) bills per minute of the video you get back. Every other job type bills for the compute it consumed, including jobs that fail.
+Per-job billing from a prepaid credit balance. New accounts get $5 free. [Compose](/jobs/compose/pricing) bills per minute of the video you get back. Every other job type bills for the compute it consumed, including jobs that fail. A job that completes costs at least \$0.01.
 
 ## Plans
 
@@ -87,7 +87,9 @@ Because the submit gate checks `balance > 0` rather than an estimate, a single l
 
 `ffmpeg` bills per compute second: the time the job holds a machine, from its start through downloading the inputs, running your command and uploading the outputs. Time waiting in the queue is free. The same per-second rate applies whether the job completes successfully or fails partway through. Every job type except compose bills this way.
 
-`compose` bills per second of the video you get back, at \$0.04 per minute of output on every plan, with a 15-second minimum per render. Frame size and animated graphics do not change the rate. Plans differ in what they can render. 1440p needs Pro, 4K and 60 fps need Studio or Max, and a video above your plan returns `403 PLAN_LIMIT` before it renders. An enterprise plan carries its own contract rate. Email `hello@rendobar.com`.
+A job that completes costs at least \$0.01, on every job type. A job that fails or is cancelled after it starts pays for the seconds it ran, with no minimum.
+
+`compose` bills per second of the video you get back, at \$0.06 per minute of output on every plan, with a 15-second minimum per render. Frame size and animated graphics do not change the rate. Plans differ in what they can render. 1440p needs Pro, 4K and 60 fps need Studio or Max, and a video above your plan returns `403 PLAN_LIMIT` before it renders. An enterprise plan carries its own contract rate. Email `hello@rendobar.com`.
 
 A compose render that fails on Rendobar's side is free. Any other failed render, such as a source file that will not decode or a render that runs past its job timeout (`JOB_TIMEOUT`), pays its compute plus a small per-job fee, at 2x. `POST /compose/validate` returns the price before you render. Full detail: [compose pricing](/jobs/compose/pricing).
 
@@ -187,7 +189,7 @@ Returns daily usage by job type: count, amount charged, and compute seconds.
 
 ## Practical advice
 
-- **Start on Free.** The $5 signup grant covers 125 minutes of compose output, or many hundreds of small FFmpeg jobs.
+- **Start on Free.** The $5 signup grant covers 83 minutes of compose output, or up to 500 small FFmpeg jobs.
 - **Store `cost.amount` (nanodollars) from every completed job.** Reconcile against your monthly invoice.
 
 ## Related
