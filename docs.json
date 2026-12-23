@@ -108,6 +108,13 @@
                 ]
               },
               {
+                "group": "Audio",
+                "icon": "volume-high",
+                "pages": [
+                  "jobs/audio/censor"
+                ]
+              },
+              {
                 "group": "Generate",
                 "icon": "sparkles",
                 "pages": [

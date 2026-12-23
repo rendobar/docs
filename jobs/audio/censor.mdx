@@ -1,0 +1,156 @@
+---
+title: "Bleep or silence words in audio and video"
+sidebarTitle: "Censor"
+description: "Run audio.censor to bleep or silence profanity and words you list in a video or audio file, and read back the start and end of each one."
+icon: "volume-xmark"
+keywords: ["audio.censor", "bleep words", "censor audio", "profanity filter", "mute words in video", "beep out swear words", "redact audio"]
+canonical: "https://rendobar.com/docs/jobs/audio/censor"
+---
+
+The `audio.censor` job returns your file with chosen words covered by a 1 kHz bleep or by silence. Send a video or audio file and a list of words, or leave the list empty and let the built-in English profanity list do the work. The result also reports every word it covered, with start and end times, so you can check the cut.
+
+<Info>
+**Accepts:** video, audio · **Type:** `audio.censor`
+</Info>
+
+## Request
+
+<CodeGroup>
+
+```ts SDK
+import { createClient, outputUrl, jobData, type AudioCensorData } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+const job = await client.jobs.create({
+  type: "audio.censor",
+  inputs: { source: "https://cdn.rendobar.com/assets/examples/sample.mp4" },
+  params: { words: ["acme", "project falcon"], mode: "bleep" },
+});
+
+const result = await client.jobs.wait(job.id);
+console.log(outputUrl(result));
+console.log(jobData<AudioCensorData>(result)?.spans);
+```
+
+```python Python
+import requests
+res = requests.post(
+    "https://api.rendobar.com/jobs",
+    headers={"Authorization": "Bearer rb_live_YOUR_KEY"},
+    json={
+        "type": "audio.censor",
+        "inputs": {"source": "https://cdn.rendobar.com/assets/examples/sample.mp4"},
+        "params": {"words": ["acme", "project falcon"], "mode": "bleep"},
+    },
+)
+```
+
+```bash cURL
+curl -X POST https://api.rendobar.com/jobs \
+  -H "Authorization: Bearer rb_live_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "audio.censor",
+    "inputs": { "source": "https://cdn.rendobar.com/assets/examples/sample.mp4" },
+    "params": { "words": ["acme", "project falcon"], "mode": "bleep" }
+  }'
+```
+
+</CodeGroup>
+
+The video stream is copied as it is. Only the audio is re-encoded (AAC), so the picture is untouched. An audio-only input comes back as an `.m4a` file.
+
+## What inputs does it take?
+
+<ParamField body="source" type="string" required>
+  URL of the video or audio file to censor. An uploaded asset's content URL works too. The file must have an audio track.
+</ParamField>
+
+## Parameters
+
+<ParamField body="words" type="string[]" default="[]">
+  Words and phrases to cover, on top of the built-in list. Up to 1000 entries of 60 characters each. Each entry needs at least one letter or digit. Works in any language the transcriber supports. See [how words are matched](#how-are-words-matched).
+</ParamField>
+
+<ParamField body="profanity" type="boolean" default="true">
+  Cover the built-in English profanity list. It applies to English speech only. Entries in `words` apply in every language. Set it to `false` to cover only your own list.
+</ParamField>
+
+<ParamField body="mode" type="enum" default="bleep">
+  `bleep` plays a 1 kHz tone over each covered word. `silence` drops the audio to zero for the same stretch.
+</ParamField>
+
+<ParamField body="language" type="enum" default="auto">
+  Spoken language as an ISO-639-1 code (for example `en`, `es`, `ja`), or `auto` to detect. The list is the same as [caption.burn](/jobs/captions/burn). When the speech is not English, the built-in profanity list is skipped and only `words` apply.
+</ParamField>
+
+## How are words matched?
+
+Matching runs on the transcript, one spoken word at a time.
+
+- **Whole words only.** `ass` covers "ass" and never "class" or "assistant".
+- **Phrases match consecutive words.** `project falcon` covers those two words in that order.
+- **`*` stands for any run of letters.** `fuck*` covers "fucking" and "fucker". Use it inside a word.
+- **Case and punctuation are ignored.** `Acme`, `ACME` and "acme," all match `acme`.
+
+The built-in list comes from the MIT-licensed [cuss](https://github.com/words/cuss) package. It is English only, so for other languages list the words you want covered in `words`.
+
+A word list is not a guarantee. The transcriber can mishear a word, and a mishearing is not matched. If something must never be heard, read `output.data.spans` and listen to the result.
+
+## How much audio does it cover?
+
+Word timestamps come from the transcript and land a little late on fast speech. To keep a syllable from slipping through, each covered stretch starts a fraction of a second before the word and ends just after it.
+
+That favours covering the whole word over leaving part of it audible. The cost is that the edge of a neighbouring word can occasionally be clipped, most often when two words run together. Read `spans` to see every stretch that was covered, and compare it with the words you meant to cover.
+
+## What does it return?
+
+The output carries the censored file on `output.file` and a report on `output.data`. Both are described in [Job output](/concepts/job#the-output).
+
+```json
+{
+  "language": "en",
+  "profanityList": true,
+  "matched": 2,
+  "spans": [
+    { "start": 4.12, "end": 4.71, "text": "acme", "rule": "acme" },
+    { "start": 9.8, "end": 10.35, "text": "damn", "rule": "profanity" }
+  ]
+}
+```
+
+<ResponseField name="language" type="string">
+  Language of the speech, as detected or as you requested.
+</ResponseField>
+
+<ResponseField name="profanityList" type="boolean">
+  `false` when the built-in list was skipped because the speech is not English. Your `words` still applied.
+</ResponseField>
+
+<ResponseField name="matched" type="integer">
+  How many words or phrases matched. `spans` can hold fewer when there are very many, because it stops at 500 entries.
+</ResponseField>
+
+<ResponseField name="spans" type="object[]">
+  Each covered stretch, in order. `start` and `end` are seconds in the file and include the padding. `text` is the matched word as spoken, lowercase and without punctuation. `rule` is the entry from `words` that matched, or `profanity` for the built-in list.
+</ResponseField>
+
+When nothing matches, `spans` is empty and the file comes back with its audio re-encoded and otherwise unchanged.
+
+## What happens when it fails?
+
+A file with no audio track fails the job with the code `NO_AUDIO_TRACK` and the message "The file has no audio track to censor." The job is not retried, because the same file would fail again. Check the file with [ffprobe](/jobs/ffprobe) if you are not sure it has sound.
+
+## What does it cost?
+
+Like every job type other than compose, `audio.censor` bills for the compute it uses, with a \$0.01 minimum per job. See [Credits and billing](/concepts/credits) for how credits work.
+
+## See also
+
+- [Burn captions](/jobs/captions/burn): put the same speech on screen as subtitles
+- [Animated captions](/jobs/captions/animate): word-level captions from the audio
+- [ffprobe](/jobs/ffprobe): check a file for an audio track before you submit
+- [FFmpeg](/jobs/ffmpeg): trim or mix the censored file afterwards
+- [Error codes](/support/errors): the full error catalogue
+- [Plan limits](/support/limits): duration and file-size caps per plan
