@@ -37,6 +37,17 @@ https://api.rendobar.com/mcp
 ```
 
 </Tab>
+<Tab title="Dify">
+
+In Dify, open **Tools**, then **MCP**, and select **Add MCP Server (HTTP)**. Enter the server URL, a name, and a server identifier.
+
+```text
+https://api.rendobar.com/mcp
+```
+
+Add the header `Authorization` with the value `Bearer rb_YOUR_KEY`, using a key from the [API Keys](https://app.rendobar.com/api-keys) page. Dify then lists the tools in its workflow and agent nodes. For fixed steps in a workflow, the [Dify plugin](/automation/dify) has typed inputs and takes Dify files directly.
+
+</Tab>
 <Tab title="Other MCP clients">
 
 Any client that speaks Streamable HTTP with OAuth 2.1 connects the same way: point it at the URL below and approve in the browser that opens.
