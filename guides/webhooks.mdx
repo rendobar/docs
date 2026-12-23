@@ -312,7 +312,7 @@ Rotate from the card, or from code: `client.webhooks.rotateSecret(endpointId)` i
 A receiver that moved and answers `301`, `302`, `307` or `308` gets the same signed POST at its new address, for up to 3 hops. Each hop must be HTTPS on a public address. A redirect to plain HTTP, or to a URL carrying a username or password, is not followed.
 
 <Info>
-Endpoint URLs must be HTTPS. Delivery to private and reserved ranges (`10.x`, `172.16-31.x`, `192.168.x`, `127.x`, `::1`) is blocked to prevent SSRF, and so are host names that only resolve on a private network: a name with no dot, or one under `.local`, `.internal`, `.lan`, `.home`, `.home.arpa`, `.corp`, `.private`, `.intranet` or `.localdomain`. Point webhooks at a publicly reachable host.
+Endpoint URLs must be HTTPS. Delivery to private and reserved ranges (`10.x`, `172.16-31.x`, `192.168.x`, `127.x`, `::1`) is blocked to prevent SSRF, so point webhooks at a publicly reachable host.
 </Info>
 
 ## Best practices
