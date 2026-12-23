@@ -203,6 +203,44 @@ Create Job's **Destinations** option writes the output to buckets connected on t
 
 Ready-made workflows that import and run on n8n Cloud are listed on the [Automation overview](/automation#templates).
 
+### Personalised video for every row in Google Sheets
+
+Each row of a sheet becomes a short branded video. It suits a year in review, an onboarding recap or a milestone card for every customer, member or student. The workflow uses Rendobar's [compose job](/jobs/compose/timeline), so it needs no FFmpeg install and no Execute Command node.
+
+Import [`personalised-video-for-every-sheet-row.json`](https://raw.githubusercontent.com/rendobar/n8n-nodes-rendobar/main/templates/personalised-video-for-every-sheet-row.json), connect Google Sheets and Google Drive, and add your Rendobar credential on the Rendobar nodes.
+
+Columns the sheet needs:
+
+| Column | What it holds |
+|---|---|
+| `id` | A unique, stable row id. The idempotency key is built from it. |
+| `name` | Who the video is for. Shown on the title scene. |
+| `headline` | Optional line under the name. |
+| `facts` | Up to 6 facts separated by `;`. Write `128 \| videos rendered` for a stat scene (value up to 16 characters, label up to 40), or plain text for a text scene. |
+| `closing` | Optional line on the end card, up to 40 characters. |
+| `attempt` | Optional. Change it to render a row again after an error. |
+| `status`, `video_url`, `log` | Written by the workflow. A row with an empty `status` is rendered. |
+
+A starter sheet with three rows is in [`templates/samples/year-in-review.csv`](https://github.com/rendobar/n8n-nodes-rendobar/blob/main/templates/samples/year-in-review.csv).
+
+The **Your brand** node holds the background and accent colours, the font, an optional logo, the music link and the seconds per scene. Every other node reads from it, so a rebrand is one edit.
+
+How a row runs:
+
+1. **Plan the scenes** turns the row into a title scene, one scene per fact and a closing scene. A row with no name or no facts is marked `Error` with the reason, and no credit is spent.
+2. **Render the video** submits a compose job with the Wait node's resume URL as its callback, so the execution parks with no worker held open. The idempotency key is `recap-<id>-<hash of the row and brand>`, plus the `attempt` cell when you fill it. A row submitted twice, for example by two runs that overlap, gets the job already made and is billed once. To render a failed row again, clear its `status` and change `attempt`, or edit a fact or a colour.
+3. **Wait for the render** resumes when Rendobar calls back. It stops waiting after 30 minutes.
+4. **Save the video to Drive** uploads the file. Rendobar outputs expire after the retention window of your plan, so the copy in Drive is the one to keep.
+5. **Mark the row done** writes `Done`, the Drive link and a log line with the length and cost. A failed render writes `Error` and the last lines of the job log instead.
+
+The default video is silent, with a music bed that fades in and out. To add a voice, set `narration` to `true` in **Your brand** and enable the three narration nodes. The template sends each scene's sentence to the n8n OpenAI node, uploads the audio with Rendobar's File Upload, and the compose job leaves each scene without a fixed length, so a scene lasts as long as its voice and never less than `scene_seconds`. If a voice file fails to upload, that row is rendered silent. This is the only part that needs an OpenAI credential and the only part that is off by default. Set `captions` to `true` to show the spoken sentence in a box under each scene.
+
+Cost and time are estimates until measured on a production run. A video of about 15 seconds falls on the 15 second minimum, so it costs about $0.015, and an 18 second video about $0.018. Compose is billed at $0.06 per output minute. See [Compose pricing](/jobs/compose/pricing). A narrated run adds the OpenAI charge for the speech.
+
+<Note>
+  A run renders one row at a time, in a loop with a batch size of 1. The free plan allows one job at a time, so on that plan add rows only when no run is in progress.
+</Note>
+
 ## Troubleshooting
 
 <AccordionGroup>
