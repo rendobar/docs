@@ -26,7 +26,59 @@ Sound comes from `audio` clips and from the sound in `video` clips. All tracks w
 
 ## Ducking music under a voice
 
-Use one music clip and keyframe its `volume`: up before the first word, down under the speech, up again after. `fadeIn` and `fadeOut` still apply on top.
+Add `duck` to the music clip and it lowers itself whenever another clip with sound plays, then comes back. `fadeIn` and `fadeOut` still apply on top.
+
+```json
+{
+  "asset": {
+    "type": "audio",
+    "src": "https://example.com/music.mp3",
+    "volume": 0.4,
+    "duck": {},
+    "fadeOut": 3
+  },
+  "length": "end"
+}
+```
+
+`{}` ducks under every other clip that has sound: an audio clip, or a video with an audio track, at a volume above `0`. A clip that has `duck` itself is not one of them. The music drops to a quarter of its own volume (here `0.1`, which is -12 dB).
+
+The shape is fixed, because it suits speech over music:
+
+- The volume ramps down over 0.4 seconds and lands as the other clip starts, so the first word is not covered.
+- It ramps back up over 0.8 seconds after the other clip ends.
+- Clips less than 1.2 seconds apart count as one dip, so a run of short lines is one duck and the music does not pump.
+
+To duck under chosen clips only, give them an `id` and name it in `duck.under`. Set `duck.volume` for a deeper or shallower dip. It is in the same units as the clip's `volume` and must be below it.
+
+```json
+{
+  "tracks": [
+    {
+      "clips": [
+        { "id": "narration", "asset": { "type": "audio", "src": "https://example.com/voice.mp3" }, "start": 1 }
+      ]
+    },
+    {
+      "clips": [
+        {
+          "asset": {
+            "type": "audio",
+            "src": "https://example.com/music.mp3",
+            "volume": 0.5,
+            "duck": { "under": ["narration"], "volume": 0.1 }
+          },
+          "length": "end"
+        }
+      ]
+    }
+  ]
+}
+```
+
+`duck` needs a plain number for `volume` (not keyframes) and cannot be combined with `speed` on the same clip. An `id` is unique across the whole timeline, including clips inside a composition. A `duck.under` that names a clip nobody has is refused at submit, and [validation](/jobs/compose/pricing#check-a-timeline-before-you-render) warns when the clip it names has no sound.
+
+`duck` follows clip spans, not speech: the music stays down through a pause inside a clip. The finished job lists each dip under `ducking` in the render step, so you can check where it dipped. For a dip of your own shape, keyframe `volume` by hand:
 
 ```json
 {
@@ -38,8 +90,7 @@ Use one music clip and keyframe its `volume`: up before the first word, down und
       { "time": 2.5, "value": 0.2, "easing": "easeInOutSine" },
       { "time": 9, "value": 0.2 },
       { "time": 9.6, "value": 0.4 }
-    ],
-    "fadeOut": 3
+    ]
   },
   "length": "end"
 }
