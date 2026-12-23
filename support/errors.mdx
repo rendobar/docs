@@ -46,7 +46,7 @@ Check the HTTP status and `error.code` before reading `data`. When there is more
 | `TOO_MANY_CONNECTIONS` | 429 | The organization holds the most realtime connections it may open. Close idle WebSocket connections, then reconnect |
 | `UPGRADE_REQUIRED` | 426 | The endpoint only speaks WebSocket. Open it with a WebSocket client |
 | `GONE` | 410 | The upload session has expired or is no longer active. Start a new one |
-| `INPUT_URL_BLOCKED` | 400 | The input URL is not fetchable. Private and link-local addresses are refused |
+| `INPUT_URL_BLOCKED` | 400 | The input URL is not fetchable. Private and link-local addresses are refused, and so are host names that only exist on a private network: a name with no dot, such as a Docker container name (`http://api:5001`), or one under `.lan`, `.home`, `.home.arpa`, `.corp`, `.private`, `.intranet` or `.localdomain`. Upload the file instead |
 | `INPUT_FETCH_FAILED` | 400 | The input URL could not be downloaded. Check it is public and still there |
 | `INPUT_FETCH_STALLED` | 400 | The input host answered, then sent nothing for 30 seconds. Rendobar retries before it reports this |
 | `INPUT_NOT_MEDIA` | 422 | The input downloaded but is not media |
