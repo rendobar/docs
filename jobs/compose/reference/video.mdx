@@ -18,5 +18,8 @@ Set `asset.type` to `"video"`. These are its own fields, on top of the [clip fie
 | `trim.from` * | number | Start second in the SOURCE file. min 0. |
 | `trim.to` * | number | End second in the SOURCE file (exclusive). over 0. |
 | `volume` | number \| object[] | Audio gain for this clip: 1 = source level, 0 mutes, 0.2 ducks it under a music track. Keyframes change it over time. default `1`. |
+| `duck` | object | Lower this clip's volume while other clips play, and bring it back after. `\{\}` ducks under every other clip with sound. The volume ramps down over 0.4 s so it lands as the other clip starts, back up over 0.8 s after it ends, and dips closer than 1.2 s apart become one, so music does not pump. Needs a number `volume` on this clip, and cannot be combined with `speed` on the same clip. The job reports the dips it made in the render step's `ducking`. |
+| `duck.under` | string[] | The `id`s of the clips to duck under. Omit it to duck under every other clip that has sound: a video with an audio track, or an audio clip, at volume above 0, and not itself ducked. |
+| `duck.volume` | number | The volume while ducked, in the same units as the clip's `volume`. Omit it for a quarter of the clip's volume (-12 dB). It must be lower than the clip's volume. min 0. |
 
 Fields marked `*` are required. Every table on this page is generated from the schema the API validates with, so it cannot drift from what a render accepts.
