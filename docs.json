@@ -132,6 +132,7 @@
               "automation/index",
               "automation/n8n",
               "automation/activepieces",
+              "automation/dify",
               "automation/make",
               "automation/zapier"
             ]

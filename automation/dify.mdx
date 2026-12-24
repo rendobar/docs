@@ -1,0 +1,100 @@
+---
+title: "Run media jobs from Dify"
+sidebarTitle: "Dify"
+description: "Install the Rendobar plugin in Dify, add an API key, and render videos, run FFmpeg, add captions, compress and probe media from workflows, chatflows and agents."
+icon: "diagram-project"
+keywords: ["dify", "dify plugin", "rendobar dify", "dify video generation", "dify ffmpeg", "dify video processing", "dify workflow video", "dify tool plugin", "dify mcp"]
+canonical: "https://rendobar.com/docs/automation/dify"
+---
+
+The Rendobar plugin adds seven tools to Dify: render a video from a JSON timeline, run an FFmpeg command, burn in captions, compress, probe, look up a job, and check a timeline for free. Files go in as Dify files and come back as Dify files, so the next node can use the result.
+
+Source and issues: [rendobar/dify-plugin](https://github.com/rendobar/dify-plugin) (MIT).
+
+## Before you start
+
+- A Rendobar API key. Create one on the [API Keys](https://app.rendobar.com/api-keys) page of the dashboard. It starts with `rb_`.
+- Dify 1.0 or later, Cloud or self-hosted.
+- On a self-hosted Dify, `FILES_URL` and `INTERNAL_FILES_URL` must be reachable from the plugin container. The plugin reads Dify files through those addresses.
+
+## Install the plugin
+
+The plugin isn't in the Dify Marketplace yet. Until it is, build the package from the repository and install it as a local file.
+
+<Steps>
+  <Step title="Build the package">
+    Clone the repository and run the Dify CLI in it. The result is `rendobar.difypkg`.
+
+    ```bash
+    git clone https://github.com/rendobar/dify-plugin
+    cd dify-plugin
+    dify plugin package . -o rendobar.difypkg
+    ```
+  </Step>
+  <Step title="Install it in Dify">
+    Open **Plugins**, select **Install plugin**, choose **Local package file** and upload `rendobar.difypkg`. A self-hosted Dify may need `FORCE_VERIFYING_SIGNATURE=false` to accept a package that isn't from the Marketplace.
+  </Step>
+  <Step title="Add your key">
+    Open the Rendobar plugin, select **Authorize** and paste the API key. Dify checks it with one read of your account before it saves.
+  </Step>
+</Steps>
+
+## The tools
+
+| Tool | What it does |
+|---|---|
+| **Render Video** | Renders a video from a JSON timeline of tracks, clips, text, shapes, transitions and audio. |
+| **Run FFmpeg** | Runs an FFmpeg command on a hosted runner. |
+| **Add Captions** | Burns in captions: classic subtitles in any language, or animated English captions from a preset. |
+| **Compress Video** | Shrinks a video, image or audio file to a quality preset or a size in MB. |
+| **Probe Media** | Returns codec, resolution, frame rate, duration and streams. |
+| **Get Job** | Looks up a job by id and can wait for it. |
+| **Validate Timeline** | Checks a timeline and returns its per-minute price. Free, and nothing is rendered. |
+
+Every tool that runs a job returns JSON, a text line and the variables `job_id`, `status`, `type`, `url` and `cost`. **Probe Media** also returns `data`. The [timeline format](/jobs/compose) is the one **Render Video** takes.
+
+## Files in and out
+
+Give a tool a Dify file or a public https URL. A public URL goes to Rendobar as it is. A file Dify holds, such as an upload or an earlier node's output, is read through Dify's file URL and uploaded to Rendobar, up to 100 MB per file.
+
+To put Dify files on a timeline, write `file:1`, `file:2` and so on as a clip's `src`. They count in the order of the **Files** field.
+
+```json
+{
+  "schemaVersion": 1,
+  "output": { "format": "mp4", "resolution": { "width": 1280, "height": 720 }, "fps": 30 },
+  "timeline": {
+    "tracks": [
+      { "clips": [{ "asset": { "type": "video", "src": "file:1" }, "start": 0, "length": 5 }] }
+    ]
+  }
+}
+```
+
+**Run FFmpeg** names Dify files `input_1.<ext>`, `input_2.<ext>` in the same order, so a command reads them directly:
+
+```text
+ffmpeg -i input_1.mp4 -t 2 -vf scale=320:-2 out.mp4
+```
+
+With **Return the result as a Dify file** on, the finished file joins the node's files with its MIME type. A result above 25 MB comes back as a URL only. The `url` expires about an hour after the job ends.
+
+## Long jobs
+
+A tool waits up to **Wait up to (seconds)**: 240 by default, 280 at most. If the job is still going, the tool returns `status: "running"` and the `job_id` with no error, and the job keeps going. Add a Delay node, then call **Get Job** with that `job_id`.
+
+A failed job is a tool error, so the node's error branch runs. The message carries the error code and the request id, never your key or a signed URL.
+
+Dify's node retry runs the tool again, which starts a new job. Set **Idempotency key** (an order id, say) and a repeat with the same key and inputs returns the first job and bills once.
+
+<Warning>
+**Run FFmpeg** sends a command you or an agent wrote to a hosted runner. It can't touch your Dify host, but it is arbitrary FFmpeg. Limit the cost with **Stop the job after (seconds)** (600 by default), and check what an agent may send before you give it this tool. **Render Video**, **Add Captions** and **Compress Video** cover most jobs with fixed inputs.
+</Warning>
+
+## Pricing
+
+**Render Video** costs $0.06 per minute of finished video, with a 15-second minimum. Every other job bills the compute it used, with a $0.01 minimum for each job that runs. **Validate Timeline** is free, and a new account gets $5 of credit. The [pricing page](https://rendobar.com/pricing) has the plans.
+
+## Use the MCP server instead
+
+Dify can also connect to the [MCP server](/mcp-server), which exposes every job type and the upload tools. Use it when an agent should pick the job type itself. The plugin suits workflows with a fixed step, because its inputs are typed and files move through Dify's own file handling.
