@@ -80,7 +80,7 @@ https://api.rendobar.com/mcp?toolsets=core,media,jobs,assets,storage,billing
 | `keys` | Off | `list_api_keys`, `create_api_key`, `update_api_key`, `revoke_api_key` |
 | `team` | Off | `list_members`, `invite_members`, `change_member_role`, `remove_member`, `revoke_invitation` |
 | `workspace` | Off | `get_workspace`, `update_workspace`, `list_notifications`, `mark_notifications_read` |
-| `billing` | Off | `get_billing`, `buy_credits`, `change_plan`, `cancel_subscription`, `resume_subscription`, `cancel_scheduled_plan_change`, `cancel_credit_schedule`, `add_payment_method`, `update_billing_details`, `list_invoices`, `open_billing_portal`, `dispute_job_charge` |
+| `billing` | Off | `get_billing`, `buy_credits`, `change_plan`, `cancel_subscription`, `resume_subscription`, `cancel_scheduled_plan_change`, `set_auto_recharge`, `add_payment_method`, `set_default_payment_method`, `set_backup_payment_method`, `remove_payment_method`, `update_billing_details`, `list_invoices`, `open_billing_portal`, `dispute_job_charge` |
 | `insights` | Off | `get_usage`, `get_job_stats`, `get_job_performance`, `list_transactions`, `list_audit_log`, `retry_job_deliveries` |
 
 A tool also needs its [scope](/concepts/scopes). Over OAuth, a listed tool whose scope you have not granted asks for it on its first call: the client sends you back to approve that scope, then retries. Decline and its tools stay hidden. Some tools also need the Admin or Owner role.
