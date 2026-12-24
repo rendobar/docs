@@ -67,10 +67,18 @@ The video stream is copied as it is. Only the audio is re-encoded (AAC), so the 
   URL of the video or audio file to censor. An uploaded asset's content URL works too. The file must have an audio track.
 </ParamField>
 
+<ParamField body="sound" type="string">
+  URL of an audio file, or any file with an audio track, to play instead of the 1 kHz tone. Each covered stretch plays it once from its start and cuts it at the stretch's end. A sound shorter than the stretch leaves the rest silent. It needs `mode` set to `bleep`: with `silence` the request fails with `VALIDATION_ERROR`.
+</ParamField>
+
 ## Parameters
 
 <ParamField body="words" type="string[]" default="[]">
   Words and phrases to cover, on top of the built-in list. Up to 1000 entries of 60 characters each. Each entry needs at least one letter or digit. Works in any language the transcriber supports. See [how words are matched](#how-are-words-matched).
+</ParamField>
+
+<ParamField body="allow" type="string[]" default="[]">
+  Words and phrases to leave out of the built-in list, such as `damn` or `hell*`. Same rules and limits as `words`. An entry only removes list matches it covers word for word, and anything in `words` is still covered.
 </ParamField>
 
 <ParamField body="profanity" type="boolean" default="true">
@@ -78,7 +86,11 @@ The video stream is copied as it is. Only the audio is re-encoded (AAC), so the 
 </ParamField>
 
 <ParamField body="mode" type="enum" default="bleep">
-  `bleep` plays a 1 kHz tone over each covered word. `silence` drops the audio to zero for the same stretch.
+  `bleep` plays a 1 kHz tone, or your `sound`, over each covered word. `silence` drops the audio to zero for the same stretch.
+</ParamField>
+
+<ParamField body="volume" type="number" default="0">
+  Gain on the bleep in dB, from -40 to 12. It applies to the tone or to your `sound`. `silence` ignores it.
 </ParamField>
 
 <ParamField body="language" type="enum" default="auto">
@@ -144,7 +156,7 @@ When nothing matches, `spans` is empty and the file comes back with its audio re
 
 ## What happens when it fails?
 
-A file with no audio track fails the job with the code `NO_AUDIO_TRACK` and the message "The file has no audio track to censor." The job is not retried, because the same file would fail again. Check the file with [ffprobe](/jobs/ffprobe) if you are not sure it has sound.
+A file with no audio track fails the job with the code `NO_AUDIO_TRACK` and the message "The file has no audio track to censor." A `sound` with no audio track fails the same way, with "The sound file has no audio track to play." The job is not retried, because the same file would fail again. Check the file with [ffprobe](/jobs/ffprobe) if you are not sure it has sound.
 
 ## What does it cost?
 
