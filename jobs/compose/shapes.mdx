@@ -7,7 +7,7 @@ keywords: ["video shape overlay api", "video mask api", "lower third bar api"]
 canonical: "https://rendobar.com/docs/jobs/compose/shapes"
 ---
 
-A `shape` asset draws a rect, ellipse, circle, triangle, diamond or any SVG path. You need no image file, and the shape stays sharp at any output resolution.
+A `shape` asset draws a rectangle, ellipse, circle, triangle, diamond or any SVG path. You need no image file, and the shape stays sharp at any output resolution.
 
 ```json
 {
@@ -37,7 +37,7 @@ With no `size`, a shape fills the frame, which gives you a tint or a background 
   </Frame>
 </Columns>
 
-<Frame caption="rect, ellipse, circle, triangle, diamond">
+<Frame caption="rectangle, ellipse, circle, triangle, diamond">
   <video src="https://cdn.rendobar.com/compose/showcase/shape-kinds/after.mp4" poster="https://cdn.rendobar.com/compose/showcase/shape-kinds/after.jpg" autoPlay loop muted playsInline controls />
 </Frame>
 
@@ -45,7 +45,7 @@ With no `size`, a shape fills the frame, which gives you a tint or a background 
 
 Omit `size.height` and the box is square in pixels. This is the only way to get a true circle or square on a frame that is not square.
 
-A `10%` by `10%` box on a 16:9 frame is 192 by 108 pixels, so rounding it fully gives a pill. Omit the height and the engine works out 17.8% for you.
+A `10%` by `10%` box on a 16:9 frame is 192 by 108 pixels, so rounding it fully gives a pill. Omit the height and the compose engine works out 17.8% for you.
 
 ```json
 {
@@ -54,7 +54,7 @@ A `10%` by `10%` box on a 16:9 frame is 192 by 108 pixels, so rounding it fully 
 }
 ```
 
-`shape: "circle"` is an `ellipse` that always uses this rule, so it rejects a height if you set one. Leaving out the height works on every kind: a `rect` becomes a square and a `diamond` becomes a regular one.
+`shape: "circle"` is an `ellipse` that always uses this rule. It takes exactly one side of `transform.size`, `width` or `height`, as its diameter, and the API refuses a circle with both sides or neither. Use `ellipse` to set both. Leaving out the height works on every kind: a `rectangle` becomes a square and a `diamond` becomes a regular one.
 
 ## Anchor
 
@@ -117,7 +117,7 @@ Leave out `color` and only the outline draws, with a transparent middle that sho
 
 ## Rounded corners
 
-`radius` runs from `0` (square) to `1` (fully round) on a `rect`. At `1` a wide box becomes a pill and a square one becomes a circle.
+`radius` runs from `0` (square) to `1` (fully round) on a `rectangle`. At `1` a wide box becomes a pill and a square one becomes a circle.
 
 <Columns cols={2}>
   <Frame caption="before">
@@ -130,7 +130,7 @@ Leave out `color` and only the outline draws, with a transparent middle that sho
 
 ## Drop shadows
 
-`shadow` follows the shape, including its outline, rotation and animation. Every field has a default, so `"shadow": {}` gives a usable shadow.
+`shadow` follows the shape, including its outline, rotation and animation. Every field has a default, so `"shadow": {}` gives a usable shadow. `offsetX` and `offsetY` move it in pixels, `blur` softens it, and `opacity` fades it on top of any alpha in its `color`.
 
 ```json
 {
@@ -139,7 +139,7 @@ Leave out `color` and only the outline draws, with a transparent middle that sho
     "color": ["#FFFFFF", "#E5E7EB"],
     "radius": 0.3,
     "stroke": { "color": "#111827", "width": 3 },
-    "shadow": { "color": "#00000099", "blur": 14, "x": 8, "y": 10 }
+    "shadow": { "color": "#00000099", "blur": 14, "offsetX": 8, "offsetY": 10 }
   },
   "transform": { "size": { "width": "34%", "height": "40%" }, "position": { "x": "30%", "y": "50%" } }
 }
@@ -165,7 +165,7 @@ Leave out `color` and only the outline draws, with a transparent middle that sho
 }
 ```
 
-There is no `line` or `square` type. A line is a rect with a small height, and `rotate` makes it diagonal, as above.
+There is no `line` or `square` type. A line is a `rectangle` with a small height, and `rotate` makes it diagonal, as above.
 
 ## Softness
 
@@ -182,7 +182,7 @@ There is no `line` or `square` type. A line is a rect with a small height, and `
 
 ## Paths
 
-`shape: "path"` takes SVG path data as a design tool exports it. `viewBox` sets the coordinate space it was drawn in and defaults to `"0 0 100 100"`. The engine scales the path to the transform's `size`, so the same data works at any size on any frame.
+`shape: "path"` takes SVG path data as a design tool exports it. `viewBox` sets the coordinate space it was drawn in and defaults to `"0 0 100 100"`. The compose engine scales the path to the transform's `size`, so the same data works at any size on any frame.
 
 ```json
 {
@@ -230,15 +230,16 @@ A shape that is square in pixels stays square as it grows, so an animated circle
 
 ## Combinations the API refuses
 
-The engine has two ways to draw a shape, with different features. The API rejects the combinations below at submit time instead of rendering them wrong. Each error names the fix.
+The compose engine has two ways to draw a shape, with different features. The API rejects the combinations below at submit time instead of rendering them wrong. Each error names the fix.
 
 | Not combinable | Why | What to do instead |
 | --- | --- | --- |
-| `radius` on anything but a `rect` | only rectangles have corners | drop it |
+| `radius` on anything but a `rectangle` | only rectangles have corners | drop it |
 | `radius` with no `color` | outline-only shapes are drawn the way that cannot round corners | give it a fill |
 | `radius` with `rotate` or `softness` | the way that rounds corners cannot rotate or soften edges | drop one of them |
 | `stroke` on a `path` | outlining arbitrary path data needs true path offsetting | draw the outline into the path itself |
 | `speed` on a shape | there is no file to play faster | animate it with keyframes |
+| `gradient` with one colour | it sets the direction of a two-colour fill | give `color` two colours, or drop `gradient` |
 
 ## What else a shape takes
 

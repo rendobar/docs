@@ -1,0 +1,118 @@
+---
+title: "Use the NestJS module"
+sidebarTitle: "NestJS"
+description: "Add @rendobar/nestjs to a NestJS app, inject a typed Rendobar client into any service, and verify webhooks with one decorator before your handler runs."
+icon: "server"
+keywords: ["nestjs", "@rendobar/nestjs", "nestjs video api", "nestjs ffmpeg", "RendobarModule", "RendobarClient", "RendobarWebhook", "nestjs webhook verification"]
+canonical: "https://rendobar.com/docs/sdk/nestjs"
+---
+
+`@rendobar/nestjs` registers a Rendobar client you inject by type, verifies webhooks with a decorator, and keeps Rendobar's refusals out of your users' responses. It wraps the [TypeScript SDK](/sdk), so retries and idempotency work the same. It supports NestJS 10 and 11 on Node 22 or later.
+
+Overview and examples: [NestJS integration](https://rendobar.com/integrations/nestjs/).
+
+```bash
+npm install @rendobar/nestjs @rendobar/sdk
+```
+
+```ts title="app.module.ts"
+import { Module } from "@nestjs/common";
+import { RendobarModule } from "@rendobar/nestjs";
+
+const secret = process.env["RENDOBAR_WEBHOOK_SECRET"];
+if (!secret) throw new Error("Set RENDOBAR_WEBHOOK_SECRET");
+
+@Module({
+  imports: [RendobarModule.forRoot({ webhooks: { secret } })],
+})
+export class AppModule {}
+```
+
+With no `client.apiKey`, the module reads `RENDOBAR_API_KEY`. If neither is set, the app fails at startup with `MISSING_API_KEY` instead of on the first API call. An app that only receives webhooks needs no key: pass `webhooks` and no `client`.
+
+## Run a job
+
+Inject `RendobarClient` by type. It is the same client `createClient` returns, so every method on the [SDK page](/sdk#jobs) works here.
+
+```ts title="videos.service.ts"
+import { Injectable } from "@nestjs/common";
+import { RendobarClient } from "@rendobar/nestjs";
+import type { TypedJob } from "@rendobar/sdk";
+
+@Injectable()
+export class VideosService {
+  constructor(private readonly rb: RendobarClient) {}
+
+  probe(url: string): Promise<TypedJob<"ffprobe">> {
+    return this.rb.jobs.run({ type: "ffprobe", params: { command: url } });
+  }
+}
+```
+
+## Options
+
+| Option | Default | Purpose |
+|---|---|---|
+| `client.apiKey` | `RENDOBAR_API_KEY` | The API key |
+| `client.baseUrl` | `https://api.rendobar.com` | The API server |
+| `client.timeout` | `30000` | Request timeout in ms |
+| `client.maxRetries` | `2` | Retries on a 429 or 5xx |
+| `client.orgId` | none | The organization to act in, for a key with access to several |
+| `client.app` | none | Your app's name, sent with each request so support can tell your apps apart |
+| `webhooks.secret` | none | The signing secret webhooks are verified against |
+| `webhooks.toleranceSec` | `300` | How old a signature may be, in seconds |
+| `webhooks.maxBodyBytes` | `102400` | The largest body the guard reads itself, for a content type no body parser takes |
+| `apiErrorFilter` | on | Set `false` to handle Rendobar errors yourself |
+
+`client` takes every `createClient` option except `credentials` and `client`. To read options from `ConfigService`, use `RendobarModule.forRootAsync({ imports, inject, useFactory })`.
+
+## Verify webhooks
+
+The signature covers the exact bytes Rendobar sent, so create the app with `rawBody` on:
+
+```ts title="main.ts"
+import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { AppModule } from "./app.module";
+
+async function bootstrap() {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
+  app.useBodyParser("json", { limit: "1mb" });
+  await app.listen(3000);
+}
+void bootstrap();
+```
+
+Put `@RendobarWebhook()` on the handler. It verifies the signature, parses the event, and passes it as the first parameter:
+
+```ts title="webhooks.controller.ts"
+import { Controller, HttpCode, Post } from "@nestjs/common";
+import { isKnownWebhookEvent, RendobarWebhook, type RendobarWebhookEvent } from "@rendobar/nestjs";
+
+@Controller("webhooks")
+export class WebhooksController {
+  @Post("rendobar")
+  @HttpCode(204)
+  @RendobarWebhook()
+  handle(event: RendobarWebhookEvent) {
+    if (isKnownWebhookEvent(event) && event.event === "job.completed") {
+      console.log(event.data.jobId, event.data.output);
+    }
+  }
+}
+```
+
+A bad or stale signature gets a 401, and a signed body that is not a webhook envelope gets a 400. Without `rawBody` the route answers 500 and names the fix. Verification needs the Express adapter, which is Nest's default. Event payloads are in the [webhooks guide](/guides/webhooks).
+
+## Errors
+
+Left alone, an uncaught `ApiError` would reach your users as Rendobar's own refusal: a revoked key as your app's 401, low credits as a 402. The module registers a filter that answers any `ApiError` with a 502 and a generic body, and logs its `code` and `requestId`. Catch the error in your service, or put your own filter on a controller with `@UseFilters`, to handle it yourself. The codes are in the [error catalogue](/support/errors).
+
+The [`examples/nestjs-app`](https://github.com/rendobar/rendobar-typescript/tree/main/examples/nestjs-app) project probes a video and verifies a webhook end to end.
+
+## See also
+
+- [TypeScript SDK](/sdk): every method `RendobarClient` has
+- [Webhooks](/guides/webhooks): event payloads and delivery retries
+- [How a job works](/concepts/job): statuses and the output shape
+- [Error codes](/support/errors): every code a request or job returns

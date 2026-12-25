@@ -71,19 +71,21 @@ gantt
 
 ## The rules that fall out of it
 
-A clip that runs to the end of the video is measured against every clip that does not, so two of them on different tracks both stop on the real last frame. Nothing may follow it on the same track. A timeline where no clip has a length of its own has no end to measure, and the API rejects it.
+A clip that runs to the end of the video is measured against every clip that does not, so two of them on different tracks both stop on the real last frame. Nothing may follow it on the same track, or the job fails. A timeline where no clip has a length of its own has no end to measure, and the job fails the same way.
 
-If two clips on one track overlap with no transition between them, they dissolve into each other across the overlap, as if a `crossfade` sat there. For a cut, start the second clip where the first ends.
+If two clips on one track overlap with no transition between them, they dissolve into each other across the overlap, as if a `crossfade` sat there. For a cut, start the second clip where the first ends. [Validation](/jobs/compose/pricing#check-a-timeline-before-you-render) warns about the overlap, and the finished job lists it under `clipOverlaps` in the render step. Two layouts are refused at submit, with the path and the fix: a hard cut (`"transition": "none"`) between clips that overlap, and a clip that starts before the previous clip on its track.
+
+Text whose `style.animate` uses `by`, `out`, `blur` or `scale` is drawn on a layer of its own. A transition next to it on the same track blends the clips on either side of it, as if the text were not there.
 
 A clip never runs past its container. A 6 second video in a 3 second scene plays 3 seconds, and a 2 second video in a 5 second scene plays 2. This holds whether you wrote the length or left it out.
 
-`"end"` does not cap. It asks for the full length of the container, however long the source is. If the source is shorter, the job is rejected for outrunning its source. Leave `length` off, or trim less.
+`"end"` does not cap. It asks for the full length of the container, however long the source is. If the source is shorter, the clip holds its last frame, silent, until it ends, and the finished job names it under `clipOverruns` in the render step. Leave `length` off, or trim less, to stop where the source does.
 
 Inside a `composition`, `start` and `length` are both required. The clip that holds the composition sets its length, so there is nothing to append to and no container to measure against.
 
 ## Add a layer
 
-A second track renders over the first. This example puts an animated title over the video.
+A second track renders over the first. This example puts a title over the video.
 
 ```json
 "tracks": [
@@ -91,7 +93,7 @@ A second track renders over the first. This example puts an animated title over 
     { "asset": { "type": "video", "src": "https://cdn.rendobar.com/assets/examples/sea.mp4" }, "start": 0, "length": 3 }
   ] },
   { "clips": [
-    { "asset": { "type": "text", "text": "Coastal Escape", "style": { "font": "Inter", "size": 84, "color": "#FFFFFF" } },
+    { "asset": { "type": "text", "text": "Coastal Escape", "style": { "fontFamily": "Inter", "fontSize": 84, "color": "#FFFFFF" } },
       "start": 0, "length": 3 }
   ] }
 ]
@@ -162,7 +164,7 @@ A `composition` asset holds a timeline of its own, so you can move, scale and fa
     "timeline": {
       "tracks": [
         { "clips": [{ "asset": { "type": "video", "src": "https://cdn.rendobar.com/assets/examples/sea.mp4" }, "start": 0, "length": 6 }] },
-        { "clips": [{ "asset": { "type": "text", "text": "OPEN WATER", "style": { "font": "Bebas Neue", "size": 84, "color": "#FFFFFF" } }, "start": 0, "length": 6 }] }
+        { "clips": [{ "asset": { "type": "text", "text": "OPEN WATER", "style": { "fontFamily": "Bebas Neue", "fontSize": 84, "color": "#FFFFFF" } }, "start": 0, "length": 6 }] }
       ]
     }
   },

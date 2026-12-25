@@ -45,16 +45,16 @@ Give all text a stroke (black, width 4 to 8), a shadow or a background box. Keep
 
 ## Color looks
 
-Apply one look to every clip in the video:
+Apply one look to the whole video, as a `color` effect in the timeline's `effects`:
 
 | Look | `color` value |
 | --- | --- |
-| Warm sunset | `{ "temperature": 5000, "saturation": 1.2, "contrast": 1.1 }` |
-| Cool corporate | `{ "temperature": 7500, "contrast": 1.15, "saturation": 0.95 }` |
-| Moody cinematic | `{ "temperature": 6200, "saturation": 0.75, "contrast": 1.25, "gamma": 0.92 }` |
-| Vintage faded | `{ "temperature": 5600, "contrast": 0.85, "saturation": 0.65, "brightness": 0.06 }` |
-| Bright social | `{ "temperature": 6800, "saturation": 1.3, "gamma": 1.15 }` |
-| Night | `{ "temperature": 11000, "saturation": 0.6, "gamma": 0.8, "brightness": -0.15 }` |
+| Warm sunset | `{ "temperature": 5000, "saturation": 1.2, "contrast": 1.1, "gamma": 1.05 }` |
+| Cool corporate | `{ "temperature": 7500, "contrast": 1.15, "saturation": 0.95, "brightness": 0.03 }` |
+| Moody cinematic | `{ "temperature": 6200, "saturation": 0.75, "contrast": 1.25, "gamma": 0.92, "brightness": -0.04 }` |
+| Vintage faded | `{ "temperature": 5600, "contrast": 0.85, "saturation": 0.65, "brightness": 0.06, "gamma": 1.05, "hue": 5 }` |
+| Bright social | `{ "temperature": 6800, "saturation": 1.3, "gamma": 1.15, "contrast": 1.05, "brightness": 0.08 }` |
+| Night | `{ "temperature": 11000, "saturation": 0.6, "gamma": 0.8, "contrast": 1.15, "brightness": -0.15 }` |
 
 When faces are in frame, keep saturation at 0.7 to 1.3, hue within 8 degrees and temperature at 4500 to 12000K. To match two clips shot differently, fix brightness first, then temperature, then saturation.
 

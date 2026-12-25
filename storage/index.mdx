@@ -64,8 +64,10 @@ Rendobar suggests an id from the bucket name, and any id must match `[a-z0-9-]{2
 
 A `storage://` URI works anywhere a job accepts a file URL. Put it in `inputs` to read an object, and in `destinations` to write the output:
 
-```typescript
-import { createClient } from "@rendobar/sdk";
+<CodeGroup>
+
+```typescript TypeScript
+import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({
   apiKey: process.env.RENDOBAR_API_KEY,
@@ -79,7 +81,78 @@ const job = await client.jobs.run({
   },
   destinations: ["storage://demo-bucket/exports"],
 });
+
+console.log(outputUrl(job));
+console.log(job.deliveries);
 ```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar()  # reads RENDOBAR_API_KEY
+
+job = rb.jobs.run(
+    {
+        "type": "ffmpeg",
+        "inputs": {"source": "storage://demo-bucket/raw/clip.mp4"},
+        "params": {"command": "ffmpeg -i source -vf scale=1280:-2 out.mp4"},
+    },
+    destinations=["storage://demo-bucket/exports"],
+)
+
+print(job.output.files[0].url)
+print(job.deliveries)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New() // reads RENDOBAR_API_KEY
+
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params:       rendobar.FfmpegParams{Command: "ffmpeg -i source -vf scale=1280:-2 out.mp4"},
+		Inputs:       map[string]rendobar.Input{"source": rendobar.URL("storage://demo-bucket/raw/clip.mp4")},
+		Destinations: []string{"storage://demo-bucket/exports"},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL)
+	fmt.Println(job.Complete.Deliveries)
+}
+```
+
+```bash CLI
+# The CLI takes storage:// URIs straight in -i, no inputs map needed.
+rb ffmpeg --url-only --deliver storage://demo-bucket/exports -i storage://demo-bucket/raw/clip.mp4 -vf scale=1280:-2 out.mp4
+```
+
+```bash cURL
+curl https://api.rendobar.com/jobs \
+  -H "Authorization: Bearer $RENDOBAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "ffmpeg",
+    "inputs": { "source": "storage://demo-bucket/raw/clip.mp4" },
+    "params": {
+      "command": "ffmpeg -i source -vf scale=1280:-2 out.mp4"
+    },
+    "destinations": ["storage://demo-bucket/exports"]
+  }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
+```
+
+</CodeGroup>
 
 The same URIs work in the [MCP server](/mcp-server). Call `list_storage` to get the connection ids.
 

@@ -21,7 +21,7 @@ To animate a numeric field, give it a list of keyframes instead of a value. [Whe
 - `time` is seconds from the clip's start or a percent of its length. `"100%"` is the last frame, whatever the clip's length.
 - `easing` sets the curve from that keyframe to the next, so put it on the first of a pair. The last keyframe's easing is never used. There are 33 easings, listed below.
 
-The example above is a Ken Burns push-in. Use the same keyframes on `opacity` for a fade, on a shape's `color` for a colour change, or on `volume` to duck music under a voice.
+The example above is a Ken Burns push-in. Use the same keyframes on `opacity` for a fade, on a shape's `color` for a colour change, or on `volume` to shape a duck by hand (`duck` does the usual one for you).
 
 <Columns cols={2}>
   <Frame caption="before">
@@ -36,7 +36,7 @@ The scale keyframes are the only difference between the two videos.
 
 ## Where keyframes are accepted
 
-`transform.position`, `transform.scale`, `transform.rotate`, `transform.rotateX`, `transform.rotateY`, `transform.size` (a box's size), `transform.corners` (the four corners of a pin), clip `opacity`, `asset.volume` on video and audio, a shape's `color` and `radius`, and every effect parameter marked animatable in the [effect reference](/jobs/compose/reference/effects).
+`transform.position`, `transform.scale`, `transform.rotate`, `transform.rotateX`, `transform.rotateY`, `transform.size` (a box's size, except a text box's), `transform.corners` (the four corners of a pin), clip `opacity`, `asset.volume` on video and audio, a shape's `color` and `radius`, and every effect parameter marked animatable in the [effect reference](/jobs/compose/reference/effects).
 
 ## Turning in 3D
 

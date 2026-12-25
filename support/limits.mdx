@@ -40,13 +40,13 @@ Every limit Rendobar enforces, by plan. Pulled from `PLAN_LIMITS` in the API. Fo
 ## How long do output URLs last?
 
 - **Signed download URL** (`output.file.url`) is valid for **1 hour**. Re-fetch via `GET /jobs/{id}` for a fresh URL.
-- **Output retention**: 1 day (Free), 7 days (Pro), 30 days (Studio) or 90 days (Max). After that, the file is deleted. The job record stays, but the file URLs return 404.
+- **Output retention**: 1 day (Free), 7 days (Pro), 30 days (Studio) or 90 days (Max). After that, the file is deleted. The job record stays, but the file URLs return 404. A completed job's `retentionExpiresAt` is when its files are deleted, and `output.expiresAt` is when its current URLs stop working.
 - **Storage quota** caps total bytes across all your outputs. Delete old outputs or upgrade if you hit it.
 - **No separate per-output size limit**. Bounded by input cap and storage quota.
 
 ## Credit packs
 
-\$10 / \$25 / \$50 / \$100 / \$250 (or custom, \$10 minimum). A purchase of \$25 or more earns your plan's bonus: 5% on Pro, 10% on Studio, 15% on Max. Buy \$100 on Studio and \$110 lands in your balance. Credits never expire. Failed jobs are not refunded automatically. See [credits and billing](/concepts/credits) for what a failed job pays.
+\$10 / \$25 / \$50 / \$100 / \$250 (or custom, from \$10 to \$10,000). A purchase of \$25 or more earns your plan's bonus: 5% on Pro, 10% on Studio, 15% on Max. Buy \$100 on Studio and \$110 lands in your balance. Credits never expire. Failed jobs are not refunded automatically. See [credits and billing](/concepts/credits) for what a failed job pays.
 
 ## API response limits
 
@@ -55,24 +55,13 @@ Every limit Rendobar enforces, by plan. Pulled from `PLAN_LIMITS` in the API. Fo
 | Default page size | 50 |
 | Max page size | 100 |
 | Max request body | 100 MB |
+| Inline `data:` media in one job request | 10 MB in total |
+| Longest `wait` on `POST /jobs` or `GET /jobs/{id}` | 45 seconds |
+| Webhook endpoints per organization | 10 |
 
 ## Which file formats are supported?
 
-Rendobar accepts every FFmpeg-compatible input format. Default outputs by media type:
-
-| Input | Default output |
-|---|---|
-| Video | MP4 (H.264) |
-| Audio | MP3 |
-| Image | PNG |
-
-For `ffmpeg`, the output format is inferred from the trailing filename (`output.mp4` → MP4). Override with `params.outputFormat`.
-
-## See also
-
-- [Credits and billing](/concepts/credits)
-- [Error codes](/support/errors)
-- [FFmpeg](/jobs/ffmpeg)
+Rendobar accepts every FFmpeg-compatible input format. Each job type documents what it writes. For `ffmpeg`, the output format follows the filename your command writes (`output.mp4` gives an MP4).
 
 ## Related
 

@@ -1,14 +1,14 @@
 ---
 title: "API quickstart guide"
 sidebarTitle: "Quickstart"
-description: "Submit your first ffmpeg job, poll to completion, and download the result. Under 5 minutes from API key to finished MP4."
+description: "Submit your first ffmpeg job, wait for it to finish, and download the result. Under 5 minutes from API key to finished MP4."
 icon: "rocket"
 keywords: ["rendobar quickstart", "ffmpeg api tutorial", "first api call", "video processing quickstart", "ffmpeg job"]
 boost: 2
 canonical: "https://rendobar.com/docs/quickstart"
 ---
 
-Get an API key, submit an [`ffmpeg`](/jobs/ffmpeg) job, poll until complete, download the output.
+Get an API key, submit an [`ffmpeg`](/jobs/ffmpeg) job, wait for it to finish, download the output.
 
 <Tip>
 **Fastest path: let your AI do it.** Paste this into your coding agent, or grab the one-click links on [Build with AI](/build-with-ai):
@@ -22,13 +22,14 @@ Add Rendobar to my app: read and follow https://rendobar.com/prompts/integrate.m
 
 Sign up at [app.rendobar.com](https://app.rendobar.com) and create a key from **Settings → API keys**. Keys start with `rb_`. New accounts get $5 in free [credits](/concepts/credits).
 
-Prefer the terminal? Skip steps 2–4 and use [the CLI](/cli) instead.
+Steps 2 to 4 have the same tabs: TypeScript, Python, Go, the [CLI](/cli) and cURL. Pick one and stay on it. Each step continues the code from the step before.
 
 ## 2. Submit a job
 
 <CodeGroup>
 
-```ts SDK
+```ts TypeScript
+// npm install @rendobar/sdk
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
@@ -36,28 +37,61 @@ const client = createClient({ apiKey: "rb_YOUR_KEY" });
 const created = await client.jobs.create({
   type: "ffmpeg",
   params: {
-    command: "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
+    command: "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
   },
 });
-
-const job = await client.jobs.wait(created.id);
-console.log(outputUrl(job));
+console.log(created.id, created.status); // job_abc123 waiting
 ```
 
 ```python Python
-import requests
+# pip install rendobar
+from rendobar import JobComplete, Rendobar
 
-res = requests.post(
-    "https://api.rendobar.com/jobs",
-    headers={"Authorization": "Bearer rb_YOUR_KEY"},
-    json={
-        "type": "ffmpeg",
-        "params": {
-            "command": "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
-        },
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+created = rb.jobs.create({
+    "type": "ffmpeg",
+    "params": {
+        "command": "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
     },
+})
+print(created.id, created.status)  # job_abc123 waiting
+```
+
+```go Go
+// go get github.com/rendobar/rendobar-go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
 )
-print(res.json()["data"]["id"])  # job_abc123
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+	ctx := context.Background()
+
+	created, err := rb.Jobs.Create(ctx, rendobar.CreateParams{
+		Params: rendobar.FfmpegParams{
+			Command: "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4",
+		},
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(created.ID, created.Status) // job_abc123 waiting
+
+	// Steps 3 and 4 go here.
+}
+```
+
+```bash CLI
+# curl -fsSL https://rendobar.com/install.sh | sh && rb login
+# rb submits the job, waits for it and downloads output.mp4, all in this one command.
+rb ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4
 ```
 
 ```bash cURL
@@ -67,7 +101,7 @@ curl -X POST https://api.rendobar.com/jobs \
   -d '{
     "type": "ffmpeg",
     "params": {
-      "command": "ffmpeg -i https://example.com/video.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4"
+      "command": "ffmpeg -i https://cdn.rendobar.com/assets/examples/sample.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 23 output.mp4"
     }
   }'
 ```
@@ -82,20 +116,98 @@ Response:
 { "data": { "id": "job_abc123", "status": "waiting" } }
 ```
 
-## 3. Poll for completion
+## 3. Wait for it
 
-```bash
-curl https://api.rendobar.com/jobs/job_abc123 \
-  -H "Authorization: Bearer rb_YOUR_KEY"
+<CodeGroup>
+
+```ts TypeScript
+// Polls GET /jobs/{id} until the job is complete, failed or cancelled.
+const job = await client.jobs.wait(created.id);
+console.log(job.status); // complete
 ```
 
-Statuses: `waiting → dispatched → running → complete | failed | cancelled`. See [job lifecycle](/concepts/job) for what each status means. Poll every 1–2 seconds.
+```python Python
+# Polls GET /jobs/{id} until the job is complete, failed or cancelled.
+# Raises WaitTimeoutError if it is still running after timeout= seconds.
+job = rb.jobs.wait(created.id)
+print(job.status)  # complete
+```
 
-For push instead of poll, configure a [webhook](/guides/webhooks).
+```go Go
+// Polls GET /jobs/{id} until the job is complete, failed or cancelled.
+job, err := rb.Jobs.Wait(ctx, created.ID, nil)
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(job.Status()) // complete
+```
 
-## 4. Download the result
+```bash CLI
+# Nothing to run: rb ffmpeg already waited for the job in step 2.
+```
 
-When `status` is `complete`, the response contains an `output` object. The file to download is `output.file.url`, signed and valid for one hour:
+```bash cURL
+# Poll every 2 seconds until the job is terminal: complete, failed or cancelled. Needs jq.
+while :; do
+  job=$(curl -s https://api.rendobar.com/jobs/job_abc123 \
+    -H "Authorization: Bearer rb_YOUR_KEY")
+  status=$(echo "$job" | jq -r '.data.status // empty' 2>/dev/null)
+  if [ -z "$status" ]; then
+    echo "request failed: $job" >&2 # a wrong key or job id returns { "error": ... }
+    break
+  fi
+  echo "$status"
+  echo "$job" | jq -e '.data.terminal' > /dev/null && break
+  sleep 2
+done
+```
+
+</CodeGroup>
+
+A job goes `waiting` → `dispatched` → `running` → `complete`. It can end `failed` or `cancelled` from any of the first three. See [job lifecycle](/concepts/job) for what each status means.
+
+The SDKs return a failed or cancelled job instead of raising. If the job is still running when the wait runs out (five minutes, or longer once the job reports its own time limit), they raise `WaitTimeoutError` and the job may still finish. Pass `timeout` to change the limit: milliseconds in TypeScript, seconds in Python, a `time.Duration` in Go's `WaitOptions`.
+
+Over plain HTTP, `GET /jobs/{id}?wait=30` holds the answer until the job is terminal or 30 seconds pass. For push instead of poll, configure a [webhook](/guides/webhooks).
+
+## 4. Get the result
+
+<CodeGroup>
+
+```ts TypeScript
+if (job.status === "complete") {
+  console.log(outputUrl(job)); // signed URL, valid for one hour
+}
+```
+
+```python Python
+if isinstance(job, JobComplete) and job.output.file:
+    print(job.output.file.url)  # signed URL, valid for one hour
+```
+
+```go Go
+if job.Complete != nil && job.Complete.Output.File != nil {
+	fmt.Println(job.Complete.Output.File.URL) // signed URL, valid for one hour
+}
+```
+
+```bash CLI
+# rb ffmpeg saved output.mp4 in the current folder in step 2.
+# Run it with --url-only to print the signed URL instead of downloading.
+```
+
+```bash cURL
+# Read the signed URL from the finished job (needs jq), then download it.
+url=$(curl -s https://api.rendobar.com/jobs/job_abc123 \
+  -H "Authorization: Bearer rb_YOUR_KEY" | jq -r '.data.output.file.url')
+curl -o output.mp4 "$url"
+```
+
+</CodeGroup>
+
+To save the file from code, each SDK streams it for you: `client.jobs.download(id)` in TypeScript, `rb.jobs.download(id, "output.mp4")` in Python and `rb.Jobs.Download(ctx, id)` in Go.
+
+When `status` is `complete`, the job carries an `output` object. The file to download is `output.file.url`, signed and valid for one hour:
 
 ```json
 {
@@ -105,7 +217,7 @@ When `status` is `complete`, the response contains an `output` object. The file 
     "output": {
       "data": null,
       "file": {
-        "url": "https://r2.rendobar.com/...",
+        "url": "https://api.rendobar.com/dl/job_abc123?token=...",
         "path": "output.mp4",
         "type": "video",
         "size": 4194304,
@@ -114,7 +226,7 @@ When `status` is `complete`, the response contains an `output` object. The file 
       },
       "files": [
         {
-          "url": "https://r2.rendobar.com/...",
+          "url": "https://api.rendobar.com/dl/job_abc123?token=...",
           "path": "output.mp4",
           "type": "video",
           "size": 4194304,
@@ -133,7 +245,7 @@ Every job type returns this same `output` shape: `data` for a computed answer, `
 
 ## What's next
 
-- [Rendobar CLI](/cli): skip the curl, run `rb ffmpeg` from your terminal
+- [Rendobar CLI](/cli): every `rb` command and flag
 - [FFmpeg](/jobs/ffmpeg): full guide with the security model and examples
 - [Compose](/jobs/compose): render video from a JSON timeline
 - [Compress](/jobs/compress): hit a size or quality target
@@ -142,12 +254,7 @@ Every job type returns this same `output` shape: `data` for a computed answer, `
 - [Webhooks](/guides/webhooks): push events instead of polling
 - [Credits and billing](/concepts/credits): plans, balance, billing
 - [MCP](/mcp-server): drive Rendobar from an AI agent
-
-Need more credits? See [pricing](https://rendobar.com/pricing/) for plan and credit-pack options.
-
-## Related
-
-- [FFmpeg guide](/jobs/ffmpeg): security model, allowed flags, worked examples
 - [Job lifecycle](/concepts/job): the six statuses and what triggers each
-- [Pricing and plans](https://rendobar.com/pricing/): Free, Pro, Studio and Max plans and credit-pack pricing
 - [All supported FFmpeg operations](https://rendobar.com/features/): full feature index
+
+Need more credits? See [pricing](https://rendobar.com/pricing/) for the Free, Pro, Studio and Max plans and credit-pack options.

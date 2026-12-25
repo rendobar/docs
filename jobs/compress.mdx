@@ -18,43 +18,75 @@ tag: "Live"
 
 <CodeGroup>
 
-```ts SDK
-import { createClient } from "@rendobar/sdk";
+```ts TypeScript
+import { createClient, jobData, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
 
-const job = await client.jobs.create({
+// jobs.run submits and waits for the finished job in one call.
+const job = await client.jobs.run({
   type: "compress.target",
   inputs: { source: "https://cdn.rendobar.com/assets/examples/photo.jpg" },
   params: { for: "web", target: "efficient" },
 });
 
-const done = await client.jobs.wait(job.id);
-console.log(done.output.data.compressionRatio); // 2.8
-console.log(done.output.file.url); // the compressed AVIF
+const report = jobData<{ compressionRatio: number }>(job);
+console.log(report?.compressionRatio); // 2.8
+console.log(outputUrl(job)); // the compressed AVIF
 ```
 
 ```python Python
-import requests, time
+from rendobar import Rendobar
 
-base = "https://api.rendobar.com"
-headers = {"Authorization": "Bearer rb_YOUR_KEY"}
+rb = Rendobar(api_key="rb_YOUR_KEY")
 
-job = requests.post(
-    f"{base}/jobs",
-    headers=headers,
-    json={
-        "type": "compress.target",
-        "inputs": {"source": "https://cdn.rendobar.com/assets/examples/photo.jpg"},
-        "params": {"for": "web", "target": "efficient"},
-    },
-).json()["data"]
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "compress.target",
+    "inputs": {"source": "https://cdn.rendobar.com/assets/examples/photo.jpg"},
+    "params": {"for_": "web", "target": "efficient"},  # for_: "for" is a Python keyword
+})
 
-while job["status"] not in ("complete", "failed", "cancelled"):
-    time.sleep(1)
-    job = requests.get(f"{base}/jobs/{job['id']}", headers=headers).json()["data"]
+print(job.output.data)  # the report, with compressionRatio
+print(job.output.files[0].url)  # the compressed AVIF
+```
 
-print(job["output"]["data"]["compressionRatio"])
+```go Go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	// Jobs.Run submits and waits for the finished job in one call.
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.CompressTargetParams{
+			For:    rendobar.CompressTargetForWeb,
+			Target: rendobar.CompressTargetTargetPresetEfficient,
+		},
+		Inputs: map[string]rendobar.Input{"source": rendobar.URL("https://cdn.rendobar.com/assets/examples/photo.jpg")},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	var report struct {
+		CompressionRatio float64 `json:"compressionRatio"`
+	}
+	if err := json.Unmarshal(job.Complete.Output.Data, &report); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(report.CompressionRatio)      // 2.8
+	fmt.Println(job.Complete.Output.File.URL) // the compressed AVIF
+}
 ```
 
 ```bash cURL
@@ -74,6 +106,8 @@ curl -X POST "https://api.rendobar.com/jobs" \
 
 The compressed file lands in `output.file` and the report in `output.data`. Images finish in about 10 seconds, audio in about 1, video takes longer because every search probe is a real encode plus a VMAF pass.
 
+`inputs.source` also takes a finished job's output, as `{ "job": "job_..." }`, so you can compress what a [Compose](/jobs/compose) or [FFmpeg](/jobs/ffmpeg) job produced without downloading it first.
+
 ## What does the report show?
 
 Every completed job carries the search's account of itself:
@@ -90,16 +124,16 @@ Every completed job carries the search's account of itself:
   "originalBytes": 179208,
   "outputBytes": 64031,
   "qualityLevel": 82,
-  "probes": 7,
+  "probes": 5,
   "scoredOn": "full"
 }
 ```
 
-`status` is the honest part. `ok` means the target was met. `infeasible_quality` means even the best encode could not reach the score you asked for, and you got the best effort. `infeasible_size` means the byte cap and the quality floor could not both hold. `skipped_no_improvement` means no encode beat your original, so the original came back untouched with `compressionRatio: 1` and `verdict: "passthrough"`. Set `forceReencode: true` to get the re-encode anyway. A passthrough result reports `achievedScore: null` and `qualityLevel: null`, because the file you got back was never encoded. A `dryRun` predicts passthrough the same way.
+`status` is the honest part. `ok` means the target was met. `infeasible_quality` means even the best encode could not reach the score you asked for, and you got the best effort. `infeasible_size` means nothing fit under the byte cap, or the byte cap and the quality floor could not both hold. `skipped_no_improvement` means no encode beat your original, so the original came back untouched with `compressionRatio: 1` and `verdict: "passthrough"`. Set `forceReencode: true` to get the re-encode anyway. A passthrough result reports `achievedScore: null` and `qualityLevel: null`, because the file you got back was never encoded. A `dryRun` predicts passthrough the same way.
 
-`scoredOn` says where the score was measured. `full` means the delivered file. `sample` means a long video was searched on samples taken across its length, and the score is the samples' score.
+`scoredOn` says where the score was measured, and is left out when there is no score. `full` means the delivered file. `sample` means a long video was searched on samples taken across its length, and the score is the samples' score. A `dryRun` report also carries `dryRun: true`.
 
-`verdict` maps the score to a label. For images: 90+ is `visually_lossless`, 70+ is `high`, 50+ is `medium`, below that `low`. For video on VMAF: 94+, 90+, and 80+ (`acceptable`).
+`verdict` maps the score to a label. For images: 90+ is `visually_lossless`, 70+ is `high`, 50+ is `medium`, below that `low`. For video on VMAF: 94+ is `visually_lossless`, 90+ is `high`, 80+ is `acceptable`, below that `low`. A lossless encode reads `lossless`, and an encode with no score (audio, or a bitrate target) reads `encoded`.
 
 ## Should I target a size or a quality?
 
@@ -108,13 +142,13 @@ Every completed job carries the search's account of itself:
 | Shape | Example | What the search does |
 |---|---|---|
 | Named tier | `"visually-lossless"`, `"balanced"`, `"efficient"` | Finds the smallest file clearing that tier's score |
-| Quality number | `85` | Same, with your own 1-100 score as the bar |
+| Quality number | `85` or `{ "quality": 85 }` | Same, with your own 1-100 score as the bar |
 | Byte budget | `{ "maxSize": "500kb" }` or `{ "maxBytes": 512000 }` | Fits the file under the cap and reports the score it got |
 | Bitrate | `{ "bitrate": 128 }` | One encode at that bitrate in kbps, no search |
 
 The tier thresholds per medium: images clear SSIMULACRA2 90 / 85 / 78, video clears VMAF 94 / 91 / 86. Video is scored with the VMAF NEG model, which reads one to two points under the standard VMAF scale, so 94 here sits near 96 on the numbers you may know. Audio has no metric loop. Tiers map to a channel-aware Opus bitrate ladder, so a mono voice track gets half the budget of stereo music.
 
-A byte budget on H.264 video runs one two-pass encode at a planned bitrate, with no search. When the budget is too small for the source resolution, the video steps down to a smaller frame, because a sharp small picture beats a blocky large one. The result reports `probes: 1` and `qualityLevel: null`, and the audio is re-encoded to AAC to fit. A video that already fits the budget comes back untouched. Other codecs and images still search for the best level under the cap.
+A byte budget on H.264 video runs one two-pass encode at a planned bitrate, with no search. When the budget is too small for the source resolution, the video steps down to a smaller frame, because a sharp small picture beats a blocky large one. The result reports `probes: 1` and `qualityLevel: null`, and the audio is re-encoded to AAC to fit. A video that already fits the budget comes back untouched, unless the request changes it: `compatibility: "legacy"`, a `maxResolution` below the source, `audioTracks: "none"` on a file with audio, or `forceReencode`. Other codecs and images still search for the best level under the cap.
 
 A JPEG headed for JPEG XL is also repacked with its pixels untouched, and the smaller of that and the lossy search ships. A repacked result reports `mode: "lossless"` with no score.
 
@@ -128,9 +162,13 @@ With `codec: "auto"`, the pick follows `compatibility`:
 | Video | AV1 | H.264 | H.264 |
 | Audio | Opus | Opus | AAC |
 
-Or pin one: `av1`, `hevc`, `h264`, `vp9`, `avif`, `jxl`, `jpegli`, `webp`, `png`, `opus`, `aac`, `mp3`, `flac`, `alac`. The lossless-only codecs (`png`, `flac`, `alac`) always encode losslessly; combined with a byte budget, the report tells you whether the lossless file fit.
+Or pin one: `av1`, `hevc`, `h264`, `vp9`, `avif`, `jxl`, `jpegli`, `webp`, `png`, `opus`, `aac`, `mp3`, `flac`, `alac`. The lossless-only codecs (`png`, `flac`, `alac`) always encode losslessly. Combined with a byte budget, the report tells you whether the lossless file fit.
 
-`for: "archive"` skips the lossy ladder entirely and produces a lossless master: PNG for images, FFV1 in MKV for video, FLAC for audio.
+With `compatibility: "modern"` and `codec: "auto"`, an image runs the search on both JPEG XL and AVIF and ships the smaller file, so `codec` in the report can read `avif`. AVIF decodes everywhere JPEG XL does.
+
+`for: "archive"` with no `target` skips the lossy ladder entirely and produces a lossless master: PNG for images, FFV1 in MKV for video, FLAC for audio. A lossy `codec` you pin is replaced by that lossless one. Set a `target` and `archive` only keeps all metadata.
+
+With `codec: "auto"`, a `legacy` image reports `codec: "jpeg"`. Pin `jpegli` to choose the JPEG encoder yourself.
 
 ## Can I predict the result without encoding?
 
@@ -139,11 +177,11 @@ Or pin one: `av1`, `hevc`, `h264`, `vp9`, `avif`, `jxl`, `jpegli`, `webp`, `png`
 ## Parameters
 
 <ParamField body="for" type="string">
-  Delivery posture. `"web"` resolves the defaults to sRGB + stripped metadata; `"archive"` resolves to lossless with everything preserved. Any explicit field you set wins over the profile.
+  Delivery posture. `"web"` sets `colorspace` to `"srgb"`. `"archive"` sets the target to lossless and `metadata` to `"all"`. Any explicit field you set wins over the profile, except `codec`: under a lossless target, a lossy codec is swapped for the lossless one.
 </ParamField>
 
 <ParamField body="target" type="string | number | object" default="balanced">
-  The compression target. One of the four shapes above.
+  The compression target. One of the four shapes above. With `for: "archive"` and no `target`, the default is lossless instead of `balanced`.
 </ParamField>
 
 <ParamField body="compatibility" type="string" default="broad">
@@ -155,7 +193,11 @@ Or pin one: `av1`, `hevc`, `h264`, `vp9`, `avif`, `jxl`, `jpegli`, `webp`, `png`
 </ParamField>
 
 <ParamField body="maxResolution" type="string | number | null" default="null">
-  Cap the longest edge: a pixel count or a rung like `"1080p"` / `"720p"`. Images downscale before encoding; video scales in-encode and the VMAF score is measured against the full-resolution source.
+  Cap the longest edge: a pixel count or one of `"4320p"`, `"2160p"`, `"1440p"`, `"1080p"`, `"720p"`, `"480p"`, `"360p"`. Images downscale before encoding. Video scales in-encode and the VMAF score is measured against the full-resolution source.
+</ParamField>
+
+<ParamField body="colorspace" type="string" default="preserve">
+  `"preserve"` keeps the source gamut, `"srgb"` converts wide-gamut and CMYK sources for web display. `for: "web"` sets it to `"srgb"`.
 </ParamField>
 
 <ParamField body="alpha" type="string" default="preserve">
@@ -163,11 +205,11 @@ Or pin one: `av1`, `hevc`, `h264`, `vp9`, `avif`, `jxl`, `jpegli`, `webp`, `png`
 </ParamField>
 
 <ParamField body="metadata" type="string" default="colorOnly">
-  `"all"` keeps everything, `"colorOnly"` strips EXIF and GPS (ICC preservation is best-effort), `"none"` strips all.
+  `"all"` keeps everything, `"colorOnly"` strips EXIF and GPS (ICC preservation is best-effort), `"none"` strips all. `for: "archive"` sets it to `"all"`.
 </ParamField>
 
 <ParamField body="effort" type="string" default="balanced">
-  `"fast"`, `"balanced"`, or `"thorough"` — trades encode time for extra compression on every codec that has a speed knob.
+  `"fast"`, `"balanced"`, or `"thorough"`. Trades encode time for extra compression on every codec that has a speed knob.
 </ParamField>
 
 <ParamField body="forceReencode" type="boolean" default="false">
@@ -179,7 +221,7 @@ Or pin one: `av1`, `hevc`, `h264`, `vp9`, `avif`, `jxl`, `jpegli`, `webp`, `png`
 </ParamField>
 
 <ParamField body="video" type="object">
-  Video-only policies. `audioTracks`: `"all"` (default), `"primary"`, or `"none"`. `subtitles`: `"strip"` (default) or `"preserve"` (best-effort copy; fails when the output container cannot hold the codec).
+  Video-only policies. `audioTracks`: `"all"` (default), `"primary"`, or `"none"`. `subtitles`: `"strip"` (default) or `"preserve"` (best-effort copy that fails when the output container cannot hold the codec).
 </ParamField>
 
 <ParamField body="audio" type="object">
@@ -187,18 +229,20 @@ Or pin one: `av1`, `hevc`, `h264`, `vp9`, `avif`, `jxl`, `jpegli`, `webp`, `png`
 </ParamField>
 
 <ParamField body="tuning" type="object">
-  Expert knobs. `metric`: `"auto"` (default), `"ssimulacra2"`, or `"vmaf"` to override the scoring oracle. `floor`: a hard minimum score the output must never drop below, in any mode.
+  Expert knobs. `metric`: `"auto"` (default), `"ssimulacra2"`, or `"vmaf"` to override the scoring oracle. `floor`: a hard minimum score from 0 to 100 the output must never drop below, in quality and size modes, or `null` (default) for none. Bitrate and lossless encodes ignore it.
 </ParamField>
 
 <ParamField body="timeout" type="integer" default="plan maximum">
-  Max execution time in seconds. Plan caps apply, same as [FFmpeg](/jobs/ffmpeg#parameters).
+  Max execution time in seconds. Plan caps apply, same as [FFmpeg](/jobs/ffmpeg#parameters). A value above your plan's maximum returns `403 PLAN_LIMIT`.
 </ParamField>
 
 ## How does the search pick an encode?
 
-The search is a binary search over the encoder's quality scale, so a job costs about 7 probe encodes at most, each scored against the source. Videos longer than 12 seconds probe on three 2-second samples instead of the full file, and only the final encode runs over everything. A byte-budget search always encodes the full file, because the budget is exact.
+The search is a binary search over the encoder's quality scale, so a job usually costs 4 to 5 probe encodes, up to about 8 per codec, each scored against the source. A video longer than about 20 seconds probes on samples spread across its length instead of the full file, and only the final encode runs over everything. Each sample is 2% of the duration, held between 4 and 20 seconds, with one sample per 12 minutes, from 3 to 10 samples. A byte-budget search always encodes the full file, because the budget is exact.
 
-Compression ratios depend on the input. A camera original shrinks hard; a file that is already well-compressed often comes back as `skipped_no_improvement`, which is the job telling you the original was already the smallest honest answer.
+The job is billed from your [credit balance](/concepts/credits) for the compute it uses, and `cost` on `GET /jobs/{id}` shows the charge. Every probe is part of that work, so a long video or `effort: "thorough"` costs more than a quick image, and a `dryRun` is billed for the search it ran.
+
+Compression ratios depend on the input. A camera original shrinks hard. A file that is already well-compressed often comes back as `skipped_no_improvement`, which is the job telling you the original was already the smallest honest answer.
 
 ## Errors
 

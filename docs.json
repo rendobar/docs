@@ -108,6 +108,13 @@
                 ]
               },
               {
+                "group": "Audio",
+                "icon": "volume-high",
+                "pages": [
+                  "jobs/audio/censor"
+                ]
+              },
+              {
                 "group": "Generate",
                 "icon": "sparkles",
                 "pages": [
@@ -125,6 +132,7 @@
               "automation/index",
               "automation/n8n",
               "automation/activepieces",
+              "automation/dify",
               "automation/make",
               "automation/zapier"
             ]
@@ -136,6 +144,8 @@
               "sdk",
               "sdk/python",
               "sdk/go",
+              "sdk/nestjs",
+              "sdk/agent-toolkit",
               "cli",
               "mcp-server"
             ]

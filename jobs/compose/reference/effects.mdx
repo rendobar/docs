@@ -28,11 +28,11 @@ Grade the picture by hand. Every parameter is optional, and one left out leaves 
 
 ### `look`
 
-A one-word look: greyscale, boost (vivid social pop), muted (desaturated, cinematic), lighten and darken (exposure), contrast, negative, sepia (brown archive tone), oldFilm (sepia with grain, dust, scratches, projector flicker and a vignette).
+A one-word look: grayscale, boost (vivid social pop), muted (desaturated, cinematic), lighten and darken (exposure), contrast, negative, sepia (brown archive tone), oldFilm (sepia with grain, dust, scratches, projector flicker and a vignette).
 
 | Parameter | Type | What it does |
 | --- | --- | --- |
-| `name` | `"greyscale"` \| `"negative"` \| `"boost"` \| `"muted"` \| `"lighten"` \| `"darken"` \| `"contrast"` \| `"sepia"` \| `"oldFilm"` | Which look. |
+| `name` | `"grayscale"` \| `"negative"` \| `"boost"` \| `"muted"` \| `"lighten"` \| `"darken"` \| `"contrast"` \| `"sepia"` \| `"oldFilm"` | Which look. |
 
 ### `blur`
 
@@ -112,17 +112,17 @@ Blur one part of the picture and leave the rest sharp: a face, a number plate, a
 | `y` | length | Centre of the region, measured from the top edge. |
 | `width` | length | Width of the region. |
 | `height` | length | Height of the region. |
-| `shape` | `"ellipse"` \| `"rect"` | ellipse suits a face, rect a plate or a screen. default `"ellipse"`. |
+| `shape` | `"ellipse"` \| `"rectangle"` | ellipse suits a face, rectangle a plate or a screen. default `"ellipse"`. |
 | `radius` | number | How far the blur spreads inside the region, in pixels. 40 makes a face unrecognisable at 1080p. default `40`, min 0, in px, animatable. |
 
 ### `mask`
 
-Show the clip only where an image says: white or opaque keeps it, black or clear cuts it away, grey fades it. A picture seen through a logo, or any shape you can draw.
+Show the clip only where a matte says: white or opaque keeps it, black or clear cuts it away, grey fades it. A picture seen through a logo, any shape you can draw, or a video matte that moves.
 
 | Parameter | Type | What it does |
 | --- | --- | --- |
-| `src` | file | URL of the mask image, png or jpg. It is stretched over the clip's picture, so draw it at the same shape. |
-| `channel` | `"luma"` \| `"alpha"` | What of the image decides: luma reads its brightness, for a black and white matte; alpha reads its transparency, for a png cut-out like a logo. default `"luma"`. |
+| `src` | file | URL of the matte: a png or jpg image, or a video whose frames mask the clip frame by frame, from the clip's first frame. It is stretched over the clip's picture, so draw it at the same shape. A video shorter than the clip loops. |
+| `channel` | `"luma"` \| `"lumaInverted"` \| `"alpha"` | What of the image decides: luma reads its brightness, for a black and white matte; lumaInverted reads it the other way round, black keeps and white cuts, the convention some editors and APIs use; alpha reads its transparency, for a png cut-out like a logo. default `"luma"`. |
 
 ### `outline`
 

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Rendobar",
+  "description": "Rendobar is a media processing and AI generation API. Submit jobs over REST to run FFmpeg and ffprobe commands, render video from a JSON timeline (compose), compress, burn or animate captions, and generate, edit or upscale images. Includes TypeScript, Python and Go SDKs, the rb CLI, an MCP server, webhooks and storage destinations.",
+  "branch": "main",
+  "excludeFolders": [".github", "scripts", "snippets", "images", "logo"],
+  "rules": [
+    "Send jobs to POST https://api.rendobar.com/jobs with the header Authorization: Bearer rb_... (an API key).",
+    "A job body is { \"type\": \"<job type>\", \"params\": { ... } }. For the ffmpeg job, put the whole command in params.command with input URLs in the -i flags.",
+    "Jobs run asynchronously: the create call returns a job id with status waiting. Poll GET /jobs/{id} or the SDK's jobs.wait, or receive a webhook.",
+    "Verify webhook signatures on the raw request body before trusting it, with verifyWebhook from @rendobar/sdk/webhooks.",
+    "The TypeScript SDK is @rendobar/sdk. createClient() with no apiKey reads the RENDOBAR_API_KEY environment variable.",
+    "MCP clients connect to https://api.rendobar.com/mcp over HTTP with OAuth. No API key is needed."
+  ]
+}
