@@ -19,20 +19,11 @@ Source and issues: [rendobar/dify-plugin](https://github.com/rendobar/dify-plugi
 
 ## Install the plugin
 
-The plugin isn't in the Dify Marketplace yet. Until it is, build the package from the repository and install it as a local file.
+The plugin is in the Dify Marketplace as [Rendobar](https://marketplace.dify.ai/plugins/rendobar/rendobar), verified by Dify.
 
 <Steps>
-  <Step title="Build the package">
-    Clone the repository and run the Dify CLI in it. The result is `rendobar.difypkg`.
-
-    ```bash
-    git clone https://github.com/rendobar/dify-plugin
-    cd dify-plugin
-    dify plugin package . -o rendobar.difypkg
-    ```
-  </Step>
-  <Step title="Install it in Dify">
-    Open **Plugins**, select **Install plugin**, choose **Local package file** and upload `rendobar.difypkg`. A self-hosted Dify may need `FORCE_VERIFYING_SIGNATURE=false` to accept a package that isn't from the Marketplace.
+  <Step title="Install it from the Marketplace">
+    Open the [Rendobar listing](https://marketplace.dify.ai/plugins/rendobar/rendobar) and select **Install**. Inside Dify, the same listing is in the Marketplace under the name Rendobar. A self-hosted Dify needs its Marketplace turned on, which is the default.
   </Step>
   <Step title="Add your key">
     Open the Rendobar plugin, select **Authorize** and paste the API key. Dify checks it with one read of your account before it saves.
