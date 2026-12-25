@@ -81,4 +81,6 @@ For word-by-word captions made from the speech, with no cues to write, run [anim
 
 Subtitles and timers take an entrance in `style.animate`, limited to `fade` and the four slides (`slideUp`, `slideDown`, `slideLeft`, `slideRight`). They reject `blur`, `scale`, a split with `by`, and an exit with `out`. Only a text clip takes an exit.
 
+A subtitles clip plays its entrance at the start of every cue, so each line comes in the same way. That holds for cues written inline and for cues read from an SRT or VTT file.
+
 Every field is in the [subtitles](/jobs/compose/reference/subtitles) and [timer](/jobs/compose/reference/timer) references.
