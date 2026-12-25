@@ -67,7 +67,7 @@ flowchart LR
 
 | Status | What it means |
 |---|---|
-| `waiting` | Saved and queued. The submit gate passed: auth, plan and rate limits, a balance check, and schema validation. |
+| `waiting` | Saved and queued. The submit gate passed: auth, plan and rate limits, a balance check, and schema validation. `GET /jobs/{id}` and the MCP `get_job` tool add `waitingReason`, which says why it has not started: `insufficient_credits` (add credit to release it) or `concurrency_limit` (it starts when a running job finishes). `null` means neither holds it. The job list does not return the field. |
 | `dispatched` | Sent to a runner with presigned URLs for download and upload. |
 | `running` | The runner is downloading inputs, running the work, and uploading the result. |
 | `complete` | Finished. The `output` is ready. |
