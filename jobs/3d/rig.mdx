@@ -1,0 +1,78 @@
+---
+title: "Rig a 3D character"
+sidebarTitle: "Rig"
+description: "Add a humanoid skeleton with fingers to a 3D character. The bones carry the usual names, so Unity and other engines read them without setup."
+icon: "bone"
+keywords: ["auto rigging api", "rig 3d model api", "humanoid rig api", "character rigging api"]
+canonical: "https://rendobar.com/docs/jobs/3d/rig"
+---
+
+`3d.rig` gives a character a skeleton with fingers. The bones have the usual humanoid names, so Unity and other engines read them.
+
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+// jobs.run submits and waits for the finished job in one call.
+const job = await client.jobs.run({
+  type: "3d.rig",
+  inputs: { mesh: "https://example.com/character.glb" },
+});
+
+for (const file of job.output.files) console.log(file.path, file.url); // model.glb, unity.zip, pictures
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "3d.rig",
+    "inputs": {"mesh": "https://example.com/character.glb"},
+})
+
+for file in job.output.files:
+    print(file.path, file.url)  # model.glb, unity.zip, pictures
+```
+
+```bash cURL
+curl -X POST "https://api.rendobar.com/jobs" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "3d.rig",
+    "inputs": {"mesh": "https://example.com/character.glb"}
+  }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
+```
+
+</CodeGroup>
+
+`mesh` is a GLB up to 100 MB and 100,000 triangles, or a finished 3D job as `{ "job": "job_..." }`. This job has no settings.
+
+## Which models can be rigged?
+
+The model must be a person, or a creature with two arms and two legs, standing with its arms away from the body. Anything else fails with `NOT_A_FIGURE`. A four-legged animal cannot be rigged.
+
+A model from [`3d.generate`](/jobs/3d/generate) stands right only when it was made with `rig: true`, and then it has its bones already.
+
+## Files you get
+
+| File | What it is |
+| --- | --- |
+| `model.glb` | The model with its skeleton |
+| `unity.zip` | A Unity package: the model, its textures, lighter versions for distance and an import script |
+| `preview.png`, `views/*.png` | Pictures of the result |
+
+[How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
+
+## Related
+
+- [How 3D jobs work](/jobs/3d/overview)
+- [Add moves to a character](/jobs/3d/animate)

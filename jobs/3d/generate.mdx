@@ -1,0 +1,163 @@
+---
+title: "Generate a 3D model"
+sidebarTitle: "Generate"
+description: "Generate a 3D model from a text prompt or one picture: a textured game asset with optional bones, or a closed file laid out for a 3D printer."
+icon: "cube"
+keywords: ["text to 3d api", "image to 3d api", "3d model generation api", "ai 3d model api", "game asset generator api", "glb api"]
+canonical: "https://rendobar.com/docs/jobs/3d/generate"
+---
+
+`3d.generate` makes a 3D model from a prompt or one picture. The result is a textured model for a game or an app, or a file for a 3D printer. A job runs for several minutes.
+
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+// jobs.run submits and waits for the finished job in one call.
+const job = await client.jobs.run({
+  type: "3d.generate",
+  params: { prompt: "An old engineer in a worn leather vest, grey beard, tool belt, work boots", rig: true },
+});
+
+for (const file of job.output.files) console.log(file.path, file.url); // model.glb, unity.zip, pictures
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "3d.generate",
+    "params": {"prompt": "An old engineer in a worn leather vest, grey beard, tool belt, work boots", "rig": True},
+})
+
+for file in job.output.files:
+    print(file.path, file.url)  # model.glb, unity.zip, pictures
+```
+
+```bash cURL
+curl -X POST "https://api.rendobar.com/jobs" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "3d.generate",
+    "params": {"prompt": "An old engineer in a worn leather vest, grey beard, tool belt, work boots", "rig": true}
+  }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
+```
+
+</CodeGroup>
+
+## Start from a picture
+
+Send one picture of the whole thing, not cropped. Say in `prompt` what it shows, because that sets its size and detail.
+
+```json
+{
+  "type": "3d.generate",
+  "inputs": { "images": ["https://example.com/lantern.png"] },
+  "params": { "prompt": "A brass oil lantern, 30 cm high", "sizeMm": 300 }
+}
+```
+
+`images` takes PNG, JPEG or WebP up to 25 MB, and exactly one picture. A finished image job works too: `[{ "job": "job_abc123" }]`. Bones, a `style` and a print redraw the picture first, so small details can change.
+
+## Settings
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `prompt` | 1 to 2,000 characters | Required without a picture |
+| `purpose` | `game`, `print` | `game` |
+| `rig` | `true`, `false`. Adds bones to a person, or a creature with two arms and two legs. `game` only | `false` |
+| `style` | Up to 1,000 characters. The look, in your own words | The look of the picture or the prompt |
+| `sizeMm` | 10 to 100,000 for `game`, 10 to 529 for `print`. Height, or length for something held in the hand | Its real size for `game`, 150 for `print` |
+| `triangles` | 2,000 to 150,000. `game` only | By what it is, 18,000 to 52,000 |
+| `textureSize` | `1024`, `2048`, `4096`. `game` only | By what it is |
+| `model` | `economy`, `standard`, `premium`, or [one exact model](#run-one-exact-model) | `standard` |
+| `seed` | Whole number, 0 or more | Random, returned in `output.data.facts.seed` |
+
+`economy` makes half the triangles and costs less. `premium` makes half more.
+
+## Files you get
+
+| File | When | What it is |
+| --- | --- | --- |
+| `model.glb` | Always | The model |
+| `unity.zip` | `purpose: game` | A Unity package: the model, its textures, lighter versions for distance and an import script |
+| `print.3mf` | `purpose: print` | The closed model laid out for a slicer, in parts only when it does not fit a resin printer |
+| `preview.png`, `views/*.png` | Always | Pictures of the result |
+
+[How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
+
+For a filament printer, another size or your own cuts, run [`3d.print`](/jobs/3d/print) on the result.
+
+## Write a prompt that works
+
+Name the thing first. Then give its shape, parts, materials and colours from top to bottom. Leave out pose, camera, light and background. Put the art style in `style`.
+
+- Weak: `a cool engineer`
+- Strong: `An engineer of about 60, broad shoulders, short grey beard, worn brown leather vest over a rolled-up linen shirt, tool belt with a wrench, heavy work boots`
+
+Ask for one thing per job. A four-legged animal can be generated, but it gets no bones.
+
+## Run one exact model
+
+Set `model` to `hunyuan3d-2.1` or `pixal3d` to run only that model on your picture. It returns the shape without colour, up to 500,000 triangles, and its size means nothing. `prompt`, `purpose`, `rig`, `style`, `sizeMm`, `triangles` and `textureSize` are refused. The model's own settings open instead.
+
+```json
+{
+  "type": "3d.generate",
+  "inputs": { "images": ["https://example.com/lantern.png"] },
+  "params": { "model": "hunyuan3d-2.1", "steps": 50, "octreeResolution": 384 }
+}
+```
+
+Both also take `seed`.
+
+### hunyuan3d-2.1 settings
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `steps` | 1 to 100. More steps take longer. | 30 |
+| `guidance` | 0 to 20. How closely it follows the picture. | 5 |
+| `octreeResolution` | 16 to 512. The grid the shape is read from. Higher is finer and slower. | 256 |
+| `mcLevel` | -1 to 1. Where the surface sits in the model's numbers. Its authors use 0. | 0.6 |
+| `mcAlgo` | `surface-net`, `basic`. How the grid becomes triangles. | `surface-net` |
+| `numLatents` | 512 to 8,192. Size of the shape's code. The model was trained on 4,096. | 4,096 |
+| `shift` | Above 0, up to 20. Above 1 spends more steps on the large forms. | 1 |
+| `padFactor` | 1 to 2. Empty edge around the thing. 1 is none. | 1.1 |
+
+### pixal3d settings
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `fov` | 1 to 170. Camera angle of the picture in degrees. A wrong one stretches the shape. | 11.46 |
+| `resolution` | 1,024 to 2,048. The grid of the fine round, in steps of 128. | 1,536 |
+| `layoutSteps` | 1 to 100. Steps of the layout round. More take longer. | 12 |
+| `layoutGuidanceStrength` | 0 to 20. How closely the layout round follows the picture. | 7.5 |
+| `layoutGuidanceRescale` | 0 to 1. Tames strong guidance in the layout round. | 0.7 |
+| `layoutGuidanceEnd` | 0 to 1. The part of the layout round after which guidance stops. | 0.667 |
+| `layoutRescaleT` | Above 0, up to 20. Above 1 spends more layout steps on the large forms. | 5 |
+| `coarseSteps` | 1 to 100. Steps of the coarse shape round. More take longer. | 20 |
+| `fineSteps` | 1 to 100. Steps of the fine shape round. More take longer. | 12 |
+| `shapeGuidanceStrength` | 0 to 20. How closely the shape rounds follow the picture. | 7.5 |
+| `shapeGuidanceRescale` | 0 to 1. Tames strong guidance in the shape rounds. | 0.5 |
+| `shapeGuidanceEnd` | 0 to 1. The part of the shape rounds after which guidance stops. | 0.769 |
+| `shapeRescaleT` | Above 0, up to 20. Above 1 spends more shape steps on the large forms. | 3 |
+| `padFactor` | 1 to 2. Empty edge around the thing. 1 is none. | 1.1 |
+
+## Finish an exact model's shape
+
+Continue with [`3d.remesh`](/jobs/3d/remesh), [`3d.texture`](/jobs/3d/texture) or [`3d.print`](/jobs/3d/print).
+
+## Related
+
+- [How 3D jobs work](/jobs/3d/overview)
+- [Add moves to a character](/jobs/3d/animate)
+- [Make a model ready to print](/jobs/3d/print)

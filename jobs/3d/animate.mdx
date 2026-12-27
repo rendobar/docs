@@ -1,0 +1,88 @@
+---
+title: "Animate a 3D character"
+sidebarTitle: "Animate"
+description: "Add walks, attacks, hits and deaths from a library of 262 moves to a 3D character. Bones are added first when the model has none."
+icon: "person-running"
+keywords: ["3d animation api", "animate 3d model api", "character animation api", "mocap api", "unity animation api"]
+canonical: "https://rendobar.com/docs/jobs/3d/animate"
+---
+
+`3d.animate` puts moves from a library of 262 on a character. Bones are added first when it has none.
+
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+// jobs.run submits and waits for the finished job in one call.
+const job = await client.jobs.run({
+  type: "3d.animate",
+  inputs: { mesh: { job: "job_abc123" } },
+  params: { moves: ["zombie-run", "zombie-scratch"] },
+});
+
+for (const file of job.output.files) console.log(file.path, file.url); // model.glb, model.fbx, unity.zip, pictures
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "3d.animate",
+    "inputs": {"mesh": {"job": "job_abc123"}},
+    "params": {"moves": ["zombie-run", "zombie-scratch"]},
+})
+
+for file in job.output.files:
+    print(file.path, file.url)  # model.glb, model.fbx, unity.zip, pictures
+```
+
+```bash cURL
+curl -X POST "https://api.rendobar.com/jobs" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "3d.animate",
+    "inputs": {"mesh": {"job": "job_abc123"}},
+    "params": {"moves": ["zombie-run", "zombie-scratch"]}
+  }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
+```
+
+</CodeGroup>
+
+`mesh` is a GLB up to 100 MB and 100,000 triangles, or a finished 3D job. It must be a person, or a creature with two arms and two legs, standing with its arms away from the body.
+
+## Settings
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `moves` | 1 to 40 names from [the move list](/jobs/3d/moves) | A basic set of 11: idles, walks, a run, turns, an attack, a hit, a death, a reload and a crawl |
+| `travel` | `in-place` keeps it on the spot, `forward` moves it along | Moves that loop stay in place, the rest move |
+| `reactions` | `true` adds flinches, a stumble, falls and deaths | `false` |
+| `living` | `true` adds a Unity script that makes it breathe and look at a target | `true` |
+
+A name the library does not have is refused before the job runs, with the closest real ones.
+
+## Files you get
+
+| File | What it is |
+| --- | --- |
+| `model.glb` | The model with its bones and moves |
+| `model.fbx` | The same, for engines that read FBX |
+| `unity.zip` | A Unity package: the model, its textures, its moves and an import script |
+| `preview.png`, `views/*.png` | Pictures of the result |
+
+[How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
+
+## Related
+
+- [Every move](/jobs/3d/moves)
+- [How 3D jobs work](/jobs/3d/overview)
+- [Generate a character](/jobs/3d/generate)

@@ -1,0 +1,344 @@
+---
+title: "3D animation moves"
+sidebarTitle: "Moves"
+description: "Browse every move 3d.animate can put on a 3D character, grouped by what it does, with its length in seconds and whether it loops."
+icon: "person-running"
+keywords: ["3d animation library", "humanoid animation clips", "mocap clips api", "zombie animation", "unity animation clips"]
+canonical: "https://rendobar.com/docs/jobs/3d/moves"
+---
+
+{/* Written by apps/runner-3d-engine/tools/moves_page.py in rendobar/rendobar. Do not edit. */}
+
+Pass any of these 262 names in the `moves` setting of [`3d.animate`](/jobs/3d/animate), up to 40 in one job:
+
+```json
+{ "moves": ["zombie-run", "hit-chest"] }
+```
+
+A move that loops can repeat without a visible jump. A name ending in `-rm` moves the character along the ground.
+
+## The basic set
+
+A job that leaves out `moves` gets these 11: `mocap-zombie-idle`, `mocap-neutral-walk`, `mocap-zombie-walk`, `zombie-run`, `turn-left-90`, `turn-right-90`, `zombie-scratch`, `hit-chest`, `death-a`, `rifle-reload`, `crawl`.
+
+## Zombies
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `zombie-idle` | 3.0 | No |
+| `zombie-idle-2` | 1.3 | Yes |
+| `zombie-rise` | 3.8 | No |
+| `zombie-run` | 0.8 | Yes |
+| `zombie-scratch` | 1.8 | No |
+| `zombie-walk` | 1.4 | Yes |
+| `zombie-walk-2` | 2.9 | No |
+| `zombie-walk-3` | 2.1 | No |
+| `zombie-yell` | 3.7 | No |
+
+## Guns, bows and throws
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `bow` | 3.7 | Yes |
+| `bow-pull` | 2.5 | No |
+| `bow-pull-hold` | 2.5 | No |
+| `bow-release` | 1.0 | No |
+| `grenade-throw` | 2.0 | No |
+| `knife-throw` | 1.2 | No |
+| `overhandthrow` | 1.3 | No |
+| `pistol-aim-down` | 0.2 | Yes |
+| `pistol-aim-neutral` | 0.2 | Yes |
+| `pistol-aim-up` | 0.2 | Yes |
+| `pistol-fire` | 1.0 | No |
+| `pistol-idle` | 2.1 | Yes |
+| `pistol-idle-aim` | 2.0 | Yes |
+| `pistol-prone` | 2.5 | No |
+| `pistol-reload` | 2.5 | No |
+| `pistol-reload-2` | 2.1 | No |
+| `pistol-shoot` | 0.8 | No |
+| `pistol-walk` | 1.3 | Yes |
+| `rifle-fire` | 1.2 | No |
+| `rifle-idle` | 2.0 | Yes |
+| `rifle-reload` | 2.8 | No |
+| `rifle-run` | 0.8 | Yes |
+| `rifle-walk` | 1.3 | Yes |
+| `spear-throw` | 1.4 | No |
+
+## Swords and other weapons
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `dagger-stab` | 1.5 | No |
+| `dual-wield-combo` | 2.2 | No |
+| `dual-wield-cross-slash` | 1.7 | No |
+| `idle-sword` | 2.1 | Yes |
+| `jump-attack` | 2.5 | No |
+| `one-hand-slash-combo` | 1.8 | No |
+| `one-hand-weapon-idle` | 2.6 | Yes |
+| `polearm-idle` | 2.6 | Yes |
+| `polearm-run` | 0.8 | Yes |
+| `shield-dash-rm` | 1.1 | No |
+| `spear-thrust` | 1.4 | No |
+| `staff-combo` | 3.0 | No |
+| `staff-spin` | 0.8 | Yes |
+| `sword-attack` | 1.9 | No |
+| `sword-attack-air-vertical` | 4.9 | No |
+| `sword-attack-rm` | 2.0 | No |
+| `sword-dash-rm` | 1.6 | No |
+| `sword-regular-a` | 0.5 | No |
+| `sword-regular-a-rec` | 1.0 | No |
+| `sword-regular-b` | 0.6 | No |
+| `sword-regular-b-rec` | 1.0 | No |
+| `sword-regular-c` | 1.7 | No |
+| `sword-regular-c-rm` | 1.7 | No |
+| `sword-regular-combo` | 3.0 | No |
+| `two-handed-horizontal-swing` | 1.7 | No |
+| `two-handed-overhead-slam` | 1.8 | No |
+| `weapon-block` | 1.9 | No |
+| `weapon-draw` | 1.5 | No |
+
+## Blocks and dodges
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `defend` | 1.0 | No |
+| `dodge-back` | 1.0 | No |
+| `dodge-back-rm` | 1.0 | No |
+| `dodge-left` | 1.0 | No |
+| `dodge-left-rm` | 1.0 | No |
+| `dodge-right` | 1.0 | No |
+| `dodge-right-rm` | 1.0 | No |
+| `idle-shield` | 2.5 | Yes |
+| `idle-shield-break` | 1.1 | No |
+| `shield-oneshot` | 0.8 | No |
+| `sword-block` | 1.2 | No |
+
+## Punches and kicks
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `fighting-idle` | 1.7 | No |
+| `fighting-left-jab` | 0.9 | No |
+| `fighting-right-jab` | 0.9 | No |
+| `kick-front` | 1.4 | No |
+| `kick-roundhouse` | 1.4 | No |
+| `kick-side` | 1.4 | No |
+| `kick-spin` | 1.9 | No |
+| `melee-hook` | 0.5 | No |
+| `melee-hook-rec` | 0.6 | No |
+| `punch-cross` | 1.2 | No |
+| `punch-jab` | 1.1 | No |
+
+## Hits and deaths
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `death-a` | 4.6 | No |
+| `death-b` | 2.0 | No |
+| `death-c` | 2.5 | No |
+| `death-d` | 2.2 | No |
+| `death-spin-rm` | 5.0 | No |
+| `dizzy` | 2.4 | No |
+| `hit-chest` | 0.4 | No |
+| `hit-head` | 0.5 | No |
+| `hit-knockback` | 0.8 | No |
+| `hit-knockback-rm` | 0.7 | No |
+| `laytoidle` | 1.6 | No |
+
+## Magic and powers
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `attack-ground-pound` | 3.0 | No |
+| `consume-powerup` | 4.2 | Yes |
+| `flying-forward` | 0.5 | Yes |
+| `flying-forward-super` | 0.5 | Yes |
+| `glide` | 0.8 | No |
+| `levitate-entrance` | 2.0 | Yes |
+| `levitate-idle` | 2.0 | Yes |
+| `power-burst` | 4.2 | No |
+| `power-up` | 0.7 | No |
+| `spell-simple-enter` | 0.7 | No |
+| `spell-simple-exit` | 0.5 | No |
+| `spell-simple-idle` | 2.7 | Yes |
+| `spell-simple-shoot` | 0.6 | No |
+| `two-hand-blast` | 0.5 | No |
+
+## Walks, runs, jumps and climbs
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `backflip` | 2.5 | No |
+| `climb-ladder` | 3.6 | No |
+| `climb-pipe` | 1.9 | No |
+| `climb-wall` | 2.1 | No |
+| `climbup-1m-rm` | 0.7 | No |
+| `crawl` | 1.7 | No |
+| `crawl-rm` | 1.7 | No |
+| `crouch-walk` | 2.5 | Yes |
+| `drunk-walk` | 1.7 | Yes |
+| `freefall` | 1.5 | Yes |
+| `jog` | 1.2 | Yes |
+| `jump-2` | 1.7 | No |
+| `jump-2-rm` | 1.7 | No |
+| `jump-air` | 3.1 | Yes |
+| `jump-land` | 1.6 | No |
+| `jump-running` | 1.2 | No |
+| `jump-start` | 1.7 | No |
+| `ladder-idle` | 2.5 | No |
+| `land-three-point` | 1.5 | No |
+| `ledge-climb-up` | 3.5 | No |
+| `ledge-hang` | 1.9 | Yes |
+| `mocap-drag-left-leg-walk` | 5.0 | Yes |
+| `mocap-drag-right-leg-walk` | 6.2 | Yes |
+| `mocap-drunk-walk` | 5.0 | Yes |
+| `mocap-limp-left-walk` | 5.1 | Yes |
+| `mocap-limp-right-walk` | 7.6 | Yes |
+| `mocap-neutral-walk` | 5.5 | Yes |
+| `mocap-old-walk` | 7.2 | Yes |
+| `mocap-zombie-walk` | 5.9 | Yes |
+| `ninjajump-idle` | 2.0 | Yes |
+| `ninjajump-land` | 1.3 | No |
+| `ninjajump-start` | 1.0 | No |
+| `roll` | 1.9 | No |
+| `roll-rm` | 1.9 | No |
+| `rope-hang` | 3.0 | Yes |
+| `rope-swing` | 2.0 | Yes |
+| `run-anime` | 0.8 | No |
+| `run-female` | 0.9 | No |
+| `run-stealth` | 0.5 | No |
+| `slide` | 2.0 | Yes |
+| `slide-exit` | 0.5 | No |
+| `slide-start` | 0.8 | No |
+| `sprint` | 0.8 | Yes |
+| `strafe-left` | 1.0 | No |
+| `strafe-right` | 1.0 | No |
+| `swim-2` | 2.0 | No |
+| `swim-fwd` | 1.7 | Yes |
+| `swim-idle` | 4.2 | Yes |
+| `texting-walk` | 1.2 | Yes |
+| `tightrope-walk` | 2.3 | Yes |
+| `tumbling` | 1.5 | Yes |
+| `walk` | 1.7 | Yes |
+| `walk-backwards` | 1.0 | No |
+| `walk-carry` | 2.0 | Yes |
+| `walk-cautious` | 1.8 | Yes |
+| `walk-female` | 1.4 | No |
+| `walk-formal` | 1.7 | Yes |
+| `walk-happy` | 1.1 | Yes |
+| `walk-injured` | 1.7 | Yes |
+| `walk-large` | 1.5 | No |
+| `walk-relaxed` | 1.4 | Yes |
+| `walk-stealth` | 1.5 | No |
+| `wall-run` | 0.8 | No |
+
+## Standing and waiting
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `crouch-idle` | 3.7 | Yes |
+| `driving` | 2.0 | Yes |
+| `idle-a` | 3.1 | Yes |
+| `idle-foldarms` | 2.5 | Yes |
+| `idle-hurt` | 1.7 | No |
+| `idle-lantern` | 2.5 | Yes |
+| `idle-listening` | 1.7 | No |
+| `idle-rail` | 2.5 | Yes |
+| `idle-rail-call` | 2.5 | No |
+| `idle-shakeoff` | 2.5 | No |
+| `idle-subtle` | 2.6 | No |
+| `idle-talking` | 3.7 | Yes |
+| `idle-talkingphone` | 2.9 | Yes |
+| `idle-torch` | 1.6 | Yes |
+| `kneel` | 3.0 | No |
+| `meditate` | 1.5 | No |
+| `mocap-drunk-idle` | 7.2 | Yes |
+| `mocap-neutral-idle` | 6.3 | Yes |
+| `mocap-old-idle` | 6.2 | Yes |
+| `mocap-zombie-idle` | 6.0 | Yes |
+| `mount-idle` | 3.8 | No |
+| `pray` | 4.0 | Yes |
+| `sit-ground-idle` | 3.0 | Yes |
+| `sitting-enter` | 1.7 | No |
+| `sitting-exit` | 1.3 | No |
+| `sitting-idle` | 2.1 | Yes |
+| `sitting-talking` | 3.7 | Yes |
+| `sleeping` | 1.6 | Yes |
+
+## Feelings
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `angry` | 0.8 | Yes |
+| `confused` | 2.9 | Yes |
+| `reject` | 3.8 | No |
+| `shiver` | 0.2 | No |
+| `sit-ground-crying` | 2.5 | Yes |
+| `tired-hunched` | 1.0 | No |
+| `tired-kneeling` | 0.8 | No |
+| `victory` | 1.9 | No |
+| `victory-fist-pump` | 2.5 | No |
+
+## Greetings, dances and gestures
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `clapping` | 1.5 | Yes |
+| `dab` | 2.0 | No |
+| `dance-arm-pump` | 2.0 | Yes |
+| `dance-body-roll` | 6.5 | No |
+| `dance-charleston` | 2.3 | No |
+| `dance-reach-hip` | 2.5 | No |
+| `dance-simple` | 1.2 | Yes |
+| `greeting` | 5.0 | No |
+| `head-nod` | 0.8 | No |
+| `moonwalk` | 1.0 | Yes |
+| `singing` | 4.0 | Yes |
+| `yes` | 2.5 | No |
+
+## Work and daily life
+
+| Move | Seconds | Loops |
+| --- | --- | --- |
+| `burpee` | 3.3 | Yes |
+| `cheer-one-arms` | 2.2 | No |
+| `cheer-two-arms` | 1.6 | No |
+| `chest-open` | 1.4 | No |
+| `chop-tree` | 1.0 | Yes |
+| `chop-wood` | 1.7 | Yes |
+| `consume` | 1.3 | No |
+| `drumming` | 4.0 | Yes |
+| `farm-harvest` | 2.3 | No |
+| `farm-plantseed` | 2.8 | No |
+| `farm-watering` | 3.8 | Yes |
+| `fishing-cast` | 3.0 | No |
+| `fishing-catch` | 2.3 | No |
+| `fishing-reel` | 1.4 | No |
+| `fixing-kneeling` | 6.5 | Yes |
+| `golf-drive` | 3.3 | No |
+| `golf-idle` | 3.7 | No |
+| `guitar-playing` | 4.0 | Yes |
+| `hammering` | 1.0 | Yes |
+| `help-one-arm` | 2.7 | No |
+| `help-two-arms` | 1.6 | No |
+| `insult` | 2.8 | No |
+| `interact` | 2.5 | No |
+| `jumping-jacks` | 1.3 | No |
+| `kick-breach` | 2.0 | No |
+| `knock` | 2.9 | No |
+| `mining` | 1.5 | Yes |
+| `open-door` | 4.6 | No |
+| `pick-up` | 2.4 | No |
+| `pickup-table` | 1.0 | No |
+| `push` | 3.3 | Yes |
+| `pushup` | 1.6 | No |
+| `rest-pose` | 0.4 | No |
+| `rope-pull` | 1.4 | Yes |
+| `salute` | 4.4 | No |
+| `shovel-dig` | 4.1 | Yes |
+| `sitting-writing` | 4.0 | Yes |
+| `throw-ball` | 1.9 | No |
+| `turn-left-180` | 2.5 | No |
+| `turn-left-90` | 2.0 | No |
+| `turn-right-180` | 4.0 | No |
+| `turn-right-90` | 2.0 | No |

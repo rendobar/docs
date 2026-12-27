@@ -1,0 +1,87 @@
+---
+title: "Make a 3D model ready to print"
+sidebarTitle: "Print"
+description: "Get a print file from a 3D model: closed, sized, thickened where it is too thin, and cut into parts with pegs when it does not fit your printer."
+icon: "print"
+keywords: ["3d printing api", "3mf api", "make stl printable api", "split model for 3d printing", "mesh repair api"]
+canonical: "https://rendobar.com/docs/jobs/3d/print"
+---
+
+`3d.print` closes a model, sizes it, thickens what is too thin and cuts it into parts with pegs when it does not fit the printer. The result opens in your slicer.
+
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+// jobs.run submits and waits for the finished job in one call.
+const job = await client.jobs.run({
+  type: "3d.print",
+  inputs: { mesh: "https://example.com/dragon.glb" },
+  params: { sizeMm: 200, printer: "filament" },
+});
+
+for (const file of job.output.files) console.log(file.path, file.url); // print.3mf, model.glb, preview.png
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "3d.print",
+    "inputs": {"mesh": "https://example.com/dragon.glb"},
+    "params": {"sizeMm": 200, "printer": "filament"},
+})
+
+for file in job.output.files:
+    print(file.path, file.url)  # print.3mf, model.glb, preview.png
+```
+
+```bash cURL
+curl -X POST "https://api.rendobar.com/jobs" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "3d.print",
+    "inputs": {"mesh": "https://example.com/dragon.glb"},
+    "params": {"sizeMm": 200, "printer": "filament"}
+  }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
+```
+
+</CodeGroup>
+
+`mesh` is a GLB or STL up to 100 MB, or a finished 3D job as `{ "job": "job_..." }`. For another format, run [`3d.convert`](/jobs/3d/convert) first.
+
+## Settings
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `printer` | `resin`, `filament` | `resin` |
+| `sizeMm` | 10 to 529 for resin, 10 to 1,270 for filament. The height | An STL keeps its own size, anything else is 150 high |
+| `bedMm` | Your printer's width, depth and height, each 20 to 2,000 | `[200, 125, 210]` for resin, `[256, 256, 256]` for filament |
+| `parts` | `auto`, `one`, or 2 to 7 | `auto`: whole when it fits, else cut |
+| `cuts` | A list of `neck`, `waist`, `shoulders`, `wrists`, `thighs`. For a figure, instead of `parts` | None |
+
+## Files you get
+
+| File | What it is |
+| --- | --- |
+| `print.3mf` | Every part laid out for a slicer |
+| `model.glb` | The detailed model at the print's size, before it is cut. Print it again at another size from this one |
+| `preview.png` | A picture of the result |
+
+`output.data.facts.parts` says how many parts there are. [How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
+
+The file is not sliced: supports, infill and print time come from your slicer.
+
+## Related
+
+- [How 3D jobs work](/jobs/3d/overview)
+- [Convert a 3D file](/jobs/3d/convert)

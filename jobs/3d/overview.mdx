@@ -1,0 +1,88 @@
+---
+title: "How 3D jobs work"
+sidebarTitle: "Overview"
+description: "Build, colour, animate, print and convert 3D models with one API. Every 3D job takes files the same way and returns the same result shape."
+icon: "cubes"
+keywords: ["3d api", "3d model api", "game asset api", "text to 3d api", "3d pipeline api"]
+canonical: "https://rendobar.com/docs/jobs/3d/overview"
+---
+
+Seven jobs make and change 3D models. Each does one thing, and each takes the result of another without a download.
+
+| Job | Use it to |
+| --- | --- |
+| [`3d.generate`](/jobs/3d/generate) | Make a model from a prompt or a picture |
+| [`3d.texture`](/jobs/3d/texture) | Give a model new colours |
+| [`3d.remesh`](/jobs/3d/remesh) | Make a model lighter, with an even surface |
+| [`3d.rig`](/jobs/3d/rig) | Add bones |
+| [`3d.animate`](/jobs/3d/animate) | Add moves |
+| [`3d.print`](/jobs/3d/print) | Get a file ready for a 3D printer |
+| [`3d.convert`](/jobs/3d/convert) | Change the file format |
+
+## Pass one job's result to the next
+
+Give a finished job as `mesh` and the next job takes its `model.glb`:
+
+```json
+{
+  "type": "3d.animate",
+  "inputs": { "mesh": { "job": "job_abc123" } },
+  "params": { "moves": ["zombie-run"] }
+}
+```
+
+Add `path` to take another of its files: `{ "job": "job_abc123", "path": "print.3mf" }`.
+
+New colours and a new surface drop the bones. Run the jobs in this order: `3d.remesh`, `3d.texture`, `3d.rig`, `3d.animate`.
+
+## Check a request for free
+
+`POST /jobs/validate` takes the same body as `POST /jobs`. It returns every mistake with what to send instead, and charges nothing. A setting that does nothing for your request is a mistake too, so nothing you send is ignored.
+
+## What a 3D job returns
+
+The files are in `output.files`, under names that do not change. `output.data` says what was made:
+
+```json
+{
+  "facts": {
+    "thing": "person",
+    "purpose": "game",
+    "sizeMm": [612, 1780, 410],
+    "triangles": 51984,
+    "bones": 52,
+    "moves": [],
+    "parts": null,
+    "seed": 48213
+  },
+  "checks": [{ "id": "holes", "verdict": "pass", "message": "No holes." }],
+  "warnings": []
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `facts.thing` | What Rendobar took it for: `person`, `monster`, `animal`, `weapon`, `prop` or `unknown`. It sets the default size and detail. When it is wrong, name the thing in `prompt` and run the job again. |
+| `facts.sizeMm` | Width, height and depth in millimetres |
+| `facts.parts` | How many parts a print is cut into. `null` when it is not a print |
+| `facts.seed` | Send it back with the same settings to get the same model. `null` when nothing is random |
+| `checks` | What was tested on the finished model, each with `pass`, `warn` or `fail`. A failed check never fails the job |
+| `warnings` | What the job changed or dropped, each with a `code` you can branch on |
+
+## Errors
+
+A bad request fails on `POST /jobs` with `VALIDATION_ERROR`, before anything is billed. After the job starts, failures carry the standard [error](/support/errors) shape:
+
+| Code | When |
+| --- | --- |
+| `NOT_A_FIGURE` | Bones were asked for something without two arms and two legs |
+| `MESH_INVALID` | The model is broken, empty, compressed or over a limit |
+| `BONES_UNKNOWN` | The model has bones, but not named the usual way |
+| `INPUT_FETCH_FAILED` | A file could not be downloaded, or a picture is over 25 MB |
+| `JOB_TIMEOUT` | The job reached its time limit. Not charged |
+| `MODEL_FAILED` | A step failed on our side. Not charged |
+
+## Related
+
+- [Generate a 3D model](/jobs/3d/generate)
+- [Every move for 3d.animate](/jobs/3d/moves)

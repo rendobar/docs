@@ -1,0 +1,78 @@
+---
+title: "Convert a 3D file"
+sidebarTitle: "Convert"
+description: "Convert GLB, STL, OBJ, 3MF and STEP files to glb, fbx, obj, stl, usdz or 3mf. The file is scanned for malware and the shape stays the same."
+icon: "arrows-rotate"
+keywords: ["3d file converter api", "glb to fbx api", "step to glb api", "stl to glb api", "glb to usdz api"]
+canonical: "https://rendobar.com/docs/jobs/3d/convert"
+---
+
+`3d.convert` writes a 3D model in the formats you name. The shape does not change.
+
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+// jobs.run submits and waits for the finished job in one call.
+const job = await client.jobs.run({
+  type: "3d.convert",
+  inputs: { mesh: "https://example.com/bracket.step" },
+  params: { formats: ["glb", "stl"] },
+});
+
+for (const file of job.output.files) console.log(file.path, file.url); // model.glb, model.stl, preview.png
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "3d.convert",
+    "inputs": {"mesh": "https://example.com/bracket.step"},
+    "params": {"formats": ["glb", "stl"]},
+})
+
+for file in job.output.files:
+    print(file.path, file.url)  # model.glb, model.stl, preview.png
+```
+
+```bash cURL
+curl -X POST "https://api.rendobar.com/jobs" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "3d.convert",
+    "inputs": {"mesh": "https://example.com/bracket.step"},
+    "params": {"formats": ["glb", "stl"]}
+  }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
+```
+
+</CodeGroup>
+
+`mesh` is a GLB, STL, OBJ, 3MF or STEP file, or a zip whose first entry is a `.gltf` or `.obj` with its textures. It is scanned for malware first. The other 3D jobs take GLB, so this is also the way in for every other format.
+
+## Settings
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `formats` | A list of `glb`, `fbx`, `obj`, `stl`, `usdz`, `3mf` | Required |
+| `units` | `um`, `mm`, `cm`, `m`, `in`, `ft`. The unit the file's numbers are in | Read from the file, or guessed for STL and OBJ |
+
+STL and OBJ files do not name their unit. When the guess is wrong the model comes out 10 or 1,000 times off: check `output.data.facts.sizeMm` and send `units`.
+
+## Files you get
+
+One `model.<format>` for each format, and `preview.png`. Bones and moves are not kept. [How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
+
+## Related
+
+- [How 3D jobs work](/jobs/3d/overview)
+- [Make a model ready to print](/jobs/3d/print)
