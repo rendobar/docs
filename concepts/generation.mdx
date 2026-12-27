@@ -15,7 +15,7 @@ Images are the first modality. You can generate an image from a text prompt, or 
 
 <CardGroup cols={2}>
   <Card title="Image generate" icon="image" href="/jobs/image-generate">
-    Turn a text prompt into a webp image. Pick a tier or pin an exact model.
+    Turn a text prompt into images: webp, png, or jpeg, up to 10 per run. Pick a tier or pin an exact model.
   </Card>
   <Card title="Image edit" icon="wand-magic-sparkles" href="/jobs/image-edit">
     Edit one to four reference images from a plain-language instruction.
@@ -67,7 +67,7 @@ A model with `underReview: true` is pulled from tier resolution while we re-eval
 
 ## Does every model use the same job shape?
 
-A generation job is a [job](/concepts/job) like any other. You submit it to `POST /jobs`, it runs async, and you poll, [wait](/sdk#wait), or receive a [webhook](/guides/webhooks). The image jobs return a single webp file in `output.file`, with `output.data` set to `null` and the seed used in `output.file.meta.seed`. The job's top-level `model` field names the exact model that ran, even when you asked for a tier.
+A generation job is a [job](/concepts/job) like any other. You submit it to `POST /jobs`, it runs async, and you poll, [wait](/sdk#wait), or receive a [webhook](/guides/webhooks). The image jobs return a single webp file in `output.file` by default, with `output.data` set to `null` and the seed used in `output.file.meta.seed`. With `count` above 1 they return every image in `output.files`, each with its own seed. The job's top-level `model` field names the exact model that ran, even when you asked for a tier.
 
 One thing is specific to generation. While the model denoises, the job emits `job.preview` events carrying a small frame of the image as it resolves, so a client can show the picture arriving instead of a spinner. Previews are decoration: they are never replayed, and a model can emit none. See [watch it render](/jobs/image-generate#watch-it-render).
 

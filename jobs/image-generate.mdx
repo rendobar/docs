@@ -1,14 +1,14 @@
 ---
 title: "Generate an image from a prompt"
 sidebarTitle: "Image generate"
-description: "Generate a webp image from a text prompt on hosted diffusion models. Pick an economy, standard, or premium tier, or pin an exact model id."
+description: "Generate images from a text prompt on hosted diffusion models. Pick a tier or pin a model, then set the format, aspect ratio, and up to 10 images per run."
 icon: "image"
 keywords: ["image generation api", "text to image api", "flux api", "qwen image api", "ai image api", "diffusion api", "generate image from prompt", "webp image api", "text to image rest api"]
 canonical: "https://rendobar.com/docs/jobs/image-generate"
 tag: "Live"
 ---
 
-`image.generate` turns a text prompt into an image on a hosted diffusion model. Ask for a tier and the platform picks the model, or pin an exact model id to reach its own controls. The result is a webp file returned as a signed URL, the same async job shape as everything else on Rendobar.
+`image.generate` turns a text prompt into an image on a hosted diffusion model. Ask for a tier and the platform picks the model, or pin an exact model id to reach its own controls. The result is a webp, png, or jpeg file returned as a signed URL, the same async job shape as everything else on Rendobar. One job can make up to 10 images.
 
 This is one product in [Rendobar's Generation API](/concepts/generation).
 
@@ -110,7 +110,7 @@ No `inputs` are needed. The prompt is the whole request. Every generation job is
 
 ## What does an image job return?
 
-A completed job carries a single webp file in `output.file`. `output.data` is `null`, because generation writes a file rather than computing an answer. One job makes one image, so `output.files` always holds exactly that file. For several variations, submit one job per seed.
+A completed job carries a single webp file in `output.file`. `output.data` is `null`, because generation writes a file rather than computing an answer. With the default `count` of 1, `output.files` holds exactly that file. For several images in one run, see [several images](#several-images).
 
 ```json
 {
@@ -131,6 +131,35 @@ A completed job carries a single webp file in `output.file`. `output.data` is `n
 ```
 
 The real dimensions are in `output.file.meta`. Each model snaps your requested `width` and `height` to a size it can render, so the returned image can differ from what you asked for. `meta.seed` is the seed the model used, a random one when you sent none. Send it back as `seed` to reproduce the image. The full [output shape](/concepts/job#the-output) is the same for every job type.
+
+## How do I get several images in one run? {#several-images}
+
+Set `count` to between 2 and 10. The model loads once and draws the images one after another, so a set costs less than the same number of separate jobs. Every image uses the same prompt with the next seed: `seed`, `seed + 1`, and so on.
+
+```json
+{
+  "type": "image.generate",
+  "params": { "prompt": "A red bicycle leaning on a brick wall", "count": 4, "seed": 7, "format": "jpeg", "aspectRatio": "16:9" }
+}
+```
+
+With `count` above 1, `output.file` is `null` and `output.files` holds every image in order. Each file reports its own seed in `meta.seed`.
+
+```json
+{
+  "data": null,
+  "file": null,
+  "files": [
+    { "url": "https://api.rendobar.com/v/job_abc123/<token>/a1b2c3d4/image-1.jpeg", "path": "a1b2c3d4/image-1.jpeg", "type": "image", "size": 401230, "meta": { "format": "jpeg", "width": 1360, "height": 768, "seed": 7 } },
+    { "url": "https://api.rendobar.com/v/job_abc123/<token>/a1b2c3d4/image-2.jpeg", "path": "a1b2c3d4/image-2.jpeg", "type": "image", "size": 398114, "meta": { "format": "jpeg", "width": 1360, "height": 768, "seed": 8 } }
+  ],
+  "expiresAt": 1735689600000
+}
+```
+
+If some images finish and a later one fails, the job still completes with the finished images, and `output.data` is `{ "requested": 4, "produced": 2 }`. The job fails only when no image finished. Cancelling stops the set before the next image starts.
+
+A set must fit your plan's job time limit. If it would not, `POST /jobs` returns `PLAN_LIMIT` before anything is billed, and the message names the largest `count` that fits.
 
 The job itself carries a top-level `model` field with the exact model id that ran. When you ask for a tier, `model` and `params.model` both show the id the tier resolved to.
 
@@ -308,16 +337,28 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
   A tier alias (`economy`, `standard`, `premium`) or an exact model id. A tier lets the platform pick the model. A pinned id unlocks that model's own controls.
 </ParamField>
 
+<ParamField body="count" type="integer" default="1">
+  How many images to make, 1 to 10. The model loads once and draws them one after another, with seeds `seed`, `seed + 1`, and so on. Above 1, every image is in `output.files` and `output.file` is `null`. See [several images](#several-images).
+</ParamField>
+
+<ParamField body="format" type="string" default="webp">
+  File format of each image: `webp`, `png`, or `jpeg`. The file extension, content type, and `meta.format` all match. `jpeg` has no transparency, so transparent areas turn white.
+</ParamField>
+
+<ParamField body="aspectRatio" type="string">
+  Shape of the image: `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, or `21:9`. The model picks its closest native size near its usual pixel count. Send this or `width` and `height`, not both.
+</ParamField>
+
 <ParamField body="width" type="integer">
-  Requested output width in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render. The real size comes back in `output.file.meta`.
+  Requested output width in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render. The real size comes back in `output.file.meta`. Not with `aspectRatio`.
 </ParamField>
 
 <ParamField body="height" type="integer">
-  Requested output height in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render.
+  Requested output height in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render. Not with `aspectRatio`.
 </ParamField>
 
 <ParamField body="seed" type="integer">
-  A fixed seed makes the result reproducible. Omit it for a fresh random image each time. The seed used comes back in `output.file.meta.seed`.
+  A fixed seed makes the result reproducible. Omit it for a fresh random image each time. The seed used comes back in `output.file.meta.seed`. With `count`, the images use this seed and the ones after it.
 </ParamField>
 
 <ParamField body="enhancePrompt" type="boolean">
@@ -368,7 +409,7 @@ Read `tier` to group models, `priceTier` to sort them by cost, and `underReview`
 
 ## Errors
 
-A bad request fails on `POST /jobs` before anything is billed. An unknown model id, a model under review, or a control the resolved model does not support returns `VALIDATION_ERROR`. After the job starts, failures carry the standard [error](/support/errors) shape:
+A bad request fails on `POST /jobs` before anything is billed. An unknown model id, a model under review, a control the resolved model does not support, or `aspectRatio` sent with `width` or `height` returns `VALIDATION_ERROR`. A `count` too long for your plan's job time limit returns `PLAN_LIMIT` with the largest `count` that fits. After the job starts, failures carry the standard [error](/support/errors) shape:
 
 | Code | When |
 |---|---|
