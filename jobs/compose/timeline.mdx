@@ -138,7 +138,28 @@ Tracks give you precise multi-track control. For an edit that plays one segment 
 }
 ```
 
-A scene's clips can omit `start` and `length` to fill the whole scene. A scene can omit `duration` to take the length of the video inside it. Clip fields work the same as with tracks, except that animated text and 3D turns work only on top-level tracks and in `overlays`, not inside a scene or a composition. A timeline uses `scenes` or `tracks`, never both.
+A scene's clips can omit `start` and `length` to fill the whole scene. A scene with no `duration` lasts as long as the longest clip inside it, such as a video or a voice-over. Clip fields work the same as with tracks, with one exception. 3D turns, and text that splits, exits, or enters with `blur` or `scale`, work only on top-level tracks and in `overlays`, not inside a scene or a composition. A `fade` or a slide of the whole text works anywhere. A timeline uses `scenes` or `tracks`, never both.
+
+### Fit each scene to its voice-over
+
+Leave out `duration` and put the voice-over in the scene. Each scene then runs as long as its own recording, so scripts of any length need no timing math. The image has no `length`, so it fills the scene.
+
+```json
+{
+  "scenes": [
+    { "clips": [
+        { "asset": { "type": "image", "src": "https://cdn.rendobar.com/compose/player/media/sk1.png" } },
+        { "asset": { "type": "audio", "src": "https://cdn.rendobar.com/compose/showcase/media/narration.wav" } }
+      ] },
+    { "clips": [
+        { "asset": { "type": "image", "src": "https://cdn.rendobar.com/compose/player/media/sk2.png" } },
+        { "asset": { "type": "audio", "src": "https://cdn.rendobar.com/examples/mix-audio/voice.m4a" } }
+      ] }
+  ]
+}
+```
+
+The first scene lasts 10.3 seconds and the second 30, the lengths of the two recordings. To start a voice-over a moment into its scene, give the audio clip a `start`, such as `0.2`. The scene grows by the same amount.
 
 <Frame caption="two scenes, crossfaded">
   <video src="https://cdn.rendobar.com/compose/showcase/scenes/after.mp4" poster="https://cdn.rendobar.com/compose/showcase/scenes/after.jpg" autoPlay loop muted playsInline controls />
