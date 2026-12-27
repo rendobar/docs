@@ -143,15 +143,15 @@ Set `count` to between 2 and 10. The model loads once and draws the images one a
 }
 ```
 
-With `count` above 1, `output.file` is `null` and `output.files` holds every image in order. Each file reports its own seed in `meta.seed`.
+With `count` above 1, `output.file` is `null` and `output.files` holds every image in order. Each file reports its own seed in `meta.seed`. The first two of the four:
 
 ```json
 {
   "data": null,
   "file": null,
   "files": [
-    { "url": "https://api.rendobar.com/v/job_abc123/<token>/a1b2c3d4/image-1.jpeg", "path": "a1b2c3d4/image-1.jpeg", "type": "image", "size": 401230, "meta": { "format": "jpeg", "width": 1360, "height": 768, "seed": 7 } },
-    { "url": "https://api.rendobar.com/v/job_abc123/<token>/a1b2c3d4/image-2.jpeg", "path": "a1b2c3d4/image-2.jpeg", "type": "image", "size": 398114, "meta": { "format": "jpeg", "width": 1360, "height": 768, "seed": 8 } }
+    { "url": "https://api.rendobar.com/v/job_abc123/<token>/a1b2c3d4/image-1.jpeg", "path": "image-1.jpeg", "type": "image", "size": 401230, "meta": { "format": "jpeg", "width": 1360, "height": 768, "seed": 7 } },
+    { "url": "https://api.rendobar.com/v/job_abc123/<token>/a1b2c3d4/image-2.jpeg", "path": "image-2.jpeg", "type": "image", "size": 398114, "meta": { "format": "jpeg", "width": 1360, "height": 768, "seed": 8 } }
   ],
   "expiresAt": 1735689600000
 }
