@@ -71,19 +71,21 @@ gantt
 
 ## The rules that fall out of it
 
-A clip that runs to the end of the video is measured against every clip that does not, so two of them on different tracks both stop on the real last frame. Nothing may follow it on the same track. A timeline where no clip has a length of its own has no end to measure, and the API rejects it.
+A clip that runs to the end of the video is measured against every clip that does not, so two of them on different tracks both stop on the real last frame. Nothing may follow it on the same track, or the job fails. A timeline where no clip has a length of its own has no end to measure, and the job fails the same way.
 
-If two clips on one track overlap with no transition between them, they dissolve into each other across the overlap, as if a `crossfade` sat there. For a cut, start the second clip where the first ends.
+If two clips on one track overlap with no transition between them, they dissolve into each other across the overlap, as if a `crossfade` sat there. For a cut, start the second clip where the first ends. [Validation](/jobs/compose/pricing#check-a-timeline-before-you-render) warns about the overlap, and the finished job lists it under `clipOverlaps` in the render step. Two layouts are refused at submit, with the path and the fix: a hard cut (`"transition": "none"`) between clips that overlap, and a clip that starts before the previous clip on its track.
+
+Text whose `style.animate` uses `by`, `out`, `blur` or `scale` is drawn on a layer of its own. A transition next to it on the same track blends the clips on either side of it, as if the text were not there.
 
 A clip never runs past its container. A 6 second video in a 3 second scene plays 3 seconds, and a 2 second video in a 5 second scene plays 2. This holds whether you wrote the length or left it out.
 
-`"end"` does not cap. It asks for the full length of the container, however long the source is. If the source is shorter, the job is rejected for outrunning its source. Leave `length` off, or trim less.
+`"end"` does not cap. It asks for the full length of the container, however long the source is. If the source is shorter, the clip holds its last frame, silent, until it ends, and the finished job names it under `clipOverruns` in the render step. Leave `length` off, or trim less, to stop where the source does.
 
 Inside a `composition`, `start` and `length` are both required. The clip that holds the composition sets its length, so there is nothing to append to and no container to measure against.
 
 ## Add a layer
 
-A second track renders over the first. This example puts an animated title over the video.
+A second track renders over the first. This example puts a title over the video.
 
 ```json
 "tracks": [
@@ -91,7 +93,7 @@ A second track renders over the first. This example puts an animated title over 
     { "asset": { "type": "video", "src": "https://cdn.rendobar.com/assets/examples/sea.mp4" }, "start": 0, "length": 3 }
   ] },
   { "clips": [
-    { "asset": { "type": "text", "text": "Coastal Escape", "style": { "font": "Inter", "size": 84, "color": "#FFFFFF" } },
+    { "asset": { "type": "text", "text": "Coastal Escape", "style": { "fontFamily": "Inter", "fontSize": 84, "color": "#FFFFFF" } },
       "start": 0, "length": 3 }
   ] }
 ]
@@ -99,7 +101,7 @@ A second track renders over the first. This example puts an animated title over 
 
 ## Background
 
-`background` is the colour that shows wherever no clip draws, such as the bars around a boxed shot. The default is black. `"transparent"` makes those areas see-through on png and webm output. See [transparent video](/docs/jobs/compose/output#transparent-video).
+`background` is the colour that shows wherever no clip draws, such as the bars around a boxed shot. The default is black. `"transparent"` makes those areas see-through on png and webm output. See [transparent video](/jobs/compose/output#transparent-video).
 
 ```json
 "timeline": {
@@ -136,7 +138,28 @@ Tracks give you precise multi-track control. For an edit that plays one segment 
 }
 ```
 
-A scene's clips can omit `start` and `length` to fill the whole scene. A scene can omit `duration` to take the length of the video inside it. Clip fields work the same as with tracks, except that animated text and 3D turns work only on top-level tracks and in `overlays`, not inside a scene or a composition. A timeline uses `scenes` or `tracks`, never both.
+A scene's clips can omit `start` and `length` to fill the whole scene. A scene with no `duration` lasts as long as the longest clip inside it, such as a video or a voice-over. Clip fields work the same as with tracks, with one exception. 3D turns, and text that splits, exits, or enters with `blur` or `scale`, work only on top-level tracks and in `overlays`, not inside a scene or a composition. A `fade` or a slide of the whole text works anywhere. A timeline uses `scenes` or `tracks`, never both.
+
+### Fit each scene to its voice-over
+
+Leave out `duration` and put the voice-over in the scene. Each scene then runs as long as its own recording, so scripts of any length need no timing math. The image has no `length`, so it fills the scene.
+
+```json
+{
+  "scenes": [
+    { "clips": [
+        { "asset": { "type": "image", "src": "https://cdn.rendobar.com/compose/player/media/sk1.png" } },
+        { "asset": { "type": "audio", "src": "https://cdn.rendobar.com/compose/showcase/media/narration.wav" } }
+      ] },
+    { "clips": [
+        { "asset": { "type": "image", "src": "https://cdn.rendobar.com/compose/player/media/sk2.png" } },
+        { "asset": { "type": "audio", "src": "https://cdn.rendobar.com/examples/mix-audio/voice.m4a" } }
+      ] }
+  ]
+}
+```
+
+The first scene lasts 10.3 seconds and the second 30, the lengths of the two recordings. To start a voice-over a moment into its scene, give the audio clip a `start`, such as `0.2`. The scene grows by the same amount.
 
 <Frame caption="two scenes, crossfaded">
   <video src="https://cdn.rendobar.com/compose/showcase/scenes/after.mp4" poster="https://cdn.rendobar.com/compose/showcase/scenes/after.jpg" autoPlay loop muted playsInline controls />
@@ -162,7 +185,7 @@ A `composition` asset holds a timeline of its own, so you can move, scale and fa
     "timeline": {
       "tracks": [
         { "clips": [{ "asset": { "type": "video", "src": "https://cdn.rendobar.com/assets/examples/sea.mp4" }, "start": 0, "length": 6 }] },
-        { "clips": [{ "asset": { "type": "text", "text": "OPEN WATER", "style": { "font": "Bebas Neue", "size": 84, "color": "#FFFFFF" } }, "start": 0, "length": 6 }] }
+        { "clips": [{ "asset": { "type": "text", "text": "OPEN WATER", "style": { "fontFamily": "Bebas Neue", "fontSize": 84, "color": "#FFFFFF" } }, "start": 0, "length": 6 }] }
       ]
     }
   },
@@ -183,4 +206,4 @@ A `composition` asset holds a timeline of its own, so you can move, scale and fa
 
 ## Where to go next
 
-See [Transitions](/docs/jobs/compose/transitions) to blend clips together and [Keyframes and easing](/docs/jobs/compose/motion) to make things move. [Media clips](/docs/jobs/compose/media) covers what a clip can hold, and the [clip reference](/docs/jobs/compose/reference/timeline) lists every field.
+See [Transitions](/jobs/compose/transitions) to blend clips together and [Keyframes and easing](/jobs/compose/motion) to make things move. [Media clips](/jobs/compose/media) covers what a clip can hold, and the [clip reference](/jobs/compose/reference/timeline) lists every field.

@@ -15,18 +15,12 @@ on:
       - "scripts/check-plan-limits.mjs"
       - "scripts/check-webhooks-guide.mjs"
       - "scripts/check-template-links.mjs"
+      - "scripts/check-apex-links.mjs"
+      - "scripts/check-api-snippets.mjs"
       - "package.json"
+  # Every PR, not only ones touching the checked files: this is the required check,
+  # and a required check that never reports blocks the PR (Renovate's action bumps).
   pull_request:
-    paths:
-      - "**/*.mdx"
-      - "**/*.md"
-      - "docs.json"
-      - "scripts/validate-frontmatter.mjs"
-      - "scripts/validate-nav-and-redirects.mjs"
-      - "scripts/check-plan-limits.mjs"
-      - "scripts/check-webhooks-guide.mjs"
-      - "scripts/check-template-links.mjs"
-      - "package.json"
 
 jobs:
   validate:
@@ -34,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "20"
       - name: Run frontmatter validator
@@ -47,3 +41,7 @@ jobs:
         run: node scripts/check-webhooks-guide.mjs
       - name: Check template links and titles against the n8n templates repo
         run: node scripts/check-template-links.mjs
+      - name: Check rendobar.com links point at the served URL, not a redirect
+        run: node scripts/check-apex-links.mjs
+      - name: Check every API route the pages name exists in the live spec
+        run: node scripts/check-api-snippets.mjs --strict

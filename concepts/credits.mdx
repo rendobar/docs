@@ -1,56 +1,69 @@
 ---
 title: "Credits and billing"
 sidebarTitle: "Credits"
-description: "Get per-job nanodollar billing from a prepaid credit balance. Free includes a signup grant, Pro and Studio add monthly credits, and credits never expire."
+description: "Get per-job nanodollar billing from a prepaid credit balance. Free includes a signup grant, Pro, Studio and Max add monthly credits, and credits never expire."
 icon: "coins"
 keywords: ["credit-based billing", "nanodollar pricing", "rendobar credits", "video api credits", "prepaid balance"]
 canonical: "https://rendobar.com/docs/concepts/credits"
 ---
 
-<script
-  type="application/ld+json"
-  dangerouslySetInnerHTML={{
-    __html: JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "@id": "https://rendobar.com/docs/concepts/credits#article",
-      "headline": "Credits and billing",
-      "description": "Get per-job nanodollar billing from a prepaid credit balance. Free includes a signup grant, Pro and Studio add monthly credits, and credits never expire.",
-      "datePublished": "2026-03-20",
-      "author": { "@type": "Organization", "@id": "https://rendobar.com/#organization" },
-      "publisher": { "@type": "Organization", "@id": "https://rendobar.com/#organization" }
-    })
-  }}
-/>
-
-Per-job billing from a prepaid credit balance. New accounts get $5 free. [Compose](/docs/jobs/compose/pricing) bills per minute of the video you get back. Every other job type bills for the compute it consumed, including jobs that fail.
+Per-job billing from a prepaid credit balance. New accounts get $5 free. [Compose](/jobs/compose/pricing) bills per minute of the video you get back. Every other job type bills for the compute it consumed, including jobs that fail. A job that runs costs at least \$0.01.
 
 ## Plans
 
-| | Free | Pro | Studio |
-|---|---|---|---|
-| Price | \$0/mo | \$9/mo | \$29/mo |
-| Signup credits | $5 (one-time) | - | - |
-| Monthly credits included | - | \$5 | \$20 |
-| Credit-purchase bonus | - | +25% | +25% |
-| Concurrent jobs | 1 | 20 | 50 |
-| Queued backlog | 50 | 1000 | 2500 |
-| API requests/min | 120 | 600 | 1200 |
-| Max input file | 500 MB | 10 GB | 20 GB |
-| Job timeout | 1 hour | 9 hours | 9 hours |
-| Output retention | 7 days | 30 days | 90 days |
-| Compose frame | Up to 1080p at 30 fps | Up to 1440p at 30 fps | Up to 4K at 60 fps |
-| Compose with animated graphics | Up to 1080p at 30 fps | Up to 1080p at 30 fps | Up to 1080p at 30 fps |
-| GPU FFmpeg (NVENC/CUDA) | No | Yes | Yes |
-| Faster output delivery (an output of 512 MB or more streams into your bucket while it uploads) | No | No | Yes |
+| | Free | Pro | Studio | Max |
+|---|---|---|---|---|
+| Price | \$0/mo | \$9/mo | \$39/mo | \$99/mo |
+| Price billed yearly | - | \$90/yr | \$390/yr | \$990/yr |
+| Signup credits | \$5 (one-time) | - | - | - |
+| Monthly credits included | - | \$5 | \$25 | \$65 |
+| Bonus on a credit purchase of \$25 or more | - | +5% | +10% | +15% |
+| Concurrent jobs | 1 | 10 | 20 | 40 |
+| Queued backlog | 50 | 1000 | 2500 | 5000 |
+| API requests / min | 120 | 600 | 1200 | 2400 |
+| Max input file | 500 MB | 2 GB | 10 GB | 20 GB |
+| Max job timeout | 5 min | 30 min | 2 hours | 9 hours |
+| Output retention | 1 day | 7 days | 30 days | 90 days |
+| FFmpeg CPU cores per job | Up to 8 | Up to 16 | Up to 32 | Up to 64 |
+| GPU FFmpeg (NVENC/CUDA) | No | Yes | Yes | Yes |
+| Compose frame | Up to 1080p at 30 fps | Up to 1440p at 30 fps | Up to 4K at 60 fps | Up to 4K at 60 fps |
+| Compose with animated graphics | Up to 1080p at 30 fps | Up to 1080p at 30 fps | Up to 1080p at 30 fps | Up to 1080p at 30 fps |
+| Faster output delivery (an output of 512 MB or more streams into your bucket while it uploads) | No | No | Yes | Yes |
 
-`ffmpeg`, MCP, and webhooks are on every plan. Compose costs the same per output minute on every plan. Animated graphics above 1080p or 30 fps need an enterprise plan. Full limits table: [Limits](/docs/support/limits).
+`ffmpeg`, MCP, and webhooks are on every plan. Compose costs the same per output minute on every plan. Animated graphics above 1080p or 30 fps need an enterprise plan. Full limits table: [Limits](/support/limits).
 
 For a full pricing breakdown and plan comparison, see [rendobar.com/pricing/](https://rendobar.com/pricing/).
 
 ## Credit packs
 
-\$10 / \$25 / \$50 / \$100 (or custom, \$10 minimum). Pro and Studio add **+25%** to every purchase. Buy \$25, get \$31.25. Credits never expire.
+\$10 / \$25 / \$50 / \$100 / \$250 (or custom, from \$10 to \$10,000). A purchase of \$25 or more earns your plan's bonus: 5% on Pro, 10% on Studio, 15% on Max. Buy \$100 on Studio and \$110 lands in your balance. Credits never expire.
+
+## Yearly billing
+
+Every paid plan can be billed monthly or yearly. A year costs ten months, so two months are free. Monthly credits still arrive each month on a yearly plan. Pick Monthly or Yearly on the Plans tab of [Billing](https://app.rendobar.com/billing) when you subscribe.
+
+## Changing plans
+
+Change plans on the Plans tab of [Billing](https://app.rendobar.com/billing). The dialog shows what is charged before you confirm.
+
+- **A pricier monthly plan, or a move to yearly**, starts now. You pay the difference for the rest of the period, and the difference in monthly credits for the rest of the month arrives at once. A move to yearly starts a full year from today, less what is left of the month you paid.
+- **A cheaper plan, or a move from yearly to monthly**, starts when your paid period ends. Nothing is charged or credited now, and you keep your current plan until then. To cancel the move, choose Keep on the Billing page.
+
+## Automatic recharge
+
+Jobs are refused when a balance reaches zero. Automatic recharge adds credits before that happens. You set three amounts in [Billing](https://app.rendobar.com/billing):
+
+- the balance that triggers a recharge
+- the amount to add, from \$25
+- the most it may add in a calendar month
+
+It is off until you turn it on, and it charges your default payment method. Each recharge earns your plan's bonus and sends a receipt to the workspace owners. If the default is declined and you keep a backup payment method, the backup is charged once and the owners get an email. With no backup, or if the backup is declined too, automatic recharge turns itself off and emails the owners.
+
+## Payment methods
+
+Your default payment method pays your plan renewals and automatic recharges. You can also keep a backup in [Billing](https://app.rendobar.com/billing): when the default is declined for a renewal or a recharge, the backup is charged once and the owners get an email.
+
+If a renewal goes unpaid, your plan shows **Payment failed**. Make a working payment method your default and the renewal is charged to it at once.
 
 ## How does nanodollar billing work?
 
@@ -64,7 +77,7 @@ Every job is billed in nanodollars (one-billionth of a US dollar) drawn from you
 1. **Submit gate.** Submit is atomic and does not reject on concurrency. If your balance is greater than zero the job is accepted. Jobs run at your plan's concurrency and any extra wait in a queue, starting in order as slots free. We do not estimate cost at submit. For compose, `POST /compose/validate` returns the price before you submit. A zero balance returns `402 INSUFFICIENT_CREDITS`, and a full queue returns `429 QUEUE_FULL`.
 2. **Execution.** Job runs. Balance untouched.
 3. **Debit on terminal status.** Every terminal job (`complete`, `failed`, or `cancelled`) settles its charge here. The debit is atomic with the status update. [How is a job priced?](#how-is-a-job-priced) covers what each job type pays for.
-4. **No auto-refund.** Failed compute-billed jobs are still charged for the compute they consumed. A failed compose render follows its own rule, below. If you believe a job failed due to a platform bug, contact support. Refunds are issued at our discretion via the dispute process.
+4. **No auto-refund.** Failed compute-billed jobs are still charged for the compute they consumed. A job that never started is free: one cancelled while `waiting`, or one that fails with `RUNNER_TIMEOUT`. A failed compose render follows its own rule, below. If you believe a job failed due to a platform bug, contact support. Refunds are issued at our discretion via the dispute process.
 
 ## What happens when a balance goes negative?
 
@@ -72,11 +85,13 @@ Because the submit gate checks `balance > 0` rather than an estimate, a single l
 
 ## How is a job priced?
 
-`ffmpeg` bills per compute second, which is the wall-clock time FFmpeg ran your command, excluding upload and download. The same per-second rate applies whether the job completes successfully or fails partway through. Every job type except compose bills this way.
+`ffmpeg` bills per compute second: the time the job holds a machine, from its start through downloading the inputs, running your command and uploading the outputs. Time waiting in the queue is free. The same per-second rate applies whether the job completes successfully or fails partway through. Every job type except compose bills this way.
 
-`compose` bills per second of the video you get back, at \$0.04 per minute of output on every plan, with a 15-second minimum per render. Frame size and animated graphics do not change the rate. Plans differ in what they can render. 1440p needs Pro, 4K and 60 fps need Studio, and a video above your plan returns `403 PLAN_LIMIT` before it renders. An enterprise plan carries its own contract rate. Email `hello@rendobar.com`.
+A job that runs costs at least \$0.01, on every job type, whether it completes, fails or is cancelled after it starts. A job that never started is free.
 
-A compose render that fails on Rendobar's side is free. When the failure may come from your input, such as the render tool exiting on a bad file, it pays for the compute it used at 2x. `POST /compose/validate` returns the price before you render. Full detail: [compose pricing](/docs/jobs/compose/pricing).
+`compose` bills per second of the video you get back, at \$0.06 per minute of output on every plan, with a 15-second minimum per render. Frame size and animated graphics do not change the rate. Plans differ in what they can render. 1440p needs Pro, 4K and 60 fps need Studio or Max, and a video above your plan returns `403 PLAN_LIMIT` before it renders. An enterprise plan carries its own contract rate. Email `hello@rendobar.com`.
+
+A compose render that fails on Rendobar's side is free. Any other failed render, such as a source file that will not decode or a render that runs past its job timeout (`JOB_TIMEOUT`), pays its compute plus a small per-job fee, at 2x, and at least \$0.01. `POST /compose/validate` returns the price before you render. Full detail: [compose pricing](/jobs/compose/pricing).
 
 If your balance is at or below zero when you submit:
 
@@ -88,10 +103,42 @@ HTTP `402`. Top up at [app.rendobar.com/billing](https://app.rendobar.com/billin
 
 ## How do I check my balance?
 
-```bash
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+const state = await client.billing.state();
+console.log(state.balance.amount); // dollars, such as 5
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+state = rb.billing.state()
+print(state.balance.amount)  # dollars, such as 5.0
+```
+
+```go Go
+state, err := rb.Billing.State(ctx)
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(state.Balance.Amount) // dollars, such as 5
+```
+
+```bash cURL
 curl https://api.rendobar.com/billing/state \
   -H "Authorization: Bearer rb_YOUR_KEY"
 ```
+
+</CodeGroup>
+
+The REST response:
 
 ```json
 {
@@ -108,29 +155,50 @@ curl https://api.rendobar.com/billing/state \
 
 ## How do I track usage?
 
-```bash
+<CodeGroup>
+
+```ts TypeScript
+const usage = await client.billing.usage({ start: "2026-02-01", end: "2026-02-09" });
+console.log(usage.totalAmountFormatted, usage.byJobType);
+```
+
+```python Python
+usage = rb.billing.usage(start="2026-02-01", end="2026-02-09")
+print(usage.total_amount_formatted, usage.by_job_type)
+```
+
+```go Go
+usage, err := rb.Billing.Usage(ctx, rendobar.UsageParams{
+	Start: time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC),
+	End:   time.Date(2026, 2, 9, 0, 0, 0, 0, time.UTC),
+})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(usage.TotalAmountFormatted, usage.ByJobType)
+```
+
+```bash cURL
 curl "https://api.rendobar.com/billing/usage?start=2026-02-01&end=2026-02-09" \
   -H "Authorization: Bearer rb_YOUR_KEY"
 ```
+
+</CodeGroup>
 
 Returns daily usage by job type: count, amount charged, and compute seconds.
 
 ## Practical advice
 
-- **Start on Free.** The $5 signup grant covers 125 minutes of compose output, or many hundreds of small FFmpeg jobs.
-- **Store `cost.nanodollars` from every response.** Reconcile against your monthly invoice.
-
-## See also
-
-- [Job lifecycle](/docs/concepts/job): where the debit happens
-- [Limits](/docs/support/limits): full quota table
-- [FFmpeg reference](/docs/jobs/ffmpeg): the per-compute-second cost model
-- [Compose pricing](/docs/jobs/compose/pricing): the per-output-minute cost model
+- **Start on Free.** The $5 signup grant covers 83 minutes of compose output, or up to 500 small FFmpeg jobs.
+- **Store `cost.amount` (nanodollars) from every completed job.** Reconcile against your monthly invoice.
 
 ## Related
 
-- [Plan limits and quotas](/docs/support/limits): exact rate, file, and storage caps per plan
-- [Job lifecycle](/docs/concepts/job): when the debit lands and what statuses mean
-- [Error codes](/docs/support/errors): `INSUFFICIENT_CREDITS`, `PLAN_LIMIT`, and friends
+- [FFmpeg reference](/jobs/ffmpeg): the per-compute-second cost model
+- [Compose pricing](/jobs/compose/pricing): the per-output-minute cost model
+
+- [Plan limits and quotas](/support/limits): exact rate, file, and storage caps per plan
+- [Job lifecycle](/concepts/job): when the debit lands and what statuses mean
+- [Error codes](/support/errors): `INSUFFICIENT_CREDITS`, `PLAN_LIMIT`, and friends
 - [Pricing](https://rendobar.com/pricing/): plan comparison and credit packs
-- [FAQ on cost](/docs/support/faq): common pricing and billing questions
+- [FAQ on cost](/support/faq): common pricing and billing questions

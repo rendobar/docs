@@ -5,23 +5,8 @@ description: "Render a video from a declarative JSON timeline: tracks, clips, tr
 icon: "film"
 keywords: ["video compose api", "json timeline to video", "video transitions api", "video editing api", "compose"]
 canonical: "https://rendobar.com/docs/jobs/compose"
+tag: "Live"
 ---
-
-<script
-  type="application/ld+json"
-  dangerouslySetInnerHTML={{
-    __html: JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "@id": "https://rendobar.com/docs/jobs/compose#article",
-      "headline": "Compose: render from a timeline",
-      "description": "Render a video from a declarative JSON timeline: tracks, clips, transitions, text, shapes, keyframes and effects.",
-      "datePublished": "2026-06-21",
-      "author": { "@type": "Organization", "@id": "https://rendobar.com/#organization" },
-      "publisher": { "@type": "Organization", "@id": "https://rendobar.com/#organization" }
-    })
-  }}
-/>
 
 <Frame caption="An illustrated story rendered by Compose from the request below: each drawing sketches itself in, then fills with colour, under its caption.">
   <video src="https://cdn.rendobar.com/compose/site/make/subtitles.mp4?v=9" poster="https://cdn.rendobar.com/compose/site/make/subtitles.jpg?v=9" autoPlay loop muted playsInline controls />
@@ -42,7 +27,7 @@ canonical: "https://rendobar.com/docs/jobs/compose"
           {
             "asset": {
               "type": "shape",
-              "shape": "rect",
+              "shape": "rectangle",
               "color": "#F3EAD7"
             },
             "length": 1.8,
@@ -76,7 +61,7 @@ canonical: "https://rendobar.com/docs/jobs/compose"
           {
             "asset": {
               "type": "shape",
-              "shape": "rect",
+              "shape": "rectangle",
               "color": "#F3EAD7"
             },
             "length": 1.9
@@ -109,7 +94,7 @@ canonical: "https://rendobar.com/docs/jobs/compose"
           {
             "asset": {
               "type": "shape",
-              "shape": "rect",
+              "shape": "rectangle",
               "color": "#F3EAD7"
             },
             "length": 1.9
@@ -142,7 +127,7 @@ canonical: "https://rendobar.com/docs/jobs/compose"
           {
             "asset": {
               "type": "shape",
-              "shape": "rect",
+              "shape": "rectangle",
               "color": "#F3EAD7"
             },
             "length": 0.4
@@ -154,7 +139,7 @@ canonical: "https://rendobar.com/docs/jobs/compose"
           {
             "asset": {
               "type": "shape",
-              "shape": "rect",
+              "shape": "rectangle",
               "color": "#FBF6EA",
               "radius": 0.5
             },
@@ -180,9 +165,9 @@ canonical: "https://rendobar.com/docs/jobs/compose"
               "type": "text",
               "text": "The Last Keeper  ·  Part 1",
               "style": {
-                "font": "Lora",
-                "size": 48,
-                "weight": 600,
+                "fontFamily": "Lora",
+                "fontSize": 48,
+                "fontWeight": 600,
                 "italic": true,
                 "color": "#2B2118",
                 "animate": { "type": "fade", "duration": 0.5 }
@@ -204,14 +189,14 @@ canonical: "https://rendobar.com/docs/jobs/compose"
           {
             "asset": {
               "type": "shape",
-              "shape": "rect",
+              "shape": "rectangle",
               "color": "#FBF6EA",
               "radius": 0.12,
               "shadow": {
                 "color": "#00000033",
                 "blur": 24,
-                "x": 0,
-                "y": 8
+                "offsetX": 0,
+                "offsetY": 8
               }
             },
             "transform": {
@@ -236,9 +221,9 @@ canonical: "https://rendobar.com/docs/jobs/compose"
               "type": "text",
               "text": "He kept the light for forty years.",
               "style": {
-                "font": "Lora",
-                "size": 84,
-                "weight": 500,
+                "fontFamily": "Lora",
+                "fontSize": 84,
+                "fontWeight": 500,
                 "italic": true,
                 "color": "#2B2118",
                 "animate": {
@@ -260,14 +245,14 @@ canonical: "https://rendobar.com/docs/jobs/compose"
           {
             "asset": {
               "type": "shape",
-              "shape": "rect",
+              "shape": "rectangle",
               "color": "#FBF6EA",
               "radius": 0.12,
               "shadow": {
                 "color": "#00000033",
                 "blur": 24,
-                "x": 0,
-                "y": 8
+                "offsetX": 0,
+                "offsetY": 8
               }
             },
             "transform": {
@@ -292,9 +277,9 @@ canonical: "https://rendobar.com/docs/jobs/compose"
               "type": "text",
               "text": "Every night he climbed the stairs.",
               "style": {
-                "font": "Lora",
-                "size": 84,
-                "weight": 500,
+                "fontFamily": "Lora",
+                "fontSize": 84,
+                "fontWeight": 500,
                 "italic": true,
                 "color": "#2B2118",
                 "animate": {
@@ -316,14 +301,14 @@ canonical: "https://rendobar.com/docs/jobs/compose"
           {
             "asset": {
               "type": "shape",
-              "shape": "rect",
+              "shape": "rectangle",
               "color": "#FBF6EA",
               "radius": 0.12,
               "shadow": {
                 "color": "#00000033",
                 "blur": 24,
-                "x": 0,
-                "y": 8
+                "offsetX": 0,
+                "offsetY": 8
               }
             },
             "transform": {
@@ -348,9 +333,9 @@ canonical: "https://rendobar.com/docs/jobs/compose"
               "type": "text",
               "text": "Then, one night, a ship came home.",
               "style": {
-                "font": "Lora",
-                "size": 84,
-                "weight": 500,
+                "fontFamily": "Lora",
+                "fontSize": 84,
+                "fontWeight": 500,
                 "italic": true,
                 "color": "#2B2118",
                 "animate": {
@@ -382,77 +367,134 @@ The smallest timeline is one track with one clip. This call renders the first th
 
 <CodeGroup>
 
-```ts SDK
-import { createClient, outputUrl } from "@rendobar/sdk";
+```ts TypeScript
+import { createClient, isWaitTimeoutError, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({ apiKey: "rb_YOUR_KEY" });
 
-// run() creates the job and waits for it to finish.
-const job = await client.jobs.run({
-  type: "compose",
-  params: {
-    schemaVersion: 1,
-    output: {
-      format: "mp4",
-      resolution: { width: 1080, height: 1920 },
-      fps: 30,
-    },
-    timeline: {
-      tracks: [
-        {
-          clips: [
-            {
-              asset: {
-                type: "video",
-                src: "https://cdn.rendobar.com/assets/examples/sea.mp4",
+try {
+  // run() creates the job and waits for it to finish.
+  const job = await client.jobs.run({
+    type: "compose",
+    params: {
+      schemaVersion: 1,
+      output: {
+        format: "mp4",
+        resolution: { width: 1080, height: 1920 },
+        fps: 30,
+      },
+      timeline: {
+        tracks: [
+          {
+            clips: [
+              {
+                asset: { type: "video", src: "https://cdn.rendobar.com/assets/examples/sea.mp4" },
+                start: 0,
+                length: 3,
               },
-              start: 0,
-              length: 3,
-            },
-          ],
-        },
-      ],
+            ],
+          },
+        ],
+      },
     },
-  },
-});
-
-console.log(outputUrl(job));
+  });
+  console.log(outputUrl(job));
+} catch (err) {
+  // A long render can outlast the wait. The job keeps running: wait on it again.
+  if (!isWaitTimeoutError(err)) throw err;
+  console.log("still rendering", err.jobId);
+}
 ```
 
 ```python Python
-import requests
+from rendobar import Rendobar, UntypedJob, WaitTimeoutError
 
-res = requests.post(
-    "https://api.rendobar.com/jobs",
-    headers={"Authorization": "Bearer rb_YOUR_KEY"},
-    json={
-        "type": "compose",
-        "params": {
-            "schemaVersion": 1,
-            "output": {
-                "format": "mp4",
-                "resolution": {"width": 1080, "height": 1920},
-                "fps": 30,
-            },
-            "timeline": {
-                "tracks": [
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# Compose params are untyped in the Python SDK. The API validates them.
+timeline = {
+    "schemaVersion": 1,
+    "output": {
+        "format": "mp4",
+        "resolution": {"width": 1080, "height": 1920},
+        "fps": 30,
+    },
+    "timeline": {
+        "tracks": [
+            {
+                "clips": [
                     {
-                        "clips": [
-                            {
-                                "asset": {
-                                    "type": "video",
-                                    "src": "https://cdn.rendobar.com/assets/examples/sea.mp4",
-                                },
-                                "start": 0,
-                                "length": 3,
-                            }
-                        ]
+                        "asset": {"type": "video", "src": "https://cdn.rendobar.com/assets/examples/sea.mp4"},
+                        "start": 0,
+                        "length": 3,
                     }
                 ]
-            },
-        },
+            }
+        ]
     },
+}
+
+try:
+    job = rb.jobs.run(UntypedJob("compose", timeline))
+    print(job.output.files[0].url)
+except WaitTimeoutError as err:
+    # A long render can outlast the wait. The job keeps running: wait on it again.
+    print("still rendering", err.job_id)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
 )
+
+func main() {
+	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
+
+	// Compose params go through CustomParams. The API validates them.
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params: rendobar.CustomParams{
+			Type: rendobar.JobTypeCompose,
+			Fields: map[string]any{
+				"schemaVersion": 1,
+				"output": map[string]any{
+					"format":     "mp4",
+					"resolution": map[string]any{"width": 1080, "height": 1920},
+					"fps":        30,
+				},
+				"timeline": map[string]any{
+					"tracks": []any{
+						map[string]any{
+							"clips": []any{
+								map[string]any{
+									"asset":  map[string]any{"type": "video", "src": "https://cdn.rendobar.com/assets/examples/sea.mp4"},
+									"start":  0,
+									"length": 3,
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}, nil)
+	var timeout *rendobar.WaitTimeoutError
+	if errors.As(err, &timeout) {
+		// A long render can outlast the wait. The job keeps running: wait on it again.
+		fmt.Println("still rendering", timeout.JobID)
+		return
+	}
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL)
+}
 ```
 
 ```bash cURL
@@ -486,6 +528,8 @@ curl -X POST https://api.rendobar.com/jobs \
       }
     }
   }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>
@@ -495,6 +539,8 @@ curl -X POST https://api.rendobar.com/jobs \
 </Info>
 
 Without `trim`, a clip plays its source from the start for `length` seconds. Leave `length` off and it plays the whole source. To play one segment, add `trim: { from, to }` to the asset, in source seconds. `length` sets how long the clip lasts on the timeline, and `trim` picks which part of the source fills that time.
+
+While the job runs, `GET /jobs/{id}` reports each step as it starts and finishes, and a `progress` value with an `eta`. The [realtime stream](/sdk#realtime) carries the same steps and progress, plus the log as it is written.
 
 ## Join two clips
 
@@ -520,54 +566,54 @@ You can also write the timing out. This gives the same render, with the second c
 ]
 ```
 
-See [Transitions](/docs/jobs/compose/transitions) for the seven transition kinds, wipe shapes, directions and your own wipe patterns.
+See [Transitions](/jobs/compose/transitions) for the seven transition kinds, wipe shapes, directions and your own wipe patterns.
 
 ## Everything else
 
 <CardGroup cols={2}>
-  <Card title="How the timeline works" icon="layer-group" href="/docs/jobs/compose/timeline">
+  <Card title="How the timeline works" icon="layer-group" href="/jobs/compose/timeline">
     Tracks, clips, scenes, and when you can leave timing out.
   </Card>
-  <Card title="Media clips" icon="photo-film" href="/docs/jobs/compose/media">
+  <Card title="Media clips" icon="photo-film" href="/jobs/compose/media">
     Video, images, audio and Lottie, with trim, speed, opacity and blend modes.
   </Card>
-  <Card title="Placing and framing a clip" icon="crop-simple" href="/docs/jobs/compose/framing">
+  <Card title="Placing and framing a clip" icon="crop-simple" href="/jobs/compose/framing">
     Position, scale, rotate, crop, fit and pin a clip, each shown before and after.
   </Card>
-  <Card title="Text and titles" icon="font" href="/docs/jobs/compose/text">
+  <Card title="Text and titles" icon="font" href="/jobs/compose/text">
     Readable titles, entrances and exits, and kinetic titles a word at a time.
   </Card>
-  <Card title="Subtitles and timers" icon="closed-captioning" href="/docs/jobs/compose/captions">
+  <Card title="Subtitles and timers" icon="closed-captioning" href="/jobs/compose/captions">
     Every caption in one clip, from cues or an .srt file, and countdowns.
   </Card>
-  <Card title="Fonts and languages" icon="text-size" href="/docs/jobs/compose/fonts">
+  <Card title="Fonts and languages" icon="text-size" href="/jobs/compose/fonts">
     Google fonts by name, bundled families, your own files, and other scripts.
   </Card>
-  <Card title="Shapes" icon="shapes" href="/docs/jobs/compose/shapes">
+  <Card title="Shapes" icon="shapes" href="/jobs/compose/shapes">
     Bars, cards, circles and SVG paths, with gradients, outlines and shadows.
   </Card>
-  <Card title="Keyframes and easing" icon="chart-line" href="/docs/jobs/compose/motion">
+  <Card title="Keyframes and easing" icon="chart-line" href="/jobs/compose/motion">
     Animate anything numeric with 33 easings, and turn clips in 3D.
   </Card>
-  <Card title="Transitions" icon="shuffle" href="/docs/jobs/compose/transitions">
+  <Card title="Transitions" icon="shuffle" href="/jobs/compose/transitions">
     Crossfade, fade, slide, push, wipe and zoom, and your own wipe patterns.
   </Card>
-  <Card title="Effects" icon="wand-magic-sparkles" href="/docs/jobs/compose/effects">
+  <Card title="Effects" icon="wand-magic-sparkles" href="/jobs/compose/effects">
     Colour, looks, stylised filters, keying and every other filter by name.
   </Card>
-  <Card title="Audio and mixing" icon="waveform-lines" href="/docs/jobs/compose/audio">
+  <Card title="Audio and mixing" icon="waveform-lines" href="/jobs/compose/audio">
     Levels, ducking, panning, the mix, voice clean-up and audiograms.
   </Card>
-  <Card title="Output" icon="file-video" href="/docs/jobs/compose/output">
+  <Card title="Output" icon="file-video" href="/jobs/compose/output">
     Formats, size presets, frame rate, quality and transparent video.
   </Card>
-  <Card title="Pricing and validation" icon="receipt" href="/docs/jobs/compose/pricing">
+  <Card title="Pricing and validation" icon="receipt" href="/jobs/compose/pricing">
     One price per minute of output, and a free check before you render.
   </Card>
-  <Card title="Edit like a professional" icon="clapperboard" href="/docs/jobs/compose/craft">
+  <Card title="Edit like a professional" icon="clapperboard" href="/jobs/compose/craft">
     The pacing, transition and text conventions working editors follow.
   </Card>
-  <Card title="Reference" icon="table-list" href="/docs/jobs/compose/reference/timeline">
+  <Card title="Reference" icon="table-list" href="/jobs/compose/reference/timeline">
     Every field, generated from the schema the API validates with.
   </Card>
 </CardGroup>
@@ -575,9 +621,9 @@ See [Transitions](/docs/jobs/compose/transitions) for the seven transition kinds
 ## See also
 
 - [Compose features](https://rendobar.com/compose/features/): every engine feature, searchable, most shown before and after
-- [Job output](/docs/concepts/job#the-output): the output shape every job returns
-- [Animated captions](/docs/jobs/captions/animate): word-level captions over a rendered video
-- [Compress](/docs/jobs/compress): shrink the render to a size or quality budget
-- [FFmpeg](/docs/jobs/ffmpeg): drop to a raw command when the timeline cannot express it
-- [Webhooks](/docs/guides/webhooks): receive `job.completed` instead of polling
-- [Plan limits](/docs/support/limits): render duration and file-size caps per plan
+- [Job output](/concepts/job#the-output): the output shape every job returns
+- [Animated captions](/jobs/captions/animate): word-level captions over a rendered video
+- [Compress](/jobs/compress): shrink the render to a size or quality budget
+- [FFmpeg](/jobs/ffmpeg): drop to a raw command when the timeline cannot express it
+- [Webhooks](/guides/webhooks): receive `job.completed` instead of polling
+- [Plan limits](/support/limits): render duration and file-size caps per plan

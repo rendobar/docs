@@ -7,22 +7,6 @@ keywords: ["generation api", "ai media generation api", "text to image api", "im
 canonical: "https://rendobar.com/docs/concepts/generation"
 ---
 
-<script
-  type="application/ld+json"
-  dangerouslySetInnerHTML={{
-    __html: JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "@id": "https://rendobar.com/docs/concepts/generation#article",
-      "headline": "The Generation API",
-      "description": "Generate images from a text prompt or edit them from an instruction on hosted diffusion models. One async API, one job shape, many models.",
-      "datePublished": "2026-07-26",
-      "author": { "@type": "Organization", "@id": "https://rendobar.com/#organization" },
-      "publisher": { "@type": "Organization", "@id": "https://rendobar.com/#organization" }
-    })
-  }}
-/>
-
 Rendobar's Generation API creates new media from a prompt on hosted diffusion models. It is one of the platform's products, and it submits, runs, and returns like every other job. You describe what you want, the job runs on a GPU, and the result comes back as a signed file URL.
 
 ## Modalities
@@ -54,7 +38,7 @@ Tier aliases can be re-pointed to newer models as the catalog grows. Pin an exac
 `GET /models` returns the live catalog: every model with its supported jobs, tier, relative price, capabilities, and step range. Filter to one job type with `?job=`. Build a model picker against this endpoint instead of hardcoding the list.
 
 ```bash
-curl "https://api.rendobar.com/models" \
+curl "https://api.rendobar.com/models?job=image.generate" \
   -H "Authorization: Bearer rb_YOUR_KEY"
 ```
 
@@ -83,7 +67,7 @@ A model with `underReview: true` is pulled from tier resolution while we re-eval
 
 ## Does every model use the same job shape?
 
-A generation job is a [job](/concepts/job) like any other. You submit it to `POST /jobs`, it runs async, and you poll, [wait](/sdk#wait), or receive a [webhook](/guides/webhooks). The image jobs return a single webp file in `output.file`, with `output.data` set to `null`.
+A generation job is a [job](/concepts/job) like any other. You submit it to `POST /jobs`, it runs async, and you poll, [wait](/sdk#wait), or receive a [webhook](/guides/webhooks). The image jobs return a single webp file in `output.file`, with `output.data` set to `null` and the seed used in `output.file.meta.seed`. The job's top-level `model` field names the exact model that ran, even when you asked for a tier.
 
 One thing is specific to generation. While the model denoises, the job emits `job.preview` events carrying a small frame of the image as it resolves, so a client can show the picture arriving instead of a spinner. Previews are decoration: they are never replayed, and a model can emit none. See [watch it render](/jobs/image-generate#watch-it-render).
 

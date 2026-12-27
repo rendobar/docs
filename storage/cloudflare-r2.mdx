@@ -7,23 +7,9 @@ keywords: ["cloudflare r2", "r2 bucket", "connect r2", "r2 api token", "r2 s3 cr
 canonical: "https://rendobar.com/docs/storage/cloudflare-r2"
 ---
 
-<script
-  type="application/ld+json"
-  dangerouslySetInnerHTML={{
-    __html: JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "@id": "https://rendobar.com/docs/storage/cloudflare-r2#article",
-      "headline": "Connect a Cloudflare R2 bucket",
-      "description": "Connect a Cloudflare R2 bucket to Rendobar with an R2 API token or an access key pair, then reference it in jobs.",
-      "datePublished": "2026-09-13",
-      "author": { "@type": "Organization", "@id": "https://rendobar.com/#organization" },
-      "publisher": { "@type": "Organization", "@id": "https://rendobar.com/#organization" }
-    })
-  }}
-/>
-
 Connect a Cloudflare R2 bucket so jobs can read files from it and write outputs back to it. For how connections work across providers, see [storage connections](/storage).
+
+Overview and use cases: [Cloudflare R2 integration](https://rendobar.com/integrations/cloudflare-r2/).
 
 <Frame caption="Rendobar reading inputs from an R2 bucket and writing outputs back.">
   <img src="/images/storage/hero-r2.png" alt="Rendobar reading inputs from and delivering outputs to a Cloudflare R2 bucket, alongside the other storage kinds it connects to" />
@@ -89,7 +75,7 @@ Put an object in `inputs` to read it, and the connection in `destinations` to wr
 
 <CodeGroup>
 
-```typescript SDK
+```typescript TypeScript
 import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({
@@ -109,6 +95,56 @@ console.log(outputUrl(job));
 console.log(job.deliveries);
 ```
 
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar()  # reads RENDOBAR_API_KEY
+
+job = rb.jobs.run(
+    {
+        "type": "ffmpeg",
+        "inputs": {"source": "storage://demo-bucket/raw/clip.mp4"},
+        "params": {"command": "ffmpeg -i source -vf scale=1280:-2 out.mp4"},
+    },
+    destinations=["storage://demo-bucket/exports"],
+)
+
+print(job.output.files[0].url)
+print(job.deliveries)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New() // reads RENDOBAR_API_KEY
+
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params:       rendobar.FfmpegParams{Command: "ffmpeg -i source -vf scale=1280:-2 out.mp4"},
+		Inputs:       map[string]rendobar.Input{"source": rendobar.URL("storage://demo-bucket/raw/clip.mp4")},
+		Destinations: []string{"storage://demo-bucket/exports"},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL)
+	fmt.Println(job.Complete.Deliveries)
+}
+```
+
+```bash CLI
+# The CLI takes storage:// URIs straight in -i, no inputs map needed.
+rb ffmpeg --url-only --deliver storage://demo-bucket/exports -i storage://demo-bucket/raw/clip.mp4 -vf scale=1280:-2 out.mp4
+```
+
 ```bash cURL
 curl https://api.rendobar.com/jobs \
   -H "Authorization: Bearer $RENDOBAR_API_KEY" \
@@ -121,6 +157,8 @@ curl https://api.rendobar.com/jobs \
     },
     "destinations": ["storage://demo-bucket/exports"]
   }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
 ```
 
 </CodeGroup>

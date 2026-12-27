@@ -37,7 +37,7 @@ const fmtDuration = (sec) => {
   }
   return sec >= 60 ? `${Math.round(sec / 60)} min` : `${sec}s`;
 };
-const fmtDays = (n) => `${n} days`;
+const fmtDays = (n) => `${n} ${n === 1 ? "day" : "days"}`;
 
 // label substring (lowercased) -> [limits key, formatter]
 const ROWS = [
@@ -90,15 +90,23 @@ function tierRow(md, labelSubstring) {
     .find((l) => l.includes("|") && l.toLowerCase().includes(labelSubstring));
   if (!line) return null;
   const cells = line.split("|").map((c) => c.trim()).filter(Boolean);
-  return { free: cells[1], pro: cells[2] };
+  return Object.fromEntries(PLANS.map((plan, i) => [plan, cells[i + 1]]));
 }
+
+/** The plan columns of both tables, in order. */
+const PLANS = ["free", "pro", "studio", "max"];
 
 async function main() {
   let source;
   try {
-    const res = await fetch(SOURCE_URL);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    source = await res.json();
+    // PLAN_LIMITS_FILE checks against a local build of the site, ahead of a plan change going live.
+    if (process.env.PLAN_LIMITS_FILE) {
+      source = JSON.parse(readFileSync(process.env.PLAN_LIMITS_FILE, "utf8"));
+    } else {
+      const res = await fetch(SOURCE_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      source = await res.json();
+    }
   } catch (err) {
     console.warn(`⚠ plan-limits source unreachable (${SOURCE_URL}): ${err.message}. Skipping.`);
     return; // exit 0 — let Node drain the socket pool cleanly
@@ -114,12 +122,12 @@ async function main() {
       const row = tierRow(md, label);
       if (!row) continue; // not every row is in every file
       matchedLabels.add(label);
-      const wantFree = fmt(source.plans.free.limits[key]);
-      const wantPro = fmt(source.plans.pro.limits[key]);
-      if (row.free !== wantFree || row.pro !== wantPro) {
-        errors.push(
-          `${file}: "${label}" is | ${row.free} | ${row.pro} | but source says | ${wantFree} | ${wantPro} |`,
-        );
+      // Every plan the source publishes has a column here.
+      const plans = PLANS.filter((plan) => source.plans[plan]);
+      const want = plans.map((plan) => fmt(source.plans[plan].limits[key]));
+      const got = plans.map((plan) => row[plan]);
+      if (want.join("|") !== got.join("|")) {
+        errors.push(`${file}: "${label}" is | ${got.join(" | ")} | but source says | ${want.join(" | ")} |`);
       }
     }
   }

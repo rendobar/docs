@@ -108,6 +108,13 @@
                 ]
               },
               {
+                "group": "Audio",
+                "icon": "volume-high",
+                "pages": [
+                  "jobs/audio/censor"
+                ]
+              },
+              {
                 "group": "Generate",
                 "icon": "sparkles",
                 "pages": [
@@ -127,6 +134,7 @@
               "automation/index",
               "automation/n8n",
               "automation/activepieces",
+              "automation/dify",
               "automation/make",
               "automation/zapier"
             ]
@@ -136,6 +144,10 @@
             "icon": "code",
             "pages": [
               "sdk",
+              "sdk/python",
+              "sdk/go",
+              "sdk/nestjs",
+              "sdk/agent-toolkit",
               "cli",
               "mcp-server"
             ]
@@ -147,6 +159,7 @@
               "concepts/credits",
               "support/limits",
               "support/errors",
+              "support/status",
               "support/versioning"
             ]
           }
@@ -164,6 +177,11 @@
           "anchor": "GitHub",
           "href": "https://github.com/rendobar",
           "icon": "github"
+        },
+        {
+          "anchor": "Service status",
+          "href": "https://status.rendobar.com",
+          "icon": "signal"
         }
       ]
     }
@@ -230,10 +248,6 @@
       "destination": "/mcp-server"
     },
     {
-      "source": "/sdk/:slug*",
-      "destination": "/sdk"
-    },
-    {
       "source": "/n8n/:slug*",
       "destination": "/automation/n8n"
     },
@@ -291,11 +305,11 @@
     "socials": {
       "github": "https://github.com/rendobar",
       "x": "https://x.com/rendobar",
-      "discord": "https://discord.gg/kAGqjBzx8N"
+      "discord": "https://discord.com/invite/kAGqjBzx8N"
     },
     "links": [
       {
-        "title": "Product",
+        "header": "Product",
         "items": [
           {
             "label": "Pricing",
@@ -304,11 +318,15 @@
           {
             "label": "Dashboard",
             "href": "https://app.rendobar.com"
+          },
+          {
+            "label": "Status",
+            "href": "https://status.rendobar.com"
           }
         ]
       },
       {
-        "title": "Legal",
+        "header": "Legal",
         "items": [
           {
             "label": "Terms of service",
@@ -379,6 +397,6 @@
   },
   "feedback": {
     "thumbsRating": true,
-    "suggestEdit": true
+    "suggestEdit": false
   }
 }

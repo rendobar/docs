@@ -7,22 +7,6 @@ keywords: ["storage connection", "connect bucket", "private job input", "job out
 canonical: "https://rendobar.com/docs/storage"
 ---
 
-<script
-  type="application/ld+json"
-  dangerouslySetInnerHTML={{
-    __html: JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "@id": "https://rendobar.com/docs/storage#article",
-      "headline": "Storage connections",
-      "description": "Use your own object storage bucket with Rendobar. Jobs read input files from a connected bucket and write their outputs back to it.",
-      "datePublished": "2026-09-13",
-      "author": { "@type": "Organization", "@id": "https://rendobar.com/#organization" },
-      "publisher": { "@type": "Organization", "@id": "https://rendobar.com/#organization" }
-    })
-  }}
-/>
-
 A storage connection links a bucket you own to Rendobar. Jobs read inputs from the bucket and write outputs back to it, so your files never need to be public.
 
 After you connect a bucket, reference objects in it with the connection id you chose:
@@ -80,8 +64,10 @@ Rendobar suggests an id from the bucket name, and any id must match `[a-z0-9-]{2
 
 A `storage://` URI works anywhere a job accepts a file URL. Put it in `inputs` to read an object, and in `destinations` to write the output:
 
-```typescript
-import { createClient } from "@rendobar/sdk";
+<CodeGroup>
+
+```typescript TypeScript
+import { createClient, outputUrl } from "@rendobar/sdk";
 
 const client = createClient({
   apiKey: process.env.RENDOBAR_API_KEY,
@@ -95,7 +81,78 @@ const job = await client.jobs.run({
   },
   destinations: ["storage://demo-bucket/exports"],
 });
+
+console.log(outputUrl(job));
+console.log(job.deliveries);
 ```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar()  # reads RENDOBAR_API_KEY
+
+job = rb.jobs.run(
+    {
+        "type": "ffmpeg",
+        "inputs": {"source": "storage://demo-bucket/raw/clip.mp4"},
+        "params": {"command": "ffmpeg -i source -vf scale=1280:-2 out.mp4"},
+    },
+    destinations=["storage://demo-bucket/exports"],
+)
+
+print(job.output.files[0].url)
+print(job.deliveries)
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/rendobar/rendobar-go"
+)
+
+func main() {
+	rb := rendobar.New() // reads RENDOBAR_API_KEY
+
+	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
+		Params:       rendobar.FfmpegParams{Command: "ffmpeg -i source -vf scale=1280:-2 out.mp4"},
+		Inputs:       map[string]rendobar.Input{"source": rendobar.URL("storage://demo-bucket/raw/clip.mp4")},
+		Destinations: []string{"storage://demo-bucket/exports"},
+	}, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(job.Complete.Output.File.URL)
+	fmt.Println(job.Complete.Deliveries)
+}
+```
+
+```bash CLI
+# The CLI takes storage:// URIs straight in -i, no inputs map needed.
+rb ffmpeg --url-only --deliver storage://demo-bucket/exports -i storage://demo-bucket/raw/clip.mp4 -vf scale=1280:-2 out.mp4
+```
+
+```bash cURL
+curl https://api.rendobar.com/jobs \
+  -H "Authorization: Bearer $RENDOBAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "ffmpeg",
+    "inputs": { "source": "storage://demo-bucket/raw/clip.mp4" },
+    "params": {
+      "command": "ffmpeg -i source -vf scale=1280:-2 out.mp4"
+    },
+    "destinations": ["storage://demo-bucket/exports"]
+  }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
+```
+
+</CodeGroup>
 
 The same URIs work in the [MCP server](/mcp-server). Call `list_storage` to get the connection ids.
 

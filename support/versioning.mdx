@@ -50,8 +50,12 @@ and call exactly the same code as their replacements.
 
 ## How do I tell what is deprecated?
 
-- **OpenAPI**: the operation carries `"deprecated": true` in
+- **OpenAPI**: the operation carries `"deprecated": true` and the day it was
+  deprecated as `x-deprecated-since` in
   [the spec](https://api.rendobar.com/openapi.json). Generators surface this.
+- **Response header**: every response from a deprecated endpoint carries a
+  `Deprecation` header ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745)), so
+  your own traffic tells you. The TypeScript SDK warns once per endpoint.
 - **TypeScript**: the method carries `@deprecated`, so your editor strikes it
   through and your build can warn.
 - **Changelog**: every deprecation is announced at
@@ -75,7 +79,7 @@ footer, and we would rather fail a release than surprise you with one.
 Pin what you depend on:
 
 ```json
-{ "dependencies": { "@rendobar/sdk": "^5.7.0" } }
+{ "dependencies": { "@rendobar/sdk": "^5.24.0" } }
 ```
 
 A caret is safe here. It accepts every patch and minor, which by the rules above
