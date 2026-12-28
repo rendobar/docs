@@ -162,6 +162,12 @@ Inside `resin`. Take the light times from your resin's data sheet: without them 
 { "printer": "bambu-x1c", "advanced": { "wall_generator": "arachne" } }
 ```
 
+With several filaments, a filament's setting also takes a list with one value for each, in the order of `filaments`:
+
+```json
+{ "advanced": { "nozzle_temperature": [215, 250] } }
+```
+
 The name, the type and the range are checked. The effect is not, and a wrong value can spoil a print or harm a printer. Settings that run programs, read files or name a printer's address are refused.
 
 `"strict": true` fails the job on a slicer warning instead of returning the file with it.
