@@ -152,6 +152,23 @@ A byte budget on H.264 video runs one two-pass encode at a planned bitrate, with
 
 A JPEG headed for JPEG XL is also repacked with its pixels untouched, and the smaller of that and the lossy search ships. A repacked result reports `mode: "lossless"` with no score.
 
+## Which sample do I test a byte budget on?
+
+Use `https://cdn.rendobar.com/assets/examples/sample-large.mp4`: 10 seconds of 1080p, about 31 MB. The short `sample.mp4` is 344 KB, so any budget above that is already met and the job returns the original untouched, which proves nothing.
+
+```bash cURL
+curl -X POST "https://api.rendobar.com/jobs" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "compress.target",
+    "inputs": { "source": "https://cdn.rendobar.com/assets/examples/sample-large.mp4" },
+    "params": { "target": { "maxSize": "5mb" } }
+  }'
+```
+
+Check the result: `originalBytes` in the report is about 31 million, `outputBytes` is at or under 5,000,000, and `status` is `ok`.
+
 ## Which codecs does it use?
 
 With `codec: "auto"`, the pick follows `compatibility`:
