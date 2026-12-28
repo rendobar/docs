@@ -170,9 +170,9 @@ With `compatibility: "modern"` and `codec: "auto"`, an image runs the search on 
 
 With `codec: "auto"`, a `legacy` image reports `codec: "jpeg"`. Pin `jpegli` to choose the JPEG encoder yourself.
 
-## Can I predict the result without encoding?
+## Can I predict the result without writing a file?
 
-`dryRun: true` runs the search and returns the report with a predicted `outputBytes`, but writes no file and uploads nothing. `output.file` is `null`, the same shape as a data job. Use it to quote a compression before committing to it.
+`dryRun: true` runs the search and returns the report with a predicted `outputBytes`, but writes no file and uploads nothing. `output.file` is `null`, the same shape as a data job. The search encodes the input several times, so a dry run is billed about the same as the real job. Use it to choose settings, not to check the price.
 
 ## Parameters
 
