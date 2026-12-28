@@ -59,7 +59,7 @@ curl -X POST "https://api.rendobar.com/jobs" \
 
 `mesh` is a GLB, STL, OBJ, 3MF or STEP file up to 100 MB, or a list of up to 16 for one plate. A finished job as `{ "job": "job_..." }` gives its `print.3mf`, or its `model.glb`.
 
-A model is sliced as it is. To close holes and thicken thin places first, run [`3d.prepare`](/jobs/3d/prepare) and give its result to this job.
+A model is sliced as it is. To close holes and thicken thin places first, run [`3d.prepare`](/jobs/3d/prepare) and give its result to this job. A model it cut into parts is spread over as many plates as it needs.
 
 ## Settings
 
