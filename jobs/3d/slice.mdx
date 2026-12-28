@@ -1,0 +1,221 @@
+---
+title: "Slice a 3D model for your printer"
+sidebarTitle: "Slice"
+description: "Get the G-code or resin file your 3D printer runs from a 3D model, with print time, filament and cost, for more than 600 printers."
+icon: "layer-group"
+keywords: ["slicer api", "gcode api", "stl to gcode api", "bambu lab slicing api", "3d print cost api"]
+canonical: "https://rendobar.com/docs/jobs/3d/slice"
+---
+
+`3d.slice` turns a model into the file your printer runs. It also says how long the print takes and how much filament it needs. Name your printer, and the rest has a default.
+
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+// jobs.run submits and waits for the finished job in one call.
+const job = await client.jobs.run({
+  type: "3d.slice",
+  inputs: { mesh: "https://example.com/bracket.stl" },
+  params: { printer: "bambu-x1c" },
+});
+
+for (const file of job.output.files) console.log(file.path, file.url); // plate.gcode.3mf, project.3mf, ...
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "3d.slice",
+    "inputs": {"mesh": "https://example.com/bracket.stl"},
+    "params": {"printer": "bambu-x1c"},
+})
+
+for file in job.output.files:
+    print(file.path, file.url)  # plate.gcode.3mf, project.3mf, ...
+```
+
+```bash cURL
+curl -X POST "https://api.rendobar.com/jobs" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "3d.slice",
+    "inputs": {"mesh": "https://example.com/bracket.stl"},
+    "params": {"printer": "bambu-x1c"}
+  }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
+```
+
+</CodeGroup>
+
+`mesh` is a GLB, STL, OBJ, 3MF or STEP file up to 100 MB, or a list of up to 16 for one plate. A finished job as `{ "job": "job_..." }` gives its `print.3mf`, or its `model.glb`.
+
+A model is sliced as it is. To close holes and thicken thin places first, run [`3d.print`](/jobs/3d/print) and give its result to this job.
+
+## Settings
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `printer` | A name or id from [the printer list](/jobs/3d/printers), or your own as `{ "kind", "bedMm", "nozzleMm" }` | Required, unless your project file or `profiles` name one |
+| `nozzleMm` | A nozzle your printer has | 0.4, or the nearest |
+| `material` | `pla`, `petg`, `abs`, `asa`, `tpu`, `pla-cf`, `petg-cf`, `pa`, or one filament by name such as `Bambu PLA Matte`. For resin: `standard`, `abs-like`, `tough`, `water-washable` | `pla`, or `standard` for resin |
+| `quality` | `draft`, `standard`, `fine`, `detailed`, `strong` | `standard` |
+| `supports` | `auto`, `tree`, `normal`, `none` | `auto`: only where the shape needs it |
+| `pose` | `keep`, `best` | `keep` |
+| `copies` | 1 to 100 | 1 |
+| `sizeMm` | 1 to 2,000. The longest side | The file's own size |
+
+- `detailed` has the thinnest layers, for figures, and takes much longer. `strong` adds walls and filling, for filament only.
+- `best` tries the promising ways to lay the model down and keeps the quickest one that stands.
+
+### More than one filament
+
+`filaments` replaces `material`. Send one entry for each slot:
+
+```json
+{
+  "printer": "bambu-x1c",
+  "filaments": [
+    { "material": "Bambu PLA Matte", "color": "#f2e6d0" },
+    { "material": "pla", "color": "#202020" },
+    { "material": "Bambu Support For PLA", "use": "support" }
+  ]
+}
+```
+
+Each colour of the model goes to the nearest filament. `"use": "support"` keeps a filament for the layer between the part and its supports.
+
+### Finer settings
+
+Leave these out and your printer's own profile decides. A setting that does nothing for your print is refused before the job starts.
+
+<AccordionGroup>
+<Accordion title="Layers, walls and filling (filament)">
+
+| Setting | Values |
+| --- | --- |
+| `layerHeightMm` | 0.01 to 10. Resin takes it too |
+| `walls` | 1 to 100 lines |
+| `infillPercent` | 0 to 100 |
+| `infillPattern` | `gyroid`, `grid`, `cubic` and others. A wrong one is refused with the full list |
+| `topLayers`, `bottomLayers` | 0 to 100 |
+| `brim` | `auto`, `none`, `ears`, or a width in mm |
+| `seam` | `nearest`, `aligned`, `back`, `random`, `hidden`. Where each layer starts. `hidden` blends the start in |
+| `ironing` | `true` smooths the top faces with the hot nozzle |
+| `smoothCurves` | `true` bends the top layers along gentle curves |
+| `fuzzySkin` | `true` gives a rough outside that hides the lines |
+| `vase` | `true` prints one thin wall in a spiral, hollow and open on top |
+
+</Accordion>
+<Accordion title="Supports">
+
+Inside `support`:
+
+| Setting | Values |
+| --- | --- |
+| `angleDeg` | 0 to 90. Holds up faces flatter than this |
+| `gapMm` | 0 to 5. More space comes off easier |
+| `onPlateOnly` | `true` never stands supports on the part |
+| `density` | 10 to 500 percent of the usual amount. The one support setting for resin |
+
+</Accordion>
+<Accordion title="Parts that must fit (filament)">
+
+Inside `fit`:
+
+| Setting | Values |
+| --- | --- |
+| `holesMm` | -2 to 2. Moves the walls of holes outward |
+| `outsideMm` | -2 to 2. Moves the outside outward. A negative number makes the part smaller |
+| `firstLayerMm` | 0 to 2. Pulls the first layer in |
+| `shrinkPercent` | 0 to 10. How much the plastic shrinks as it cools |
+
+</Accordion>
+<Accordion title="Resin">
+
+Inside `resin`. Take the light times from your resin's data sheet: without them the file holds a general guess, and the job says so in `warnings`.
+
+| Setting | Values |
+| --- | --- |
+| `exposureS` | 0.1 to 200 seconds for each layer |
+| `bottomExposureS` | 0.1 to 600 seconds for the first layers |
+| `bottomLayers` | 3 to 20 |
+| `liftMm`, `liftSpeed` | 0.01 to 50 mm, 0.01 to 1,000 mm per minute |
+| `waitS` | 0 to 60 seconds before each layer |
+| `antiAliasing` | 1 to 16 |
+
+</Accordion>
+<Accordion title="Any other slicer setting">
+
+`advanced` takes OrcaSlicer's own settings by their names, or PrusaSlicer's for resin:
+
+```json
+{ "printer": "bambu-x1c", "advanced": { "wall_generator": "arachne" } }
+```
+
+The name, the type and the range are checked. The effect is not, and a wrong value can spoil a print or harm a printer. Settings that run programs, read files or name a printer's address are refused.
+
+`"strict": true` fails the job on a slicer warning instead of returning the file with it.
+
+</Accordion>
+</AccordionGroup>
+
+## Bring your own profiles
+
+Export your printer, quality or filament settings from OrcaSlicer or Bambu Studio as JSON, and send up to three as `profiles`. They win over `printer`, `quality` and `material`. This is for filament printers only.
+
+```json
+{ "inputs": { "mesh": "https://example.com/bracket.stl", "profiles": ["https://example.com/my-petg.json"] } }
+```
+
+A project 3MF from either program keeps its positions, colours, painted supports and settings, so it needs no `printer`.
+
+## Files you get
+
+| File | What it is |
+| --- | --- |
+| `plate.gcode.3mf` | For Bambu Lab printers |
+| `plate.gcode` | For every other filament printer |
+| `plate.goo`, `plate.ctb` and others | For a resin printer, in the format it reads |
+| `project.3mf` | The same print, still editable in OrcaSlicer or Bambu Studio. Filament only |
+| `layers.json` | The layers as lines, for drawing them on a web page. Filament only |
+| `preview.png` | A picture of the plate |
+
+What does not fit on one plate goes on the next, as `plate-1`, `plate-2` and so on.
+
+`output.data.slice` describes the print:
+
+```json
+{
+  "printer": "Bambu Lab X1 Carbon",
+  "nozzleMm": 0.4,
+  "layerHeightMm": 0.2,
+  "layers": 492,
+  "seconds": 13638,
+  "grams": { "model": 41.1, "support": 29.4, "waste": 0 },
+  "filaments": [
+    { "material": "Generic PLA", "color": null, "grams": 70.5, "meters": 23.6, "cost": 1.41 }
+  ],
+  "plates": 1,
+  "estimated": true
+}
+```
+
+`seconds` covers every plate. `cost` is in US dollars at a usual shop price. All of it is worked out from the file, so a real print differs a little.
+
+Check the first layer of a new printer, material or `advanced` setting before you leave the printer alone.
+
+## Related
+
+- [Printers for 3d.slice](/jobs/3d/printers)
+- [Make a 3D model ready to print](/jobs/3d/print)
+- [How 3D jobs work](/jobs/3d/overview)

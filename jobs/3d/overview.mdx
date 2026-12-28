@@ -1,13 +1,13 @@
 ---
 title: "How 3D jobs work"
 sidebarTitle: "Overview"
-description: "Build, colour, animate, print and convert 3D models with one API. Every 3D job takes files the same way and returns the same result shape."
+description: "Build, colour, animate, slice and convert 3D models with one API. Every 3D job takes files the same way and returns the same result shape."
 icon: "cubes"
 keywords: ["3d api", "3d model api", "game asset api", "text to 3d api", "3d pipeline api"]
 canonical: "https://rendobar.com/docs/jobs/3d/overview"
 ---
 
-Seven jobs make and change 3D models. Each does one thing, and each takes the result of another without a download.
+Eight jobs make and change 3D models. Each does one thing, and each takes the result of another without a download.
 
 | Job | Use it to |
 | --- | --- |
@@ -17,6 +17,7 @@ Seven jobs make and change 3D models. Each does one thing, and each takes the re
 | [`3d.rig`](/jobs/3d/rig) | Add bones |
 | [`3d.animate`](/jobs/3d/animate) | Add moves |
 | [`3d.print`](/jobs/3d/print) | Get a file ready for a 3D printer |
+| [`3d.slice`](/jobs/3d/slice) | Get the file a printer runs, with its time and filament |
 | [`3d.convert`](/jobs/3d/convert) | Change the file format |
 
 ## Pass one job's result to the next
@@ -68,6 +69,7 @@ The files are in `output.files`, under names that do not change. `output.data` s
 | `facts.seed` | Send it back with the same settings to get the same model. `null` when nothing is random |
 | `checks` | What was tested on the finished model, each with `pass`, `warn` or `fail`. A failed check never fails the job |
 | `warnings` | What the job changed or dropped, each with a `code` you can branch on |
+| `slice` | The print's time, filament and cost. Only from [`3d.slice`](/jobs/3d/slice#files-you-get) |
 
 ## Errors
 
