@@ -73,6 +73,7 @@ A model is sliced as it is. To close holes and thicken thin places first, run [`
 | `pose` | `keep`, `best` | `keep` |
 | `copies` | 1 to 100 | 1 |
 | `sizeMm` | 1 to 2,000. The longest side | The file's own size |
+| `units` | `um`, `mm`, `cm`, `m`, `in`, `ft`. The unit of the file's numbers, one for all files. Not with `sizeMm` | Read from the file, or guessed for STL and OBJ |
 | `plate` | `textured`, `smooth`, `cool`, `cool-textured`, `engineering`, `supertack` | The one your printer usually has |
 | `compare` | Other qualities, such as `["draft", "fine"]` | None |
 
@@ -240,7 +241,7 @@ Export your printer, quality or filament settings from OrcaSlicer or Bambu Studi
 { "inputs": { "mesh": "https://example.com/bracket.stl", "profiles": ["https://example.com/my-petg.json"] } }
 ```
 
-A project 3MF from either program keeps its positions, colors, painted supports and settings, so it needs no `printer`. It prints as you laid it out: `sizeMm`, `pose`, `copies` and `stops` change nothing, and `warnings` says so.
+A project 3MF from either program keeps its positions, colors, painted supports and settings, so it needs no `printer`. It prints as you laid it out: `sizeMm`, `pose`, `copies` and `stops` change nothing, and `warnings` says so. Its filament numbers stay: your first filament replaces its filament 1. A colored `print.3mf` from Rendobar goes to the nearest filaments instead.
 
 ## Files you get
 
@@ -292,7 +293,7 @@ For a Bambu Lab printer, the job page in the dashboard has an **Open in Bambu St
 | Check | What it finds |
 | --- | --- |
 | `resin_islands` | Parts that start in mid-air |
-| `resin_traps` | Resin locked inside the print |
+| `sealed_voids` | Resin locked inside the print |
 | `suction_cups` | Hollows open only at the top, which suck at the screen |
 
 A check never fails the job. On a very large resin print the look can run out of time, and these three are then left out.

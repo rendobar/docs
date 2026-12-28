@@ -63,7 +63,8 @@ curl -X POST "https://api.rendobar.com/jobs" \
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| `triangles` | 500 to 200,000, in `model.glb` | By what it is, 6,000 to 16,000 |
+| `triangles` | 500 to 200,000, in `model.glb` | By what it is, 6,000 to 30,000 |
+| `thing` | `person`, `monster`, `animal`, `weapon`, `prop`. What the model is, for a file Rendobar did not make. A monster has two arms and two legs. A person or monster keeps its face and hands, a weapon or prop its hard edges | What the job that made it said, else `prop` |
 | `textureSize` | `1024`, `2048`, `4096` | `2048` |
 | `purpose` | `game` | `game` |
 

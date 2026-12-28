@@ -11,7 +11,7 @@ Eight jobs make and change 3D models. Each does one thing, and each takes the re
 
 | Job | Use it to |
 | --- | --- |
-| [`3d.generate`](/jobs/3d/generate) | Make a model from a prompt or a picture |
+| [`3d.generate`](/jobs/3d/generate) | Make a model, keychain, lithophane or sign from a prompt or a picture |
 | [`3d.texture`](/jobs/3d/texture) | Give a model new colours |
 | [`3d.remesh`](/jobs/3d/remesh) | Make a model lighter, with an even surface |
 | [`3d.rig`](/jobs/3d/rig) | Add bones |
@@ -63,7 +63,7 @@ The files are in `output.files`, under names that do not change. `output.data` s
 
 | Field | Meaning |
 | --- | --- |
-| `facts.thing` | What Rendobar took it for: `person`, `monster`, `animal`, `weapon`, `prop` or `unknown`. It sets the default size and detail. When it is wrong, name the thing in `prompt` and run the job again. |
+| `facts.thing` | What Rendobar took it for: `person`, `monster`, `animal`, `weapon`, `prop` or `unknown`. It sets the default size and detail. When it is wrong, name the thing in `prompt` and run the job again. After another job, send `thing` where the job takes one. |
 | `facts.sizeMm` | Width, height and depth in millimetres |
 | `facts.parts` | How many parts a print is cut into. `null` when it is not a print |
 | `facts.seed` | Send it back with the same settings to get the same model. `null` when nothing is random |
@@ -77,10 +77,11 @@ A bad request fails on `POST /jobs` with `VALIDATION_ERROR`, before anything is 
 
 | Code | When |
 | --- | --- |
-| `NOT_A_FIGURE` | Bones were asked for something without two arms and two legs |
+| `NOT_A_FIGURE` | Bones were asked for something without two arms and two legs, or `cuts` for an animal, weapon or prop. Use `parts` for those |
 | `MESH_INVALID` | The model is broken, empty, compressed or over a limit |
 | `BONES_UNKNOWN` | The model has bones, but not named the usual way. Run [`3d.rig`](/jobs/3d/rig) on it to replace them |
-| `PRINT_TOO_BIG` | A print does not fit the bed, even cut into 7 parts. The message gives its size. Charged for the time used |
+| `PRINT_TOO_BIG` | A print does not fit the bed, even cut into 7 parts for a figure or 16 for anything else. The message gives its size. Charged for the time used |
+| `PRINT_CUT_IMPOSSIBLE` | The model has no place for the `parts` or `cuts` you asked for. The message says what to ask for instead. Not charged |
 | `SLICE_REFUSED` | [`3d.slice`](/jobs/3d/slice) cannot print this: too large for the printer, a setting the slicer refuses, or a resin print that takes too long to slice. The message says which. Charged for the time used |
 | `INPUT_FETCH_FAILED` | A file could not be downloaded, or a picture is over 25 MB |
 | `JOB_TIMEOUT` | The job reached its time limit. Not charged |

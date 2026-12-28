@@ -79,6 +79,7 @@ Send one front picture instead of a prompt. It is painted on as it is, so `promp
 | --- | --- | --- |
 | `prompt` | 1 to 2,000 characters | Required without a picture |
 | `style` | Up to 1,000 characters. With `prompt` only | None |
+| `thing` | `person`, `monster`, `animal`, `weapon`, `prop`. What the model is, for a file Rendobar did not make. A monster has two arms and two legs. It decides what may turn to metal, and a weapon gets the same paint on both sides | What the job that made it said, else read from `prompt`, else `prop` |
 | `textureSize` | `1024`, `2048`, `4096` | `2048` |
 | `seed` | Whole number, 0 or more. With `prompt` only | Random, returned in `output.data.facts.seed` |
 

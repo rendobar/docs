@@ -23,7 +23,7 @@ const job = await client.jobs.run({
   params: { sizeMm: 200, printer: "filament" },
 });
 
-for (const file of job.output.files) console.log(file.path, file.url); // print.3mf, model.glb, preview.png
+for (const file of job.output.files) console.log(file.path, file.url); // print.3mf, print.stl, model.glb, preview.png
 ```
 
 ```python Python
@@ -39,7 +39,7 @@ job = rb.jobs.run({
 })
 
 for file in job.output.files:
-    print(file.path, file.url)  # print.3mf, model.glb, preview.png
+    print(file.path, file.url)  # print.3mf, print.stl, model.glb, preview.png
 ```
 
 ```bash cURL
@@ -63,19 +63,31 @@ curl -X POST "https://api.rendobar.com/jobs" \
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| `printer` | `filament`, `resin`. It sets the thinnest wall, the gap around the pegs and the build space | `filament` |
-| `sizeMm` | 10 to 1,270 for filament, 10 to 529 for resin. The height | An STL keeps its own size, anything else is 150 high |
-| `bedMm` | Your printer's width, depth and height, each 20 to 2,000 | `[256, 256, 256]` for filament, `[200, 125, 210]` for resin |
-| `parts` | `auto`, `one`, or 2 to 7 | `auto`: whole when it fits, else cut |
+| `printer` | `filament`, `resin`, a name or id from [the printer list](/jobs/3d/printers), or your own as `{ "kind", "bedMm", "nozzleMm" }`. It sets the thinnest wall, the gap around the pegs and the build space | `filament` |
+| `sizeMm` | 10 to 1,270 for filament, 10 to 529 for resin. The longest side, before it is cut | An STL keeps its own size, anything else is 150 on its longest side |
+| `units` | `um`, `mm`, `cm`, `m`, `in`, `ft`. The unit of an STL's numbers. Not with `sizeMm` | `mm` |
+| `bedMm` | Width, depth and height, each 20 to 2,000. Wins over the printer's own | `[256, 256, 256]` for filament, `[200, 125, 210]` for resin, or your named printer's |
+| `parts` | `auto`, `one`, or 2 to 7 | `auto`: whole when it fits, else the fewest parts that do, up to 7 for a figure and 16 for anything else |
 | `cuts` | A list of `neck`, `waist`, `shoulders`, `wrists`, `thighs`. For a figure, instead of `parts` | None |
+| `thing` | `person`, `monster`, `animal`, `weapon`, `prop`. What the model is, for a file Rendobar did not make. A monster has two arms and two legs. A person or monster gets a base and is cut at the joints | What the job that made it said, else `person` with `cuts`, else `prop` |
+| `hollow` | `true`, `false`. Resin only. `false` prints it solid | `true` |
+
+On a Bambu Lab P1 or X1, name your printer: a model in one piece may then be up to 232 x 250 mm.
+
+A filament print in one piece that would stand on small points gets a flat foot. Up to 1 mm is cut off its underside, or a 1.6 mm base goes under it. The `base` check says which. An STL that keeps its own size is left as it is.
+
+A resin print is hollowed to a 2 mm wall where that saves 10 ml or more, in every part, with drain holes. The `hollow` check gives the resin saved. Plug the holes after washing.
 
 ## Files you get
 
 | File | What it is |
 | --- | --- |
-| `print.3mf` | Every part laid out for a slicer |
+| `print.3mf` | Every part laid out for a slicer. For a filament printer it keeps up to 4 colors of a GLB |
+| `print.stl` or `parts/<part>.stl` | The whole model, or each part, as STL in millimeters |
 | `model.glb` | The detailed model at the print's size, before it is cut. Print it again at another size from this one |
 | `preview.png` | A picture of the result |
+
+The `colours` check lists the colors in filament order, and `preview.png` shows them. A figure's skin is always one of them. Every further color makes the print take longer and waste more plastic. To print in fewer colors, give `3d.slice` fewer filaments.
 
 `output.data.facts.parts` says how many parts there are. [How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
 

@@ -1,13 +1,13 @@
 ---
 title: "Generate a 3D model"
 sidebarTitle: "Generate"
-description: "Generate a 3D model from a text prompt or one picture: a textured game asset with optional bones, or a closed file laid out for a 3D printer."
+description: "Generate a 3D model from a prompt or one picture: a textured game asset, a file for a 3D printer, or a keychain, sign or lithophane."
 icon: "cube"
 keywords: ["text to 3d api", "image to 3d api", "3d model generation api", "ai 3d model api", "game asset generator api", "glb api"]
 canonical: "https://rendobar.com/docs/jobs/3d/generate"
 ---
 
-`3d.generate` makes a 3D model from a prompt or one picture. The result is a textured model for a game or an app, or a file for a 3D printer. A job runs for several minutes.
+`3d.generate` makes a 3D model from a prompt or one picture. The result is a textured model for a game or an app, or a file for a 3D printer. A job runs for several minutes. A [keychain, lithophane or sign](#make-a-keychain-lithophane-or-sign) is ready in under a minute.
 
 <CodeGroup>
 
@@ -72,12 +72,13 @@ Send one picture of the whole thing, not cropped. Say in `prompt` what it shows,
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| `prompt` | 1 to 2,000 characters | Required without a picture |
+| `prompt` | 1 to 2,000 characters | Required without a picture or `text` |
+| `method` | `auto`, `sculpt`, `keychain`, `lithophane`, `sign`. How it is made | `auto`: picked from your settings and your prompt |
 | `purpose` | `game`, `print` | `game` |
 | `rig` | `true`, `false`. Adds bones to a person, or a creature with two arms and two legs. `game` only | `false` |
 | `style` | Up to 1,000 characters. The look, in your own words | The look of the picture or the prompt |
-| `sizeMm` | 10 to 100,000 for `game`. For `print`, 10 to 1,270 with `filament` and 10 to 529 with `resin`. Height, or length for something held in the hand | Its real size for `game`, 150 for `print` |
-| `triangles` | 2,000 to 150,000, in `model.glb`. `game` only | By what it is, 6,000 to 16,000 |
+| `sizeMm` | 10 to 100,000 for `game`. For `print`, 10 to 1,270 with `filament` and 10 to 529 with `resin`. For `game` its height, or its length when it is held in the hand. For `print` its longest side | Its real size for `game`, 150 for `print` |
+| `triangles` | 2,000 to 150,000, in `model.glb`. `game` only | By what it is, 6,000 to 30,000 |
 | `textureSize` | `1024`, `2048`, `4096`. `game` only | By what it is |
 | `model` | `economy`, `standard`, `premium`, or [one exact model](#run-one-exact-model) | `standard` |
 | `printer` | `filament`, `resin`. `print` only | `filament` |
@@ -85,13 +86,43 @@ Send one picture of the whole thing, not cropped. Say in `prompt` what it shows,
 
 `economy` makes half the triangles and costs less. `premium` makes half more.
 
+## Make a keychain, lithophane or sign
+
+These are for filament printers. Say what you want in `prompt`, or name it in `method`.
+
+```json
+{
+  "type": "3d.generate",
+  "params": { "method": "keychain", "text": "Ahmed", "colors": ["#000000", "#ffffff"] }
+}
+```
+
+- A **keychain** shows a picture or a few words, not both.
+- A **lithophane** is a panel that shows a photo when light shines through it. It needs a picture.
+- A **sign** is words on a plate.
+
+| Setting | For | Values | Default |
+| --- | --- | --- | --- |
+| `text` | Keychain, sign | One to three lines, up to 300 characters, in Latin, Cyrillic or Arabic letters | Read from `prompt` |
+| `colors` | Keychain, sign | The spools you have as a list, the plate first. A sign takes two. A keychain of a picture takes up to four, or a number | Up to 4 for a picture, black and white for words |
+| `shape` | Keychain, sign | `outline`, `round` or `square` for a keychain. `rounded`, `outline` or `none` for a sign | `outline`, `rounded` |
+| `font` | Keychain, sign | `bold`, `arabic`, `narrow`, `serif`, `script` | The first of these that has every letter |
+| `ring` | Keychain | `true`, `false`. Adds a loop for a key ring | `true` |
+| `curve` | Lithophane | 0 to 330 degrees round the light | 0, flat |
+| `thinMm`, `thickMm` | Lithophane | 0.4 to 4 at the brightest place, 0.8 to 8 at the darkest, at least 0.4 apart | 0.8 and 3 |
+| `frameMm` | Lithophane | 0 to 50. The frame round the picture | 3 |
+
+`sizeMm` is the longest side, 20 to 600. The defaults are 50 for a keychain, 120 for a lithophane and 150 for a sign.
+
+`output.data.facts.method` says how it was made. `output.data.sliceSettings` holds the settings that suit it. Add your `printer` and send them with `print.3mf` to [`3d.slice`](/jobs/3d/slice).
+
 ## Files you get
 
 | File | When | What it is |
 | --- | --- | --- |
 | `model.glb` | Always | The model |
-| `unity.zip` | `purpose: game` | A Unity package: the model, its textures, lighter versions for distance and an import script |
-| `print.3mf` | `purpose: print` | The closed model laid out for a slicer, in parts only when it does not fit the printer |
+| `unity.zip` | For a game | A Unity package: the model, its textures, lighter versions for distance and an import script |
+| `print.3mf` | For a print, keychain, lithophane or sign | The closed model laid out for a slicer. A print is in parts only when it does not fit the printer |
 | `preview.png`, `views/*.png` | Always | Pictures of the result |
 
 [How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
@@ -109,7 +140,7 @@ Ask for one thing per job. A four-legged animal can be generated, but it gets no
 
 ## Run one exact model
 
-Set `model` to `hunyuan3d-2.1` or `pixal3d` to run only that model on your picture. It returns the shape without colour, up to 500,000 triangles, and its size means nothing. `prompt`, `purpose`, `rig`, `style`, `sizeMm`, `triangles` and `textureSize` are refused. The model's own settings open instead.
+Set `model` to `hunyuan3d-2.1` or `pixal3d` to run only that model on your picture. It returns the shape without colour, up to 500,000 triangles, and its size means nothing. Of the settings above it takes only `seed`. The model's own settings open instead.
 
 ```json
 {
@@ -118,8 +149,6 @@ Set `model` to `hunyuan3d-2.1` or `pixal3d` to run only that model on your pictu
   "params": { "model": "hunyuan3d-2.1", "steps": 50, "octreeResolution": 384 }
 }
 ```
-
-Both also take `seed`.
 
 ### hunyuan3d-2.1 settings
 

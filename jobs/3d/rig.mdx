@@ -22,7 +22,7 @@ const job = await client.jobs.run({
   inputs: { mesh: "https://example.com/character.glb" },
 });
 
-for (const file of job.output.files) console.log(file.path, file.url); // model.glb, unity.zip, pictures
+for (const file of job.output.files) console.log(file.path, file.url); // model.glb, model.fbx, unity.zip, pictures
 ```
 
 ```python Python
@@ -37,7 +37,7 @@ job = rb.jobs.run({
 })
 
 for file in job.output.files:
-    print(file.path, file.url)  # model.glb, unity.zip, pictures
+    print(file.path, file.url)  # model.glb, model.fbx, unity.zip, pictures
 ```
 
 ```bash cURL
@@ -67,6 +67,7 @@ A model from [`3d.generate`](/jobs/3d/generate) stands right only when it was ma
 | File | What it is |
 | --- | --- |
 | `model.glb` | The model with its skeleton |
+| `model.fbx` | The same, for engines that read FBX |
 | `unity.zip` | A Unity package: the model, its textures, lighter versions for distance and an import script |
 | `preview.png`, `views/*.png` | Pictures of the result |
 
