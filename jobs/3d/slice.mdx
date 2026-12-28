@@ -73,9 +73,13 @@ A model is sliced as it is. To close holes and thicken thin places first, run [`
 | `pose` | `keep`, `best` | `keep` |
 | `copies` | 1 to 100 | 1 |
 | `sizeMm` | 1 to 2,000. The longest side | The file's own size |
+| `plate` | `textured`, `smooth`, `cool`, `cool-textured`, `engineering`, `supertack` | The one your printer usually has |
+| `compare` | Other qualities, such as `["draft", "fine"]` | None |
 
 - `detailed` has the thinnest layers, for figures, and takes much longer. `strong` adds walls and filling, for filament only.
 - `best` tries the promising ways to lay the model down and keeps the quickest one that stands.
+- `plate` sets the bed heat, so name yours when you changed it. A plate your printer does not take is refused. Filament only.
+- `compare` slices the model once more for each quality you list, and gives their time, weight and cost next to yours. You get the files of `quality` only. Filament only.
 
 ### More than one filament
 
@@ -92,7 +96,27 @@ A model is sliced as it is. To close holes and thicken thin places first, run [`
 }
 ```
 
-Each colour of the model goes to the nearest filament. `"use": "support"` keeps a filament for the layer between the part and its supports.
+Each color of the model goes to the nearest filament. `"use": "support"` keeps a filament for the layer between the part and its supports.
+
+### Stop at a height
+
+`stops` pauses the print, or changes the filament, once a height is printed. Pause to drop in a magnet or a nut. Change the filament for a sign with letters in a second color:
+
+```json
+{
+  "printer": "bambu-p1s",
+  "filaments": [
+    { "material": "pla", "color": "#ffffff" },
+    { "material": "pla", "color": "#d01010" }
+  ],
+  "stops": [
+    { "atMm": 4 },
+    { "atMm": 8, "filament": 2 }
+  ]
+}
+```
+
+`atMm` counts from the plate. `filament` is the place in `filaments`, from 1. A stop without it is a pause. With a filament change, the model's own colors are left out. Filament only.
 
 ### Finer settings
 
@@ -183,7 +207,7 @@ Export your printer, quality or filament settings from OrcaSlicer or Bambu Studi
 { "inputs": { "mesh": "https://example.com/bracket.stl", "profiles": ["https://example.com/my-petg.json"] } }
 ```
 
-A project 3MF from either program keeps its positions, colours, painted supports and settings, so it needs no `printer`. It prints as you laid it out: `sizeMm`, `pose` and `copies` change nothing, and `warnings` says so.
+A project 3MF from either program keeps its positions, colors, painted supports and settings, so it needs no `printer`. It prints as you laid it out: `sizeMm`, `pose`, `copies` and `stops` change nothing, and `warnings` says so.
 
 ## Files you get
 
@@ -211,12 +235,33 @@ What does not fit on one plate goes on the next, as `plate-1`, `plate-2` and so 
   "filaments": [
     { "material": "Generic PLA", "color": null, "grams": 70.5, "meters": 23.6, "cost": 1.41 }
   ],
+  "cost": 1.41,
+  "filamentChanges": 0,
   "plates": 1,
+  "files": [{ "name": "plate.gcode.3mf", "seconds": 13638, "grams": 70.5 }],
+  "breakdown": [
+    { "use": "supports", "seconds": 5210, "grams": 29.4 },
+    { "use": "walls", "seconds": 4870, "grams": 24.8 }
+  ],
+  "parts": [{ "name": "part-1", "copies": 1, "grams": 70.5, "cost": 1.41 }],
+  "tips": [{ "code": "supports_heavy", "message": "Supports take 42% of the plastic. ..." }],
   "estimated": true
 }
 ```
 
-`seconds` covers every plate. `cost` is in US dollars at a usual shop price. All of it is worked out from the file, so a real print differs a little.
+`seconds` covers every plate, and `files` gives each one. `cost` is in US dollars at a usual shop price. `breakdown` lists every use, the slowest first. `compared` is there when you sent `compare`. Resin has no `breakdown`, `parts` or `tips`. All of it is worked out from the file, so a real print differs a little.
+
+`output.data.checks` says whether the model has holes and fits the plate. For resin it also looks at every layer:
+
+| Check | What it finds |
+| --- | --- |
+| `resin_islands` | Parts that start in mid-air |
+| `resin_traps` | Resin locked inside the print |
+| `suction_cups` | Hollows open only at the top, which suck at the screen |
+
+A check never fails the job. On a very large resin print the look can run out of time, and these three are then left out.
+
+While the job runs, `job.progress` events carry `eta` in seconds and, for more than one plate, `metrics` with `plate` and `plates`.
 
 Check the first layer of a new printer, material or `advanced` setting before you leave the printer alone.
 
