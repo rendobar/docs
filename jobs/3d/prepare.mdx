@@ -1,13 +1,13 @@
 ---
 title: "Make a 3D model ready to print"
-sidebarTitle: "Print"
+sidebarTitle: "Prepare for printing"
 description: "Get a print file from a 3D model: closed, sized, thickened where it is too thin, and cut into parts with pegs when it does not fit your printer."
 icon: "print"
 keywords: ["3d printing api", "3mf api", "make stl printable api", "split model for 3d printing", "mesh repair api"]
-canonical: "https://rendobar.com/docs/jobs/3d/print"
+canonical: "https://rendobar.com/docs/jobs/3d/prepare"
 ---
 
-`3d.print` closes a model, sizes it, thickens what is too thin and cuts it into parts with pegs when it does not fit the printer. The result opens in your slicer.
+`3d.prepare` closes a model, sizes it, thickens what is too thin and cuts it into parts with pegs when it does not fit the printer. The result opens in your slicer.
 
 <CodeGroup>
 
@@ -18,7 +18,7 @@ const client = createClient({ apiKey: "rb_YOUR_KEY" });
 
 // jobs.run submits and waits for the finished job in one call.
 const job = await client.jobs.run({
-  type: "3d.print",
+  type: "3d.prepare",
   inputs: { mesh: "https://example.com/dragon.glb" },
   params: { sizeMm: 200, printer: "filament" },
 });
@@ -33,7 +33,7 @@ rb = Rendobar(api_key="rb_YOUR_KEY")
 
 # jobs.run submits and waits for the finished job in one call.
 job = rb.jobs.run({
-    "type": "3d.print",
+    "type": "3d.prepare",
     "inputs": {"mesh": "https://example.com/dragon.glb"},
     "params": {"sizeMm": 200, "printer": "filament"},
 })
@@ -47,7 +47,7 @@ curl -X POST "https://api.rendobar.com/jobs" \
   -H "Authorization: Bearer rb_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "type": "3d.print",
+    "type": "3d.prepare",
     "inputs": {"mesh": "https://example.com/dragon.glb"},
     "params": {"sizeMm": 200, "printer": "filament"}
   }'
@@ -63,9 +63,9 @@ curl -X POST "https://api.rendobar.com/jobs" \
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| `printer` | `resin`, `filament` | `resin` |
-| `sizeMm` | 10 to 529 for resin, 10 to 1,270 for filament. The height | An STL keeps its own size, anything else is 150 high |
-| `bedMm` | Your printer's width, depth and height, each 20 to 2,000 | `[200, 125, 210]` for resin, `[256, 256, 256]` for filament |
+| `printer` | `filament`, `resin`. It sets the thinnest wall, the gap around the pegs and the build space | `filament` |
+| `sizeMm` | 10 to 1,270 for filament, 10 to 529 for resin. The height | An STL keeps its own size, anything else is 150 high |
+| `bedMm` | Your printer's width, depth and height, each 20 to 2,000 | `[256, 256, 256]` for filament, `[200, 125, 210]` for resin |
 | `parts` | `auto`, `one`, or 2 to 7 | `auto`: whole when it fits, else cut |
 | `cuts` | A list of `neck`, `waist`, `shoulders`, `wrists`, `thighs`. For a figure, instead of `parts` | None |
 

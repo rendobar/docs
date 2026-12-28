@@ -76,10 +76,11 @@ Send one picture of the whole thing, not cropped. Say in `prompt` what it shows,
 | `purpose` | `game`, `print` | `game` |
 | `rig` | `true`, `false`. Adds bones to a person, or a creature with two arms and two legs. `game` only | `false` |
 | `style` | Up to 1,000 characters. The look, in your own words | The look of the picture or the prompt |
-| `sizeMm` | 10 to 100,000 for `game`, 10 to 529 for `print`. Height, or length for something held in the hand | Its real size for `game`, 150 for `print` |
+| `sizeMm` | 10 to 100,000 for `game`. For `print`, 10 to 1,270 with `filament` and 10 to 529 with `resin`. Height, or length for something held in the hand | Its real size for `game`, 150 for `print` |
 | `triangles` | 2,000 to 150,000. `game` only | By what it is, 18,000 to 52,000 |
 | `textureSize` | `1024`, `2048`, `4096`. `game` only | By what it is |
 | `model` | `economy`, `standard`, `premium`, or [one exact model](#run-one-exact-model) | `standard` |
+| `printer` | `filament`, `resin`. `print` only | `filament` |
 | `seed` | Whole number, 0 or more | Random, returned in `output.data.facts.seed` |
 
 `economy` makes half the triangles and costs less. `premium` makes half more.
@@ -90,12 +91,12 @@ Send one picture of the whole thing, not cropped. Say in `prompt` what it shows,
 | --- | --- | --- |
 | `model.glb` | Always | The model |
 | `unity.zip` | `purpose: game` | A Unity package: the model, its textures, lighter versions for distance and an import script |
-| `print.3mf` | `purpose: print` | The closed model laid out for a slicer, in parts only when it does not fit a resin printer |
+| `print.3mf` | `purpose: print` | The closed model laid out for a slicer, in parts only when it does not fit the printer |
 | `preview.png`, `views/*.png` | Always | Pictures of the result |
 
 [How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
 
-For a filament printer, another size or your own cuts, run [`3d.print`](/jobs/3d/print) on the result.
+For another size, your own build space or your own cuts, run [`3d.prepare`](/jobs/3d/prepare) on the result.
 
 ## Write a prompt that works
 
@@ -154,10 +155,10 @@ Both also take `seed`.
 
 ## Finish an exact model's shape
 
-Continue with [`3d.remesh`](/jobs/3d/remesh), [`3d.texture`](/jobs/3d/texture) or [`3d.print`](/jobs/3d/print).
+Continue with [`3d.remesh`](/jobs/3d/remesh), [`3d.texture`](/jobs/3d/texture) or [`3d.prepare`](/jobs/3d/prepare).
 
 ## Related
 
 - [How 3D jobs work](/jobs/3d/overview)
 - [Add moves to a character](/jobs/3d/animate)
-- [Make a model ready to print](/jobs/3d/print)
+- [Make a model ready to print](/jobs/3d/prepare)
