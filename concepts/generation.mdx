@@ -15,7 +15,7 @@ Images are the first modality. You can generate an image from a text prompt, or 
 
 <CardGroup cols={2}>
   <Card title="Image generate" icon="image" href="/jobs/image-generate">
-    Turn a text prompt into a webp image. Pick a tier or pin an exact model.
+    Turn a text prompt into images: webp, png, or jpeg, up to 10 per run. Pick a tier or pin an exact model.
   </Card>
   <Card title="Image edit" icon="wand-magic-sparkles" href="/jobs/image-edit">
     Edit one to four reference images from a plain-language instruction.
@@ -28,14 +28,14 @@ More modalities will join the same surface over time. Only image generation and 
 
 Every generation job takes a `model`. You can name a tier and let the platform choose, or pin an exact model id.
 
-- **Tiers** (`economy`, `standard`, `premium`) express a price and quality posture without naming a model. Omit `model` and you get `economy`.
+- **Tiers** (`economy`, `standard`, `premium`) express a price and quality posture without naming a model. Omit `model` and you get `premium` on `image.generate` and `economy` on `image.edit`.
 - **Exact ids** (for example `qwen-image-2512`) pin the model and unlock its own controls, such as denoise steps, guidance, and a negative prompt.
 
 Tier aliases can be re-pointed to newer models as the catalog grows. Pin an exact id when you need a result to stay stable across that change.
 
 ## How do I discover models?
 
-`GET /models` returns the live catalog: every model with its supported jobs, tier, relative price, capabilities, and step range. Filter to one job type with `?job=`. Build a model picker against this endpoint instead of hardcoding the list.
+`GET /models` returns the live catalog: every model your workspace can run, with its supported jobs, tier, relative price, capabilities, step range, and a short guide to what it is good and bad at. Filter to one job type with `?job=`. Build a model picker against this endpoint instead of hardcoding the list.
 
 ```bash
 curl "https://api.rendobar.com/models?job=image.generate" \
@@ -48,8 +48,12 @@ curl "https://api.rendobar.com/models?job=image.generate" \
     {
       "id": "qwen-image-2512",
       "jobs": ["image.generate"],
-      "tier": "premium",
+      "tier": null,
       "underReview": false,
+      "release": "ga",
+      "bestFor": "Text-to-image with accurate text rendering, 50 steps with real guidance and negative prompts.",
+      "limits": "Text to image only, with no reference images. Sizes snap to 7 fixed buckets. Slow and costly: about 36 s per draw and 175 s to load cold.",
+      "license": "Apache-2.0",
       "priceTier": "$$$$",
       "maxRefImages": 0,
       "steps": { "default": 50, "min": 20, "max": 50 },
@@ -61,13 +65,15 @@ curl "https://api.rendobar.com/models?job=image.generate" \
 }
 ```
 
+`bestFor` and `limits` are written so a person or an agent can choose a model without trying each one, and `license` names the licence of the model's weights.
+
 `priceTier` compares models against each other, from `$` to `$$$$`. It is not a per-image charge, because jobs bill on the compute they actually use, cost-plus. See [credits and billing](/concepts/credits).
 
 A model with `underReview: true` is pulled from tier resolution while we re-evaluate its cost and quality. It stays listed so a caller pinning it can see why the submit was rejected, but no tier resolves to it and pinning it returns `VALIDATION_ERROR`.
 
 ## Does every model use the same job shape?
 
-A generation job is a [job](/concepts/job) like any other. You submit it to `POST /jobs`, it runs async, and you poll, [wait](/sdk#wait), or receive a [webhook](/guides/webhooks). The image jobs return a single webp file in `output.file`, with `output.data` set to `null` and the seed used in `output.file.meta.seed`. The job's top-level `model` field names the exact model that ran, even when you asked for a tier.
+A generation job is a [job](/concepts/job) like any other. You submit it to `POST /jobs`, it runs async, and you poll, [wait](/sdk#wait), or receive a [webhook](/guides/webhooks). The image jobs return a single webp file in `output.file` by default, with `output.data` set to `null` and the seed used in `output.file.meta.seed`. With `count` above 1 they return every image in `output.files`, each with its own seed. The job's top-level `model` field names the exact model that ran, even when you asked for a tier.
 
 One thing is specific to generation. While the model denoises, the job emits `job.preview` events carrying a small frame of the image as it resolves, so a client can show the picture arriving instead of a spinner. Previews are decoration: they are never replayed, and a model can emit none. See [watch it render](/jobs/image-generate#watch-it-render).
 

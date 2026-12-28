@@ -1,14 +1,14 @@
 ---
 title: "Generate an image from a prompt"
 sidebarTitle: "Image generate"
-description: "Generate a webp image from a text prompt on hosted diffusion models. Pick an economy, standard, or premium tier, or pin an exact model id."
+description: "Generate images from a text prompt on hosted diffusion models. Pick a tier or pin a model, then set the format, aspect ratio, and up to 10 images per run."
 icon: "image"
 keywords: ["image generation api", "text to image api", "flux api", "qwen image api", "ai image api", "diffusion api", "generate image from prompt", "webp image api", "text to image rest api"]
 canonical: "https://rendobar.com/docs/jobs/image-generate"
 tag: "Live"
 ---
 
-`image.generate` turns a text prompt into an image on a hosted diffusion model. Ask for a tier and the platform picks the model, or pin an exact model id to reach its own controls. The result is a webp file returned as a signed URL, the same async job shape as everything else on Rendobar.
+`image.generate` turns a text prompt into an image on a hosted diffusion model. Ask for a tier and the platform picks the model, or pin an exact model id to reach its own controls. The result is a webp, png, or jpeg file returned as a signed URL, the same async job shape as everything else on Rendobar. One job can make up to 10 images.
 
 This is one product in [Rendobar's Generation API](/concepts/generation).
 
@@ -44,7 +44,7 @@ rb = Rendobar(api_key="rb_YOUR_KEY")
 job = rb.jobs.run({
     "type": "image.generate",
     "params": {
-        "model": "economy",  # the default tier
+        "model": "premium",  # the default tier
         "prompt": "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
         "width": 1024,
         "height": 1024,
@@ -69,9 +69,9 @@ func main() {
 	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
 
 	// Jobs.Run submits and waits for the finished job in one call.
-	// A params struct per model or tier: Economy is the default tier.
+	// A params struct per model or tier: Premium is the default tier.
 	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
-		Params: rendobar.ImageGenerateEconomyParams{
+		Params: rendobar.ImageGeneratePremiumParams{
 			Prompt: "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
 			Width:  rendobar.Ptr[int64](1024),
 			Height: rendobar.Ptr[int64](1024),
@@ -110,7 +110,7 @@ No `inputs` are needed. The prompt is the whole request. Every generation job is
 
 ## What does an image job return?
 
-A completed job carries a single webp file in `output.file`. `output.data` is `null`, because generation writes a file rather than computing an answer. One job makes one image, so `output.files` always holds exactly that file. For several variations, submit one job per seed.
+A completed job carries a single webp file in `output.file`. `output.data` is `null`, because generation writes a file rather than computing an answer. With the default `count` of 1, `output.files` holds exactly that file. For several images in one run, see [several images](#several-images).
 
 ```json
 {
@@ -131,6 +131,35 @@ A completed job carries a single webp file in `output.file`. `output.data` is `n
 ```
 
 The real dimensions are in `output.file.meta`. Each model snaps your requested `width` and `height` to a size it can render, so the returned image can differ from what you asked for. `meta.seed` is the seed the model used, a random one when you sent none. Send it back as `seed` to reproduce the image. The full [output shape](/concepts/job#the-output) is the same for every job type.
+
+## How do I get several images in one run? {#several-images}
+
+Set `count` to between 2 and 10. The model loads once and draws the images one after another, so a set costs less than the same number of separate jobs. Every image uses the same prompt with the next seed: `seed`, `seed + 1`, and so on.
+
+```json
+{
+  "type": "image.generate",
+  "params": { "prompt": "A red bicycle leaning on a brick wall", "count": 4, "seed": 7, "format": "jpeg", "aspectRatio": "16:9" }
+}
+```
+
+With `count` above 1, `output.file` is `null` and `output.files` holds every image in order. Each file reports its own seed in `meta.seed`. The first two of the four:
+
+```json
+{
+  "data": null,
+  "file": null,
+  "files": [
+    { "url": "https://api.rendobar.com/v/job_abc123/<token>/a1b2c3d4/image-1.jpeg", "path": "image-1.jpeg", "type": "image", "size": 401230, "meta": { "format": "jpeg", "width": 1360, "height": 768, "seed": 7 } },
+    { "url": "https://api.rendobar.com/v/job_abc123/<token>/a1b2c3d4/image-2.jpeg", "path": "image-2.jpeg", "type": "image", "size": 398114, "meta": { "format": "jpeg", "width": 1360, "height": 768, "seed": 8 } }
+  ],
+  "expiresAt": 1735689600000
+}
+```
+
+If some images finish and a later one fails, the job still completes with the finished images, and `output.data` is `{ "requested": 4, "produced": 2 }`. The job fails only when no image finished. Cancelling stops the set before the next image starts.
+
+A set must fit your plan's job time limit. If it would not, `POST /jobs` returns `PLAN_LIMIT` before anything is billed, and the message names the largest `count` that fits.
 
 The job itself carries a top-level `model` field with the exact model id that ran. When you ask for a tier, `model` and `params.model` both show the id the tier resolved to.
 
@@ -162,7 +191,7 @@ Previews are decoration and never hold up a job. They are ephemeral: nothing is 
 
 ## Should I pick a tier or a model?
 
-Set `model` to a tier alias for a price and quality posture without naming a model, or pin an exact model id to reach that model's own controls. Omit `model` and you get the `economy` tier.
+Set `model` to a tier alias for a price and quality posture without naming a model, or pin an exact model id to reach that model's own controls. Omit `model` and you get the `premium` tier.
 
 <CodeGroup>
 
@@ -170,7 +199,7 @@ Set `model` to a tier alias for a price and quality posture without naming a mod
 // Tier alias: the platform picks the model.
 await client.jobs.run({
   type: "image.generate",
-  params: { prompt: "A red bicycle leaning on a brick wall", model: "premium" },
+  params: { prompt: "A red bicycle leaning on a brick wall", model: "standard" },
 });
 
 // Pinned model id: unlocks that model's own controls.
@@ -188,7 +217,7 @@ await client.jobs.run({
 
 ```python Python
 # Tier alias: the platform picks the model.
-rb.jobs.run({"type": "image.generate", "params": {"prompt": "A red bicycle leaning on a brick wall", "model": "premium"}})
+rb.jobs.run({"type": "image.generate", "params": {"prompt": "A red bicycle leaning on a brick wall", "model": "standard"}})
 
 # Pinned model id: unlocks that model's own controls.
 rb.jobs.run({
@@ -206,7 +235,7 @@ rb.jobs.run({
 ```go Go
 // Tier alias: the platform picks the model.
 if _, err := rb.Jobs.Run(ctx, rendobar.CreateParams{
-	Params: rendobar.ImageGeneratePremiumParams{Prompt: "A red bicycle leaning on a brick wall"},
+	Params: rendobar.ImageGenerateStandardParams{Prompt: "A red bicycle leaning on a brick wall"},
 }, nil); err != nil {
 	log.Fatal(err)
 }
@@ -226,7 +255,7 @@ if _, err := rb.Jobs.Run(ctx, rendobar.CreateParams{
 
 ```bash CLI
 # Tier alias: the platform picks the model.
-rb generate --prompt "A red bicycle leaning on a brick wall" --model premium
+rb generate --prompt "A red bicycle leaning on a brick wall" --model standard
 
 # Pinned model id: unlocks that model's own controls.
 rb generate --prompt "A red bicycle leaning on a brick wall" --model qwen-image-2512 --steps 40 --guidance 4.5 --negative "blurry, low quality"
@@ -239,7 +268,7 @@ curl -X POST "https://api.rendobar.com/jobs" \
   -H "Content-Type: application/json" \
   -d '{
     "type": "image.generate",
-    "params": { "prompt": "A red bicycle leaning on a brick wall", "model": "premium" }
+    "params": { "prompt": "A red bicycle leaning on a brick wall", "model": "standard" }
   }'
 
 # Pinned model id: unlocks that model's own controls.
@@ -266,15 +295,18 @@ The three tiers map to these models today. Aliases can be re-pointed as the cata
 
 | Tier | Model | Price | Controls when pinned | Best for |
 |---|---|---|---|---|
-| `economy` (default) | `flux-2-klein-4b` | `$` | prompt only | Drafts and fast iteration at the lowest cost |
+| `economy` | `flux-2-klein-4b` | `$` | prompt only | Drafts and fast iteration at the lowest cost |
 | `standard` | `z-image-turbo` | `$$` | steps (8 to 12, default 9) | Everyday images at turbo speed |
-| `premium` | `qwen-image-2512` | `$$$$` | steps (20 to 50, default 50), guidance, negative prompt | Highest fidelity with full control |
+| `premium` (default) | `ming-image-0.2-design` | `$$` | prompt only | Posters, UI mockups and product shots with exact text |
+
+`ming-image-0.2-design` composes scenes and lays out the text you ask for better than the other models we tested, and it renders that text exactly. It can garble small text it invents on its own, such as a sign you did not describe, so put every word you want in the prompt. Its steps and guidance are fixed, and it takes no negative prompt. The default used to be `economy`. Send `"model": "economy"` to keep that model.
 
 You can also pin a model that no tier points at:
 
 | Model | Price | Controls | Best for |
 |---|---|---|---|
-| `flux-2-dev` | `$$$$` | steps (10 to 50, default 50), guidance | FLUX.2 quality with guidance control |
+| `qwen-image-2512` | `$$$$` | steps (20 to 50, default 50), guidance, negative prompt | Accurate text with full control over steps, guidance and negative prompt |
+| `flux-2-dev` | `$$$$` | steps (10 to 50, default 50), guidance | FLUX.2 quality with guidance control. Its weights licence is non-commercial |
 
 <Info>
 `Price` is the model's `priceTier`, a relative comparison from `$` to `$$$$`. It is not a per-image charge. Jobs bill on the compute they actually use, cost-plus, so a slower model on a bigger GPU costs more per image. See [credits and billing](/concepts/credits).
@@ -296,7 +328,7 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
 | `guidance` | `qwen-image-2512`, `flux-2-dev` | 1 to 10 |
 | `negativePrompt` | `qwen-image-2512` | Up to 1000 characters |
 
-`flux-2-klein-4b` fixes its own step count and exposes the base fields only.
+`flux-2-klein-4b` and `ming-image-0.2-design` fix their own step count and expose the base fields only.
 
 ## Parameters
 
@@ -304,20 +336,32 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
   What you want, in plain language. No special syntax. Up to 4000 characters.
 </ParamField>
 
-<ParamField body="model" type="string" default="economy">
+<ParamField body="model" type="string" default="premium">
   A tier alias (`economy`, `standard`, `premium`) or an exact model id. A tier lets the platform pick the model. A pinned id unlocks that model's own controls.
 </ParamField>
 
+<ParamField body="count" type="integer" default="1">
+  How many images to make, 1 to 10. The model loads once and draws them one after another, with seeds `seed`, `seed + 1`, and so on. Above 1, every image is in `output.files` and `output.file` is `null`. See [several images](#several-images).
+</ParamField>
+
+<ParamField body="format" type="string" default="webp">
+  File format of each image: `webp`, `png`, or `jpeg`. The file extension, content type, and `meta.format` all match. `jpeg` has no transparency, so transparent areas turn white.
+</ParamField>
+
+<ParamField body="aspectRatio" type="string">
+  Shape of the image: `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, or `21:9`. The model picks its closest native size near its usual pixel count. Send this or `width` and `height`, not both.
+</ParamField>
+
 <ParamField body="width" type="integer">
-  Requested output width in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render. The real size comes back in `output.file.meta`.
+  Requested output width in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render. The real size comes back in `output.file.meta`. Not with `aspectRatio`.
 </ParamField>
 
 <ParamField body="height" type="integer">
-  Requested output height in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render.
+  Requested output height in pixels, up to 4096. Omit it and the model is asked for 1024. Snapped to what the model can render. Not with `aspectRatio`.
 </ParamField>
 
 <ParamField body="seed" type="integer">
-  A fixed seed makes the result reproducible. Omit it for a fresh random image each time. The seed used comes back in `output.file.meta.seed`.
+  A fixed seed makes the result reproducible. Omit it for a fresh random image each time. The seed used comes back in `output.file.meta.seed`. With `count`, the images use this seed and the ones after it.
 </ParamField>
 
 <ParamField body="enhancePrompt" type="boolean">
@@ -338,7 +382,7 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
 
 ## How do I discover models? {#discover-models}
 
-`GET /models` lists every generation model with its tier, relative price, capabilities, and step range, so a model picker never has to hardcode the catalog. Filter to one job type with `?job=`.
+`GET /models` lists the generation models your workspace can run, with each one's tier, relative price, capabilities, step range, and what it is good and bad at, so a model picker never has to hardcode the catalog. Filter to one job type with `?job=`.
 
 ```bash
 curl "https://api.rendobar.com/models?job=image.generate" \
@@ -353,6 +397,10 @@ curl "https://api.rendobar.com/models?job=image.generate" \
       "jobs": ["image.generate", "image.edit"],
       "tier": "economy",
       "underReview": false,
+      "release": "ga",
+      "bestFor": "The cheapest image-generation model: fast text-to-image and editing with up to 4 reference images, in 4 steps on an L4.",
+      "limits": "Fixed at 4 steps. Negative prompts and guidance are not supported.",
+      "license": "Apache-2.0",
       "priceTier": "$",
       "maxRefImages": 4,
       "steps": null,
@@ -364,11 +412,11 @@ curl "https://api.rendobar.com/models?job=image.generate" \
 }
 ```
 
-Read `tier` to group models, `priceTier` to sort them by cost, and `underReview` to grey out the ones that will not run. `steps` is `null` on a model that fixes its own step count.
+Read `tier` to group models, `priceTier` to sort them by cost, and `underReview` to grey out the ones that will not run. `steps` is `null` on a model that fixes its own step count. `bestFor` and `limits` are one-line guides for choosing a model, written for people and for agents, and `license` names the licence of the model's weights, and `release` is `ga` on a generally available model.
 
 ## Errors
 
-A bad request fails on `POST /jobs` before anything is billed. An unknown model id, a model under review, or a control the resolved model does not support returns `VALIDATION_ERROR`. After the job starts, failures carry the standard [error](/support/errors) shape:
+A bad request fails on `POST /jobs` before anything is billed. An unknown model id, a model under review, a control the resolved model does not support, or `aspectRatio` sent with `width` or `height` returns `VALIDATION_ERROR`. A `count` too long for your plan's job time limit returns `PLAN_LIMIT` with the largest `count` that fits. After the job starts, failures carry the standard [error](/support/errors) shape:
 
 | Code | When |
 |---|---|

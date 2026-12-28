@@ -112,25 +112,30 @@ Local inputs (`-i ./clip.mp4`) upload before submission and are rewritten to sho
 
 ### rb generate and rb edit flags
 
-Both commands print the image URL to stdout and download nothing unless you pass `--output`.
+Both commands print each image URL to stdout and download nothing unless you pass `--output`.
 
 | Flag | Effect |
 |---|---|
 | `--prompt <text>` | The prompt for `rb generate`, or the edit instruction for `rb edit`. Required |
 | `--image <url-or-path>` | `rb edit` only. The image to edit. Repeat for up to 4 images. Some models take fewer. Local paths upload first. Required |
-| `--model <id-or-tier>` | A model id or a tier: `economy`, `standard`, or `premium`. Omit it and the job uses `economy` |
-| `--seed <n>` | Seed for reproducible output |
+| `--model <id-or-tier>` | A model id or a tier: `economy`, `standard`, or `premium`. Omit it and `rb generate` uses `premium` and `rb edit` uses `economy` |
+| `--mask <url-or-path>` | `rb edit` only. Change only the white area of the first image: black stays, grey blends. Local paths upload first |
+| `--seed <n>` | Seed for reproducible output. A set uses this seed and the ones after it |
+| `--count <n>` | Images to make in one run, 1 to 10. The model loads once for the whole set |
+| `--format <f>` | `webp` (default), `png`, or `jpeg` |
+| `--aspect-ratio <r>` | Output shape: `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, or `21:9`. Not with `--width`, `--height`, or `--mask` |
 | `--width <n>`, `--height <n>` | `rb generate` only. Output size in pixels |
 | `--enhance` | `rb generate` only. Let the model expand your prompt |
 | `--negative <text>` | `rb generate` only. What the image should avoid |
 | `--guidance <n>` | `rb generate` only. Guidance (CFG) scale |
 | `--steps <n>` | `rb generate` only. Diffusion steps |
-| `--output <path>` | Also download the image to this local path |
+| `--output <path>` | Also download the image to this local path. A set saves `name-1.ext`, `name-2.ext`, and so on |
 | `--json`, `--url-only`, `--quiet`, `--no-wait`, `--deliver <uri>` | Same as on `rb ffmpeg` |
 
 ```bash
 rb generate --prompt "a red fox in a snowy forest" --output fox.webp
 rb edit --prompt "make the sky purple" --image ./photo.jpg --output edited.webp
+rb generate --prompt "a red bicycle on a beach" --count 4 --aspect-ratio 16:9 --format jpeg --output bike.jpeg
 ```
 
 A delivery starts after the job completes. rb waits up to five minutes for it and prints where each one landed.
