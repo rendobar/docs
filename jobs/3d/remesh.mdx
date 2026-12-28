@@ -63,7 +63,7 @@ curl -X POST "https://api.rendobar.com/jobs" \
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| `triangles` | 500 to 200,000 | By what it is |
+| `triangles` | 500 to 200,000, in `model.glb` | By what it is, 6,000 to 16,000 |
 | `textureSize` | `1024`, `2048`, `4096` | `2048` |
 | `purpose` | `game` | `game` |
 
@@ -73,6 +73,7 @@ curl -X POST "https://api.rendobar.com/jobs" \
 | --- | --- |
 | `model.glb` | The new surface, with the old colour and a normal map for the fine detail |
 | `unity.zip` | A Unity package: the model, its textures, lighter versions for distance and an import script |
+| `quads.fbx` | The full surface as quads, for editing. It uses the textures in `unity.zip` |
 | `preview.png`, `views/*.png` | Pictures of the result |
 
 [How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
