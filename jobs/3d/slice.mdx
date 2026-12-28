@@ -149,7 +149,7 @@ Inside `resin`. Take the light times from your resin's data sheet: without them 
 | `exposureS` | 0.1 to 200 seconds for each layer |
 | `bottomExposureS` | 0.1 to 600 seconds for the first layers |
 | `bottomLayers` | 3 to 20 |
-| `liftMm`, `liftSpeed` | 0.01 to 50 mm, 0.01 to 1,000 mm per minute |
+| `liftMm`, `liftSpeed` | 0.01 to 50 mm, 0.01 to 1,000 mm per minute. Refused for a printer that tilts its vat |
 | `waitS` | 0 to 60 seconds before each layer |
 | `antiAliasing` | 1 to 16 |
 
@@ -177,7 +177,7 @@ Export your printer, quality or filament settings from OrcaSlicer or Bambu Studi
 { "inputs": { "mesh": "https://example.com/bracket.stl", "profiles": ["https://example.com/my-petg.json"] } }
 ```
 
-A project 3MF from either program keeps its positions, colours, painted supports and settings, so it needs no `printer`.
+A project 3MF from either program keeps its positions, colours, painted supports and settings, so it needs no `printer`. It prints as you laid it out: `sizeMm`, `pose` and `copies` change nothing, and `warnings` says so.
 
 ## Files you get
 

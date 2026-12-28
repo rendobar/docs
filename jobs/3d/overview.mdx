@@ -80,9 +80,10 @@ A bad request fails on `POST /jobs` with `VALIDATION_ERROR`, before anything is 
 | `NOT_A_FIGURE` | Bones were asked for something without two arms and two legs |
 | `MESH_INVALID` | The model is broken, empty, compressed or over a limit |
 | `BONES_UNKNOWN` | The model has bones, but not named the usual way |
+| `SLICE_REFUSED` | [`3d.slice`](/jobs/3d/slice) cannot print this: too large for the printer, or a setting the slicer refuses. The message says which |
 | `INPUT_FETCH_FAILED` | A file could not be downloaded, or a picture is over 25 MB |
 | `JOB_TIMEOUT` | The job reached its time limit. Not charged |
-| `MODEL_FAILED` | A step failed on our side. Not charged |
+| `MODEL_FAILED`, `SLICE_FAILED` | A step failed on our side. Not charged |
 
 ## Related
 
