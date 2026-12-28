@@ -44,7 +44,7 @@ rb = Rendobar(api_key="rb_YOUR_KEY")
 job = rb.jobs.run({
     "type": "image.generate",
     "params": {
-        "model": "economy",  # the default tier
+        "model": "premium",  # the default tier
         "prompt": "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
         "width": 1024,
         "height": 1024,
@@ -69,9 +69,9 @@ func main() {
 	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
 
 	// Jobs.Run submits and waits for the finished job in one call.
-	// A params struct per model or tier: Economy is the default tier.
+	// A params struct per model or tier: Premium is the default tier.
 	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
-		Params: rendobar.ImageGenerateEconomyParams{
+		Params: rendobar.ImageGeneratePremiumParams{
 			Prompt: "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
 			Width:  rendobar.Ptr[int64](1024),
 			Height: rendobar.Ptr[int64](1024),
@@ -191,7 +191,7 @@ Previews are decoration and never hold up a job. They are ephemeral: nothing is 
 
 ## Should I pick a tier or a model?
 
-Set `model` to a tier alias for a price and quality posture without naming a model, or pin an exact model id to reach that model's own controls. Omit `model` and you get the `economy` tier.
+Set `model` to a tier alias for a price and quality posture without naming a model, or pin an exact model id to reach that model's own controls. Omit `model` and you get the `premium` tier.
 
 <CodeGroup>
 
@@ -199,7 +199,7 @@ Set `model` to a tier alias for a price and quality posture without naming a mod
 // Tier alias: the platform picks the model.
 await client.jobs.run({
   type: "image.generate",
-  params: { prompt: "A red bicycle leaning on a brick wall", model: "premium" },
+  params: { prompt: "A red bicycle leaning on a brick wall", model: "standard" },
 });
 
 // Pinned model id: unlocks that model's own controls.
@@ -217,7 +217,7 @@ await client.jobs.run({
 
 ```python Python
 # Tier alias: the platform picks the model.
-rb.jobs.run({"type": "image.generate", "params": {"prompt": "A red bicycle leaning on a brick wall", "model": "premium"}})
+rb.jobs.run({"type": "image.generate", "params": {"prompt": "A red bicycle leaning on a brick wall", "model": "standard"}})
 
 # Pinned model id: unlocks that model's own controls.
 rb.jobs.run({
@@ -235,7 +235,7 @@ rb.jobs.run({
 ```go Go
 // Tier alias: the platform picks the model.
 if _, err := rb.Jobs.Run(ctx, rendobar.CreateParams{
-	Params: rendobar.ImageGeneratePremiumParams{Prompt: "A red bicycle leaning on a brick wall"},
+	Params: rendobar.ImageGenerateStandardParams{Prompt: "A red bicycle leaning on a brick wall"},
 }, nil); err != nil {
 	log.Fatal(err)
 }
@@ -255,7 +255,7 @@ if _, err := rb.Jobs.Run(ctx, rendobar.CreateParams{
 
 ```bash CLI
 # Tier alias: the platform picks the model.
-rb generate --prompt "A red bicycle leaning on a brick wall" --model premium
+rb generate --prompt "A red bicycle leaning on a brick wall" --model standard
 
 # Pinned model id: unlocks that model's own controls.
 rb generate --prompt "A red bicycle leaning on a brick wall" --model qwen-image-2512 --steps 40 --guidance 4.5 --negative "blurry, low quality"
@@ -268,7 +268,7 @@ curl -X POST "https://api.rendobar.com/jobs" \
   -H "Content-Type: application/json" \
   -d '{
     "type": "image.generate",
-    "params": { "prompt": "A red bicycle leaning on a brick wall", "model": "premium" }
+    "params": { "prompt": "A red bicycle leaning on a brick wall", "model": "standard" }
   }'
 
 # Pinned model id: unlocks that model's own controls.
@@ -295,15 +295,18 @@ The three tiers map to these models today. Aliases can be re-pointed as the cata
 
 | Tier | Model | Price | Controls when pinned | Best for |
 |---|---|---|---|---|
-| `economy` (default) | `flux-2-klein-4b` | `$` | prompt only | Drafts and fast iteration at the lowest cost |
+| `economy` | `flux-2-klein-4b` | `$` | prompt only | Drafts and fast iteration at the lowest cost |
 | `standard` | `z-image-turbo` | `$$` | steps (8 to 12, default 9) | Everyday images at turbo speed |
-| `premium` | `qwen-image-2512` | `$$$$` | steps (20 to 50, default 50), guidance, negative prompt | Highest fidelity with full control |
+| `premium` (default) | `ming-image-0.2-design` | `$$` | prompt only | Posters, UI mockups and product shots with exact text |
+
+`ming-image-0.2-design` composes scenes and lays out the text you ask for better than the other models we tested, and it renders that text exactly. It can garble small text it invents on its own, such as a sign you did not describe, so put every word you want in the prompt. Its steps and guidance are fixed, and it takes no negative prompt. The default used to be `economy`. Send `"model": "economy"` to keep that model.
 
 You can also pin a model that no tier points at:
 
 | Model | Price | Controls | Best for |
 |---|---|---|---|
-| `flux-2-dev` | `$$$$` | steps (10 to 50, default 50), guidance | FLUX.2 quality with guidance control |
+| `qwen-image-2512` | `$$$$` | steps (20 to 50, default 50), guidance, negative prompt | Accurate text with full control over steps, guidance and negative prompt |
+| `flux-2-dev` | `$$$$` | steps (10 to 50, default 50), guidance | FLUX.2 quality with guidance control. Its weights licence is non-commercial |
 
 <Info>
 `Price` is the model's `priceTier`, a relative comparison from `$` to `$$$$`. It is not a per-image charge. Jobs bill on the compute they actually use, cost-plus, so a slower model on a bigger GPU costs more per image. See [credits and billing](/concepts/credits).
@@ -325,7 +328,7 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
 | `guidance` | `qwen-image-2512`, `flux-2-dev` | 1 to 10 |
 | `negativePrompt` | `qwen-image-2512` | Up to 1000 characters |
 
-`flux-2-klein-4b` fixes its own step count and exposes the base fields only.
+`flux-2-klein-4b` and `ming-image-0.2-design` fix their own step count and expose the base fields only.
 
 ## Parameters
 
@@ -333,7 +336,7 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
   What you want, in plain language. No special syntax. Up to 4000 characters.
 </ParamField>
 
-<ParamField body="model" type="string" default="economy">
+<ParamField body="model" type="string" default="premium">
   A tier alias (`economy`, `standard`, `premium`) or an exact model id. A tier lets the platform pick the model. A pinned id unlocks that model's own controls.
 </ParamField>
 
@@ -379,7 +382,7 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
 
 ## How do I discover models? {#discover-models}
 
-`GET /models` lists every generation model with its tier, relative price, capabilities, and step range, so a model picker never has to hardcode the catalog. Filter to one job type with `?job=`.
+`GET /models` lists the generation models your workspace can run, with each one's tier, relative price, capabilities, step range, and what it is good and bad at, so a model picker never has to hardcode the catalog. Filter to one job type with `?job=`.
 
 ```bash
 curl "https://api.rendobar.com/models?job=image.generate" \
@@ -394,6 +397,10 @@ curl "https://api.rendobar.com/models?job=image.generate" \
       "jobs": ["image.generate", "image.edit"],
       "tier": "economy",
       "underReview": false,
+      "release": "ga",
+      "bestFor": "The cheapest image-generation model: fast text-to-image and editing with up to 4 reference images, in 4 steps on an L4.",
+      "limits": "Fixed at 4 steps. Negative prompts and guidance are not supported.",
+      "license": "Apache-2.0",
       "priceTier": "$",
       "maxRefImages": 4,
       "steps": null,
@@ -405,7 +412,7 @@ curl "https://api.rendobar.com/models?job=image.generate" \
 }
 ```
 
-Read `tier` to group models, `priceTier` to sort them by cost, and `underReview` to grey out the ones that will not run. `steps` is `null` on a model that fixes its own step count.
+Read `tier` to group models, `priceTier` to sort them by cost, and `underReview` to grey out the ones that will not run. `steps` is `null` on a model that fixes its own step count. `bestFor` and `limits` are one-line guides for choosing a model, written for people and for agents, and `license` names the licence of the model's weights, and `release` is `ga` on a generally available model.
 
 ## Errors
 

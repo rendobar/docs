@@ -163,7 +163,7 @@ The default tools:
 | `get_job` | Check status and results. `wait: true` blocks up to 45 seconds instead of polling. |
 | `validate_compose` | Check compose params without rendering and get the price of the render. Free, nothing is stored, and it runs the same checks a submit does. Call it before `submit_job` on any timeline you wrote. |
 | `probe_media` | Run ffprobe against a media URL as an async job. Poll `get_job` for the normalized summary and full report. |
-| `list_models` | The models generation jobs take as `params.model`, with the job types each serves, tier and relative price. |
+| `list_models` | The models generation jobs take as `params.model`, with the job types each serves, tier, relative price, and what each model is good and bad at. |
 | `upload_media` | Open an upload session. Presigned URLs for shell-capable callers, or a `pageUrl` for the user to upload from their own device. In ChatGPT, a file attached to the chat goes straight in. |
 | `get_upload` | Check an upload session's progress. `wait: true` blocks up to 45 seconds. |
 | `complete_upload` | Finalize an asset after its bytes land in storage. |

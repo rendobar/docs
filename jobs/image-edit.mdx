@@ -316,7 +316,7 @@ Previews are decoration and never hold up a job. The `standard` tier finishes in
 
 ## How do I discover models?
 
-`GET /models?job=image.edit` lists the edit models with their reference-image caps, controls, and relative price. The [response shape](/jobs/image-generate#discover-models) is the same for both generation job types.
+`GET /models?job=image.edit` lists the edit models your workspace can run, with their reference-image caps, controls, relative price, and what each is good and bad at. The [response shape](/jobs/image-generate#discover-models) is the same for both generation job types.
 
 ```bash
 curl "https://api.rendobar.com/models?job=image.edit" \
