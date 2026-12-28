@@ -116,7 +116,7 @@ Each color of the model goes to the nearest filament. `"use": "support"` keeps a
 }
 ```
 
-`atMm` counts from the plate. `filament` is the place in `filaments`, from 1. A stop without it is a pause. With a filament change, the model's own colors are left out. Filament only.
+`atMm` counts from the plate. `filament` is the place in `filaments`, from 1. A stop without it is a pause. With a filament change, the model's own colors are left out, and at least one whole layer must follow it. Stops need parts printed layer by layer, so `print_sequence` cannot be `by object`. Filament only.
 
 ### Finer settings
 
