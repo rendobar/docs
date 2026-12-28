@@ -98,6 +98,38 @@ A model is sliced as it is. To close holes and thicken thin places first, run [`
 
 Each color of the model goes to the nearest filament. `"use": "support"` keeps a filament for the layer between the part and its supports.
 
+### Mix filaments into a new color
+
+`mixes` makes a color you have not loaded out of two or more filaments, layer by layer in turn. This prints a green vase from a cyan and a yellow spool:
+
+```json
+{
+  "printer": "bambu-x1c",
+  "filaments": [
+    { "material": "pla", "color": "#00ffff" },
+    { "material": "pla", "color": "#ffff00" }
+  ],
+  "mixes": [{ "of": [1, 2], "percent": [50, 50] }]
+}
+```
+
+| Setting | Values |
+| --- | --- |
+| `of` | The filaments to mix, 1 for the first. All of the same plastic |
+| `percent` | How much of each, 10 to 90, together 100. Default: the same of each |
+| `fadeTo` | The amounts at the top, for a fade from bottom to top. For two filaments |
+| `color` | The color you know the mix prints in. Default: worked out from the filaments |
+
+A model without colors prints in the first mix. Each color of a colored model goes to the nearest filament or mix.
+
+<Warning>
+A mix changes filament at almost every layer. A 20 mm block took 11 minutes and 2.3 g in one color, and 88 minutes and 14 g mixed. Read `seconds` and `grams` in the result before you print.
+</Warning>
+
+`"fineMix": true` splits every layer between the filaments, so the stripes hardly show. It takes about twice as long again.
+
+`purgePercent` sets how much plastic is wasted at each filament change, from 0 to 300 percent of the usual amount. Less saves plastic and time, but the old color can show.
+
 ### Stop at a height
 
 `stops` pauses the print, or changes the filament, once a height is printed. Pause to drop in a magnet or a nut. Change the filament for a sign with letters in a second color:
@@ -128,6 +160,7 @@ Leave these out and your printer's own profile decides. A setting that does noth
 | Setting | Values |
 | --- | --- |
 | `layerHeightMm` | 0.01 to 10. Resin takes it too |
+| `adaptiveLayers` | `true` prints gentle slopes in thinner layers, so curves show fewer steps. The rest keeps the usual height. Cannot go with `stops` |
 | `walls` | 1 to 100 lines |
 | `infillPercent` | 0 to 100 |
 | `infillPattern` | `gyroid`, `grid`, `cubic` and others. A wrong one is refused with the full list |
@@ -213,7 +246,8 @@ A project 3MF from either program keeps its positions, colors, painted supports 
 
 | File | What it is |
 | --- | --- |
-| `plate.gcode.3mf` | For Bambu Lab printers |
+| `plate.gcode.3mf` | For Bambu Lab printers. Bambu Studio opens it ready to print |
+| `all-plates.gcode.3mf` | For Bambu Lab printers, when there is more than one plate: all of them in one file |
 | `plate.gcode` | For every other filament printer |
 | `plate.goo`, `plate.ctb` and others | For a resin printer, in the format it reads |
 | `project.3mf` | The same print, still editable in OrcaSlicer or Bambu Studio. Filament only |
@@ -221,6 +255,8 @@ A project 3MF from either program keeps its positions, colors, painted supports 
 | `preview.png` | A picture of the plate |
 
 What does not fit on one plate goes on the next, as `plate-1`, `plate-2` and so on.
+
+For a Bambu Lab printer, the job page in the dashboard has an **Open in Bambu Studio** button. Bambu Studio asks once whether to trust the file.
 
 `output.data.slice` describes the print:
 
