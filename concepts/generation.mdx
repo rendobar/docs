@@ -28,7 +28,7 @@ More modalities will join the same surface over time. Only image generation and 
 
 Every generation job takes a `model`. You can name a tier and let the platform choose, or pin an exact model id.
 
-- **Tiers** (`economy`, `standard`, `premium`) express a price and quality posture without naming a model. Omit `model` and you get `premium` on `image.generate` and `economy` on `image.edit`.
+- **Tiers** (`economy`, `standard`, `premium`) express a price and quality posture without naming a model. Omit `model` and you get `qwen-image-2.1-turbo` on both `image.generate` and `image.edit`.
 - **Exact ids** (for example `qwen-image-2512`) pin the model and unlock its own controls, such as denoise steps, guidance, and a negative prompt.
 
 Tier aliases can be re-pointed to newer models as the catalog grows. Pin an exact id when you need a result to stay stable across that change.

@@ -42,7 +42,7 @@ rb = Rendobar(api_key="rb_YOUR_KEY")
 job = rb.jobs.run({
     "type": "image.edit",
     "inputs": {"images": ["https://cdn.rendobar.com/assets/examples/photo.jpg"]},
-    "params": {"model": "economy", "prompt": "Place the product on a pale grey studio backdrop with a soft shadow underneath"},  # economy is the default tier
+    "params": {"model": "economy", "prompt": "Place the product on a pale grey studio backdrop with a soft shadow underneath"},  # omit model for the default, qwen-image-2.1-turbo
 })
 
 print(job.output.files[0].url)  # the edited webp
@@ -62,7 +62,7 @@ import (
 func main() {
 	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
 
-	// A params struct per model or tier: Economy is the default tier.
+	// A params struct per model or tier: Economy runs flux-2-klein-4b.
 	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
 		Params: rendobar.ImageEditEconomyParams{
 			Prompt: "Place the product on a pale grey studio backdrop with a soft shadow underneath",
@@ -103,6 +103,7 @@ Each entry can be a public link, an [uploaded asset's](/sdk#uploads) content URL
 
 | Model | Reference images |
 |---|---|
+| `qwen-image-2.1-turbo` (default) | Up to 4 |
 | `flux-2-klein-4b` (economy) | Up to 4 |
 | `qwen-image-edit-2511-lightning` (standard) | Up to 3 |
 | `qwen-image-edit-2511` (premium) | Up to 3 |
@@ -130,15 +131,15 @@ Send a mask in `inputs.mask`. It accepts the same kinds of value as `inputs.imag
 
 ## Should I pick a tier or a model?
 
-Set `model` to a tier alias or pin an exact model id. Omit it and you get the `economy` tier. Aliases can be re-pointed as the catalog grows, so pin an exact id when you need a result to stay stable.
+Set `model` to a tier alias or pin an exact model id. Omit it and you get `qwen-image-2.1-turbo`, an exact model that renders the text you ask for exactly and takes up to 4 reference images. Its steps and guidance are fixed, and it takes no negative prompt. Aliases can be re-pointed as the catalog grows, so pin an exact id when you need a result to stay stable.
 
 | Tier | Model | Price | Reference images | Controls when pinned |
 |---|---|---|---|---|
-| `economy` (default) | `flux-2-klein-4b` | `$` | Up to 4 | prompt only |
+| `economy` | `flux-2-klein-4b` | `$` | Up to 4 | prompt only |
 | `standard` | `qwen-image-edit-2511-lightning` | `$$$` | Up to 3 | steps (4 to 8, default 4) |
 | `premium` | `qwen-image-edit-2511` | `$$$$` | Up to 3 | steps (20 to 40, default 40), guidance, negative prompt |
 
-Every `image.edit` model is reachable through a tier. There is no pin-only model on this job type today.
+Every `image.edit` model but the default `qwen-image-2.1-turbo` is reachable through a tier.
 
 <Info>
 `Price` is the model's `priceTier`, a relative comparison from `$` to `$$$$`. It is not a per-image charge. Jobs bill on the compute they actually use, cost-plus. See [credits and billing](/concepts/credits).
@@ -270,7 +271,7 @@ Previews are decoration and never hold up a job. The `standard` tier finishes in
   The change to make, in plain language. Up to 4000 characters.
 </ParamField>
 
-<ParamField body="model" type="string" default="economy">
+<ParamField body="model" type="string" default="qwen-image-2.1-turbo">
   A tier alias (`economy`, `standard`, `premium`) or an exact model id. A tier lets the platform pick the model. A pinned id unlocks that model's own controls.
 </ParamField>
 

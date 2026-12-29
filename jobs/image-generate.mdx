@@ -44,7 +44,7 @@ rb = Rendobar(api_key="rb_YOUR_KEY")
 job = rb.jobs.run({
     "type": "image.generate",
     "params": {
-        "model": "premium",  # the default tier
+        "model": "premium",  # qwen-image-2512. Omit model for qwen-image-2.1-turbo
         "prompt": "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
         "width": 1024,
         "height": 1024,
@@ -69,7 +69,7 @@ func main() {
 	rb := rendobar.New(rendobar.WithAPIKey("rb_YOUR_KEY"))
 
 	// Jobs.Run submits and waits for the finished job in one call.
-	// A params struct per model or tier: Premium is the default tier.
+	// A params struct per model or tier: Premium runs qwen-image-2512.
 	job, err := rb.Jobs.Run(context.Background(), rendobar.CreateParams{
 		Params: rendobar.ImageGeneratePremiumParams{
 			Prompt: "A ceramic pour-over coffee dripper on a walnut counter, morning light from the left, soft shadows",
@@ -291,21 +291,22 @@ curl -X POST "https://api.rendobar.com/jobs" \
 
 </CodeGroup>
 
-The three tiers map to these models today. Aliases can be re-pointed as the catalog grows, so pin an exact id when you need a result to stay stable.
+Omit `model` and you get `qwen-image-2.1-turbo`, an exact model, not a tier. The three tiers map to these models today. Aliases can be re-pointed as the catalog grows, so pin an exact id when you need a result to stay stable.
 
 | Tier | Model | Price | Controls when pinned | Best for |
 |---|---|---|---|---|
 | `economy` | `flux-2-klein-4b` | `$` | prompt only | Drafts and fast iteration at the lowest cost |
 | `standard` | `z-image-turbo` | `$$` | steps (8 to 12, default 9) | Everyday images at turbo speed |
-| `premium` (default) | `ming-image-0.2-design` | `$$` | prompt only | Posters, UI mockups and product shots with exact text |
+| `premium` | `qwen-image-2512` | `$$$$` | steps (20 to 50, default 50), guidance, negative prompt | The best image quality we serve, with accurate text |
 
-`ming-image-0.2-design` composes scenes and lays out the text you ask for better than the other models we tested, and it renders that text exactly. It can garble small text it invents on its own, such as a sign you did not describe, so put every word you want in the prompt. Its steps and guidance are fixed, and it takes no negative prompt. The default used to be `economy`. Send `"model": "economy"` to keep that model.
+`qwen-image-2.1-turbo` is the default: the fastest of the models that render the text you ask for exactly, at about 3 seconds a warm image. It can drop scene details a short prompt only hints at, so describe the surroundings. Its steps and guidance are fixed, and it takes no negative prompt. Send `"model": "premium"` for `qwen-image-2512`.
 
 You can also pin a model that no tier points at:
 
 | Model | Price | Controls | Best for |
 |---|---|---|---|
-| `qwen-image-2512` | `$$$$` | steps (20 to 50, default 50), guidance, negative prompt | Accurate text with full control over steps, guidance and negative prompt |
+| `qwen-image-2.1-turbo` (default) | `$$` | prompt only | Fast posters and product shots with exact text |
+| `ming-image-0.2-design` | `$$` | prompt only | Posters, UI mockups and product shots with exact text, and the strongest scene layout. It can garble small text it invents on its own, so put every word you want in the prompt |
 | `flux-2-dev` | `$$$$` | steps (10 to 50, default 50), guidance | FLUX.2 quality with guidance control. Its weights licence is non-commercial |
 
 <Info>
@@ -328,7 +329,7 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
 | `guidance` | `qwen-image-2512`, `flux-2-dev` | 1 to 10 |
 | `negativePrompt` | `qwen-image-2512` | Up to 1000 characters |
 
-`flux-2-klein-4b` and `ming-image-0.2-design` fix their own step count and expose the base fields only.
+`flux-2-klein-4b`, `qwen-image-2.1-turbo` and `ming-image-0.2-design` fix their own step count and expose the base fields only.
 
 ## Parameters
 
@@ -336,7 +337,7 @@ Tier aliases accept the base fields only. To use `steps`, `guidance`, or `negati
   What you want, in plain language. No special syntax. Up to 4000 characters.
 </ParamField>
 
-<ParamField body="model" type="string" default="premium">
+<ParamField body="model" type="string" default="qwen-image-2.1-turbo">
   A tier alias (`economy`, `standard`, `premium`) or an exact model id. A tier lets the platform pick the model. A pinned id unlocks that model's own controls.
 </ParamField>
 

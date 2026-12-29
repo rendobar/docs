@@ -118,7 +118,7 @@ Both commands print each image URL to stdout and download nothing unless you pas
 |---|---|
 | `--prompt <text>` | The prompt for `rb generate`, or the edit instruction for `rb edit`. Required |
 | `--image <url-or-path>` | `rb edit` only. The image to edit. Repeat for up to 4 images. Some models take fewer. Local paths upload first. Required |
-| `--model <id-or-tier>` | A model id or a tier: `economy`, `standard`, or `premium`. Omit it and `rb generate` uses `premium` and `rb edit` uses `economy` |
+| `--model <id-or-tier>` | A model id or a tier: `economy`, `standard`, or `premium`. Omit it and both use `qwen-image-2.1-turbo` |
 | `--mask <url-or-path>` | `rb edit` only. Change only the white area of the first image: black stays, grey blends. Local paths upload first |
 | `--seed <n>` | Seed for reproducible output. A set uses this seed and the ones after it |
 | `--count <n>` | Images to make in one run, 1 to 10. The model loads once for the whole set |
