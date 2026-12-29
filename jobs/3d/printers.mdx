@@ -1,0 +1,1114 @@
+---
+title: "Printers for 3d.slice"
+sidebarTitle: "Printers"
+description: "Find your 3D printer for 3d.slice: 474 filament printers with their nozzle sizes and 154 resin printers with the file each one reads."
+icon: "list"
+keywords: ["3d printer list api", "slicer printer profiles", "bambu lab slicing api", "prusa slicing api", "resin printer file formats"]
+canonical: "https://rendobar.com/docs/jobs/3d/printers"
+---
+
+{/* Written by scripts/gen-docs-3d-printers.mts in rendobar/rendobar. Do not edit. */}
+
+Send the name or the id of your printer in the `printer` setting of [`3d.slice`](/jobs/3d/slice). Capitals, spaces and dashes do not matter, and a name we do not know is refused with the closest ones:
+
+```json
+{ "printer": "bambu-x1c" }
+```
+
+Your printer is not here? Send its kind and size instead:
+
+```json
+{ "printer": { "kind": "filament", "bedMm": [220, 220, 250], "nozzleMm": 0.4 } }
+```
+
+## Filament printers
+
+### Afinia
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Afinia H+1(HS) | `afinia-h-plus1-hs` | 0.4, 0.6 |
+
+### Anker
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Anker M5 | `anker-m5` | 0.2, 0.25, 0.4, 0.6 |
+| Anker M5 All-Metal Hot End | `anker-m5-all-metal-hot-end` | 0.2, 0.25, 0.4, 0.6 |
+| Anker M5C | `anker-m5c` | 0.2, 0.25, 0.4, 0.6 |
+
+### Anycubic
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Anycubic 4Max Pro | `anycubic-4max-pro` | 0.4 |
+| Anycubic 4Max Pro 2 | `anycubic-4max-pro-2` | 0.4 |
+| Anycubic Chiron | `anycubic-chiron` | 0.4 |
+| Anycubic i3 Mega S | `anycubic-i3-mega-s` | 0.4 |
+| Anycubic Kobra | `anycubic-kobra` | 0.4 |
+| Anycubic Kobra 2 | `anycubic-kobra-2` | 0.4 |
+| Anycubic Kobra 2 Max | `anycubic-kobra-2-max` | 0.4 |
+| Anycubic Kobra 2 Neo | `anycubic-kobra-2-neo` | 0.4 |
+| Anycubic Kobra 2 Plus | `anycubic-kobra-2-plus` | 0.4 |
+| Anycubic Kobra 2 Pro | `anycubic-kobra-2-pro` | 0.4 |
+| Anycubic Kobra 3 | `anycubic-kobra-3` | 0.2, 0.4, 0.6, 0.8 |
+| Anycubic Kobra 3 Max | `anycubic-kobra-3-max` | 0.4, 0.6, 0.8 |
+| Anycubic Kobra 3 Max V2 | `anycubic-kobra-3-max-v2` | 0.25, 0.4, 0.6, 0.8 |
+| Anycubic Kobra 3 V2 | `anycubic-kobra-3-v2` | 0.2, 0.4, 0.6, 0.8 |
+| Anycubic Kobra Max | `anycubic-kobra-max` | 0.4 |
+| Anycubic Kobra Neo | `anycubic-kobra-neo` | 0.4 |
+| Anycubic Kobra Plus | `anycubic-kobra-plus` | 0.4 |
+| Anycubic Kobra S1 | `anycubic-kobra-s1` | 0.4 |
+| Anycubic Kobra S1 Max | `anycubic-kobra-s1-max` | 0.25, 0.4, 0.6, 0.8 |
+| Anycubic Kobra X | `anycubic-kobra-x` | 0.4 |
+| Anycubic Predator | `anycubic-predator` | 0.4 |
+| Anycubic Vyper | `anycubic-vyper` | 0.4 |
+
+### Artillery
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Artillery Genius | `artillery-genius` | 0.4 |
+| Artillery Genius Pro | `artillery-genius-pro` | 0.4 |
+| Artillery Hornet | `artillery-hornet` | 0.4 |
+| Artillery M1 Pro | `artillery-m1-pro` | 0.2, 0.4, 0.6, 0.8 |
+| Artillery Sidewinder X1 | `artillery-sidewinder-x1` | 0.4 |
+| Artillery Sidewinder X2 | `artillery-sidewinder-x2` | 0.4 |
+| Artillery Sidewinder X3 Plus | `artillery-sidewinder-x3-plus` | 0.4 |
+| Artillery Sidewinder X3 Pro | `artillery-sidewinder-x3-pro` | 0.4 |
+| Artillery Sidewinder X4 Plus | `artillery-sidewinder-x4-plus` | 0.4 |
+| Artillery Sidewinder X4 Pro | `artillery-sidewinder-x4-pro` | 0.4 |
+
+### Bambu Lab
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Bambu Lab A1 | `bambu-a1` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab A1 mini | `bambu-a1-mini` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab A2L | `bambu-a2l` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab H2C | `bambu-h2c` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab H2D | `bambu-h2d` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab H2D Pro | `bambu-h2d-pro` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab H2S | `bambu-h2s` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab P1P | `bambu-p1p` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab P1S | `bambu-p1s` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab P2S | `bambu-p2s` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab X1 | `bambu-x1` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab X1 Carbon | `bambu-x1c` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab X1E | `bambu-x1e` | 0.2, 0.4, 0.6, 0.8 |
+| Bambu Lab X2D | `bambu-x2d` | 0.2, 0.4, 0.6, 0.8 |
+
+### BenFab
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| BenFab 450 | `benfab-450` | 0.4, 0.6, 0.8, 1 |
+
+### BIQU
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| BIQU B1 | `biqu-b1` | 0.4 |
+| BIQU BX | `biqu-bx` | 0.4 |
+| BIQU Hurakan | `biqu-hurakan` | 0.4 |
+
+### Blocks
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| BLOCKS Pro S100 | `blocks-pro-s100` | 0.4, 0.6, 0.8, 1, 1.2 |
+| BLOCKS RD50 V2 | `blocks-rd50-v2` | 0.4, 0.6, 0.8 |
+| BLOCKS RF50 | `blocks-rf50` | 0.4, 0.6, 0.8 |
+
+### Chuanying
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Chuanying X1 | `chuanying-x1` | 0.25, 0.4, 0.6, 0.8 |
+
+### Co Print
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Co Print ChromaSet | `co-print-chromaset` | 0.4 |
+
+### CoLiDo
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| CoLiDo 160 V2 | `colido-160-v2` | 0.4 |
+| CoLiDo DIY 4.0 | `colido-diy-4-0` | 0.4 |
+| CoLiDo DIY 4.0 V2 | `colido-diy-4-0-v2` | 0.4 |
+| CoLiDo SR1 | `colido-sr1` | 0.4 |
+| CoLiDo X16 | `colido-x16` | 0.4 |
+
+### Comgrow
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Comgrow T300 | `comgrow-t300` | 0.4 |
+| Comgrow T500 | `comgrow-t500` | 0.4, 0.6, 0.8 |
+
+### CONSTRUCT3D
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Construct 1 | `construct-1` | 0.4 |
+| Construct 1 XL | `construct-1-xl` | 0.6 |
+
+### Creality
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Creality CR-6 Max | `creality-cr-6-max` | 0.2, 0.4, 0.6, 0.8 |
+| Creality CR-6 SE | `creality-cr-6-se` | 0.2, 0.4, 0.6, 0.8 |
+| Creality CR-10 | `creality-cr-10` | 0.4 |
+| Creality CR-10 Max | `creality-cr-10-max` | 0.4 |
+| Creality CR-10 SE | `creality-cr-10-se` | 0.2, 0.4, 0.6, 0.8 |
+| Creality CR-10 Smart | `creality-cr-10-smart` | 0.4 |
+| Creality CR-10 Smart Pro | `creality-cr-10-smart-pro` | 0.4 |
+| Creality CR-10 V2 | `creality-cr-10-v2` | 0.4 |
+| Creality CR-10 V3 | `creality-cr-10-v3` | 0.4, 0.6 |
+| Creality CR-10S Pro V2 | `creality-cr-10s-pro-v2` | 0.4 |
+| Creality CR-20 Pro | `creality-cr-20-pro` | 0.4 |
+| Creality CR-M4 | `creality-cr-m4` | 0.4 |
+| Creality CR-M4 SE | `creality-cr-m4-se` | 0.4 |
+| Creality Ender-2 Pro | `creality-ender-2-pro` | 0.4 |
+| Creality Ender-3 | `creality-ender-3` | 0.2, 0.4, 0.6, 0.8 |
+| Creality Ender-3 Max | `creality-ender-3-max` | 0.4 |
+| Creality Ender-3 Max Neo | `creality-ender-3-max-neo` | 0.4 |
+| Creality Ender-3 Neo | `creality-ender-3-neo` | 0.4 |
+| Creality Ender-3 Pro | `creality-ender-3-pro` | 0.2, 0.4, 0.6, 0.8 |
+| Creality Ender-3 S1 | `creality-ender-3-s1` | 0.4 |
+| Creality Ender-3 S1 Plus | `creality-ender-3-s1-plus` | 0.2, 0.4, 0.6, 0.8 |
+| Creality Ender-3 S1 Pro | `creality-ender-3-s1-pro` | 0.4 |
+| Creality Ender-3 S1 Sonic | `creality-ender-3-s1-sonic` | 0.4 |
+| Creality Ender-3 V2 | `creality-ender-3-v2` | 0.4 |
+| Creality Ender-3 V2 Neo | `creality-ender-3-v2-neo` | 0.4 |
+| Creality Ender-3 V3 | `creality-ender-3-v3` | 0.4, 0.6, 0.8 |
+| Creality Ender-3 V3 KE | `creality-ender-3-v3-ke` | 0.2, 0.4, 0.6, 0.8 |
+| Creality Ender-3 V3 Plus | `creality-ender-3-v3-plus` | 0.4, 0.6, 0.8 |
+| Creality Ender-3 V3 SE | `creality-ender-3-v3-se` | 0.2, 0.4, 0.6, 0.8 |
+| Creality Ender-3 V4 | `creality-ender-3-v4` | 0.4 |
+| Creality Ender-5 | `creality-ender-5` | 0.4 |
+| Creality Ender-5 Max | `creality-ender-5-max` | 0.4, 0.6, 0.8 |
+| Creality Ender-5 Plus | `creality-ender-5-plus` | 0.4 |
+| Creality Ender-5 Pro (2019) | `creality-ender-5-pro-2019` | 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1 |
+| Creality Ender-5 S1 | `creality-ender-5-s1` | 0.4 |
+| Creality Ender-5 S1 Sonic | `creality-ender-5-s1-sonic` | 0.4 |
+| Creality Ender-5S | `creality-ender-5s` | 0.4 |
+| Creality Ender-6 | `creality-ender-6` | 0.4 |
+| Creality Hi | `creality-hi` | 0.2, 0.4, 0.6, 0.8 |
+| Creality K1 | `creality-k1` | 0.4, 0.6, 0.8 |
+| Creality K1 Max | `creality-k1-max` | 0.4, 0.6, 0.8 |
+| Creality K1 Max_CFS-C | `creality-k1-max-cfs-c` | 0.4 |
+| Creality K1 SE | `creality-k1-se` | 0.4, 0.6, 0.8 |
+| Creality K1 SE_CFS-C | `creality-k1-se-cfs-c` | 0.4 |
+| Creality K1_CFS-C | `creality-k1-cfs-c` | 0.4 |
+| Creality K1C | `creality-k1c` | 0.4, 0.6, 0.8 |
+| Creality K1C_CFS-C | `creality-k1c-cfs-c` | 0.4 |
+| Creality K2 | `creality-k2` | 0.2, 0.4, 0.6, 0.8 |
+| Creality K2 Plus | `creality-k2-plus` | 0.2, 0.4, 0.6, 0.8 |
+| Creality K2 Pro | `creality-k2-pro` | 0.2, 0.4, 0.6, 0.8 |
+| Creality K2 SE | `creality-k2-se` | 0.4 |
+| Creality Sermoon D3 | `creality-sermoon-d3` | 0.4 |
+| Creality Sermoon D3 Pro | `creality-sermoon-d3-pro` | 0.4 |
+| Creality Sermoon M300 | `creality-sermoon-m300` | 0.4, 0.6, 0.8 |
+| Creality Sermoon V1 | `creality-sermoon-v1` | 0.4 |
+| Creality Sermoon V1 Pro | `creality-sermoon-v1-pro` | 0.4 |
+| Creality SPARKX i7 | `creality-sparkx-i7` | 0.2, 0.4, 0.6, 0.8 |
+
+### Cubicon
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Cubicon xCeler-I | `cubicon-xceler-i` | 0.4 |
+| Cubicon xCeler-Mini | `cubicon-xceler-mini` | 0.4 |
+| Cubicon xCeler-Plus | `cubicon-xceler-plus` | 0.4 |
+
+### Custom
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Generic Belt Printer | `generic-belt-printer` | 0.2, 0.4, 0.6, 0.8 |
+| Generic Klipper Printer | `generic-klipper-printer` | 0.2, 0.4, 0.6, 0.8 |
+| Generic Marlin Printer | `generic-marlin-printer` | 0.4 |
+| Generic Repetier Printer | `generic-repetier-printer` | 0.4 |
+| Generic RRF Printer | `generic-rrf-printer` | 0.4 |
+| Generic ToolChanger Printer | `generic-toolchanger-printer` | 0.2, 0.4, 0.6, 0.8 |
+
+### DeltaMaker
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| DeltaMaker 2 | `deltamaker-2` | 0.35 |
+| DeltaMaker 2T | `deltamaker-2t` | 0.5 |
+| DeltaMaker 2XT | `deltamaker-2xt` | 0.5 |
+
+### Dremel
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Dremel 3D20 | `dremel-3d20` | 0.4 |
+| Dremel 3D40 | `dremel-3d40` | 0.4 |
+| Dremel 3D45 | `dremel-3d45` | 0.4 |
+
+### Elegoo
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Elegoo Centauri | `elegoo-centauri` | 0.2, 0.4, 0.6, 0.8 |
+| Elegoo Centauri 2 | `elegoo-centauri-2` | 0.2, 0.4, 0.6, 0.8 |
+| Elegoo Centauri Carbon | `elegoo-centauri-carbon` | 0.2, 0.4, 0.6, 0.8 |
+| Elegoo Centauri Carbon 2 | `elegoo-centauri-carbon-2` | 0.2, 0.4, 0.6, 0.8 |
+| Elegoo Neptune | `elegoo-neptune` | 0.4, 0.6, 0.8 |
+| Elegoo Neptune 2 | `elegoo-neptune-2` | 0.4, 0.6, 0.8 |
+| Elegoo Neptune 2D | `elegoo-neptune-2d` | 0.4, 0.6, 0.8 |
+| Elegoo Neptune 2S | `elegoo-neptune-2s` | 0.4, 0.6, 0.8 |
+| Elegoo Neptune 3 | `elegoo-neptune-3` | 0.4, 0.6, 0.8 |
+| Elegoo Neptune 3 Max | `elegoo-neptune-3-max` | 0.2, 0.4, 0.6, 0.8, 1 |
+| Elegoo Neptune 3 Plus | `elegoo-neptune-3-plus` | 0.2, 0.4, 0.6, 0.8, 1 |
+| Elegoo Neptune 3 Pro | `elegoo-neptune-3-pro` | 0.2, 0.4, 0.6, 0.8, 1 |
+| Elegoo Neptune 4 | `elegoo-neptune-4` | 0.2, 0.4, 0.6, 0.8, 1 |
+| Elegoo Neptune 4 Max | `elegoo-neptune-4-max` | 0.2, 0.4, 0.6, 0.8, 1 |
+| Elegoo Neptune 4 Plus | `elegoo-neptune-4-plus` | 0.2, 0.4, 0.6, 0.8, 1 |
+| Elegoo Neptune 4 Pro | `elegoo-neptune-4-pro` | 0.2, 0.4, 0.6, 0.8, 1 |
+| Elegoo Neptune X | `elegoo-neptune-x` | 0.4, 0.6, 0.8 |
+| Elegoo OrangeStorm Giga | `elegoo-orangestorm-giga` | 0.4, 0.6, 0.8, 1 |
+
+### Eryone
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Eryone ER20 | `eryone-er20` | 0.2, 0.4, 0.5, 0.6, 0.8 |
+| Eryone ER20 Klipper | `eryone-er20-klipper` | 0.2, 0.4, 0.5, 0.6, 0.8 |
+| Thinker X400 | `thinker-x400` | 0.2, 0.4 |
+
+### FELIX Printers
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| FELIX Food Double | `felix-food-double` | 0.5, 1, 2, 3, 4 |
+| FELIX Food Single | `felix-food-single` | 0.5, 1, 2, 3, 4 |
+| FELIX Food Switch | `felix-food-switch` | 0.5, 1, 2, 3, 4 |
+| FELIX Pro 3 | `felix-pro-3` | 0.25, 0.35, 0.5, 0.7 |
+| FELIX Pro L 3.0 | `felix-pro-l-3-0` | 0.25, 0.35, 0.5, 0.7 |
+| FELIX Pro XL 3.0 | `felix-pro-xl-3-0` | 0.25, 0.35, 0.5, 0.7 |
+| FELIX Tec 4 | `felix-tec-4` | 0.25, 0.35, 0.5, 0.7 |
+
+### Flashforge
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Flashforge AD5X | `flashforge-ad5x` | 0.25, 0.4, 0.6, 0.8 |
+| Flashforge Adventurer 3 Series | `flashforge-adventurer-3-series` | 0.4, 0.6 |
+| Flashforge Adventurer 4 Series | `flashforge-adventurer-4-series` | 0.3, 0.4, 0.6 |
+| Flashforge Adventurer 5M | `flashforge-adventurer-5m` | 0.25, 0.4, 0.6, 0.8 |
+| Flashforge Adventurer 5M Pro | `flashforge-adventurer-5m-pro` | 0.25, 0.4, 0.6, 0.8 |
+| Flashforge Adventurer A5 | `flashforge-adventurer-a5` | 0.25, 0.4, 0.6, 0.8 |
+| Flashforge Artemis | `flashforge-artemis` | 0.4 |
+| Flashforge Creator 5 | `flashforge-creator-5` | 0.25, 0.4, 0.6, 0.8 |
+| Flashforge Creator 5 Pro | `flashforge-creator-5-pro` | 0.25, 0.4, 0.6, 0.8 |
+| Flashforge Guider 2s | `flashforge-guider-2s` | 0.4 |
+| Flashforge Guider 3 Ultra | `flashforge-guider-3-ultra` | 0.4, 0.6, 0.8 |
+| Flashforge Guider4 | `flashforge-guider4` | 0.25, 0.4, 0.6, 0.8 |
+| Flashforge Guider4 Pro | `flashforge-guider4-pro` | 0.25, 0.4, 0.6, 0.8 |
+
+### FLSun
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| FLSun Q5 | `flsun-q5` | 0.4 |
+| FLSun QQ-S Pro | `flsun-qq-s-pro` | 0.4 |
+| FLSun S1 | `flsun-s1` | 0.4 |
+| FLSun Super Racer (SR) | `flsun-super-racer-sr` | 0.4 |
+| FLSun T1 | `flsun-t1` | 0.4 |
+| FLSun V400 | `flsun-v400` | 0.4 |
+
+### FlyingBear
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| FlyingBear Ghost 6 | `flyingbear-ghost-6` | 0.4 |
+| FlyingBear Ghost7 | `flyingbear-ghost7` | 0.4 |
+| FlyingBear Reborn3 | `flyingbear-reborn3` | 0.4 |
+| FlyingBear S1 | `flyingbear-s1` | 0.4 |
+
+### Folgertech
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Folgertech FT-5 | `folgertech-ft-5` | 0.4, 0.6 |
+| Folgertech FT-6 | `folgertech-ft-6` | 0.4, 0.6 |
+| Folgertech i3 | `folgertech-i3` | 0.4, 0.6 |
+
+### Geeetech
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Geeetech A10 M | `geeetech-a10-m` | 0.4 |
+| Geeetech A10 Pro | `geeetech-a10-pro` | 0.2, 0.4, 0.6, 0.8 |
+| Geeetech A10 T | `geeetech-a10-t` | 0.4 |
+| Geeetech A20 | `geeetech-a20` | 0.2, 0.4, 0.6, 0.8 |
+| Geeetech A20 M | `geeetech-a20-m` | 0.4 |
+| Geeetech A20 T | `geeetech-a20-t` | 0.4 |
+| Geeetech A30 M | `geeetech-a30-m` | 0.4 |
+| Geeetech A30 Pro | `geeetech-a30-pro` | 0.2, 0.4, 0.6, 0.8 |
+| Geeetech A30 T | `geeetech-a30-t` | 0.4 |
+| Geeetech M1 | `geeetech-m1` | 0.2, 0.4, 0.6, 0.8 |
+| Geeetech Mizar | `geeetech-mizar` | 0.2, 0.4, 0.6, 0.8 |
+| Geeetech Mizar M | `geeetech-mizar-m` | 0.4 |
+| Geeetech Mizar Max | `geeetech-mizar-max` | 0.2, 0.4, 0.6, 0.8 |
+| Geeetech Mizar Pro | `geeetech-mizar-pro` | 0.2, 0.4, 0.6, 0.8 |
+| Geeetech Mizar S | `geeetech-mizar-s` | 0.2, 0.4, 0.6, 0.8 |
+| Geeetech Thunder | `geeetech-thunder` | 0.2, 0.4, 0.6, 0.8 |
+
+### Ginger Additive
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Ginger G1 | `ginger-g1` | 1.2, 3 |
+
+### Goofoo
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Goofoo GP1 | `goofoo-gp1` | 0.4 |
+| Goofoo TurboM | `goofoo-turbom` | 0.4 |
+| Goofoo Velo+ | `goofoo-velo-plus` | 0.2, 0.4, 0.6 |
+| Goofoo Velo+ Tool | `goofoo-velo-plus-tool` | 0.4 |
+
+### IdeaFormer
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| IdeaFormer IR3 V2 | `ideaformer-ir3-v2` | 0.4 |
+
+### InfiMech
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| InfiMech EX | `infimech-ex` | 0.4 |
+| InfiMech EX+APS | `infimech-ex-plusaps` | 0.4 |
+| InfiMech TX | `infimech-tx` | 0.4 |
+| InfiMech TX Hardened Steel Nozzle | `infimech-tx-hardened-steel-nozzle` | 0.4 |
+
+### iQ
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| TiQ2 | `tiq2` | 0.25, 0.4, 0.6, 0.8 |
+| TiQ8 | `tiq8` | 0.25, 0.4, 0.6, 0.8 |
+
+### Kingroon
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Kingroon KLP1 | `kingroon-klp1` | 0.4 |
+| Kingroon KP3S 3.0 | `kingroon-kp3s-3-0` | 0.4 |
+| Kingroon KP3S PRO S1 | `kingroon-kp3s-pro-s1` | 0.4 |
+| Kingroon KP3S PRO V2 | `kingroon-kp3s-pro-v2` | 0.4 |
+| Kingroon KP3S V1 | `kingroon-kp3s-v1` | 0.4 |
+
+### LH
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| LH Stinger | `lh-stinger` | 0.4 |
+| LH Stinger MMU | `lh-stinger-mmu` | 0.4 |
+
+### LONGER
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| LONGER LK10 | `longer-lk10` | 0.2, 0.4, 0.6, 0.8 |
+| LONGER LK10 Plus | `longer-lk10-plus` | 0.2, 0.4, 0.6, 0.8 |
+
+### Lulzbot
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Lulzbot Mini 1 | `lulzbot-mini-1` | 0.5 |
+| Lulzbot Taz 4 or 5 | `lulzbot-taz-4-or-5` | 0.5 |
+| Lulzbot Taz 6 | `lulzbot-taz-6` | 0.5 |
+| Lulzbot Taz Pro Dual | `lulzbot-taz-pro-dual` | 0.5 |
+| Lulzbot Taz Pro S | `lulzbot-taz-pro-s` | 0.5 |
+
+### M3D
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| M3D Enabler D7500 | `m3d-enabler-d7500` | 0.4 |
+| M3D Enabler D8500 | `m3d-enabler-d8500` | 0.4 |
+
+### MagicMaker
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| MM BoneKing | `mm-boneking` | 0.4 |
+| MM hj SK | `mm-hj-sk` | 0.4 |
+| MM hqs hj | `mm-hqs-hj` | 0.4 |
+| MM hqs SF | `mm-hqs-sf` | 0.4 |
+| MM slb | `mm-slb` | 0.4 |
+
+### Mellow
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| M1 | `m1` | 0.2, 0.4, 0.6, 0.8 |
+
+### Meltingplot
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Meltingplot CHX 350 | `meltingplot-chx-350` | 0.4, 0.6, 0.8, 1, 1.2 |
+| Meltingplot MBL 133 | `meltingplot-mbl-133` | 0.4, 0.6, 0.8, 1, 1.2 |
+| Meltingplot MBL 136 | `meltingplot-mbl-136` | 0.4, 0.6, 0.8, 1, 1.2 |
+| Meltingplot MBL 308 | `meltingplot-mbl-308` | 0.4, 0.6, 0.8, 1, 1.2 |
+| Meltingplot MBL 480 | `meltingplot-mbl-480` | 0.4, 0.6, 0.8, 1, 1.2 |
+
+### Namma
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Namma ANA 300 HT | `namma-ana-300-ht` | 0.4, 0.6, 0.8 |
+| Namma ANA 300G | `namma-ana-300g` | 0.4, 0.6, 0.8 |
+| Namma ANA 300X | `namma-ana-300x` | 0.4, 0.6, 0.8 |
+| Namma ANA 300X COPY MODE | `namma-ana-300x-copy-mode` | 0.4, 0.6 |
+| Namma ANA 300X MIRROR MODE | `namma-ana-300x-mirror-mode` | 0.4, 0.6 |
+| Namma ANA 300X V2 | `namma-ana-300x-v2` | 0.4, 0.6, 0.8 |
+| Namma ANA 300X V2 COPY MODE | `namma-ana-300x-v2-copy-mode` | 0.4, 0.6 |
+| Namma ANA 300X V2 MIRROR MODE | `namma-ana-300x-v2-mirror-mode` | 0.4, 0.6 |
+| Namma ANA 600X | `namma-ana-600x` | 0.4, 0.6, 0.8, 1 |
+| Namma ANA 600X COPY MODE | `namma-ana-600x-copy-mode` | 0.4, 0.6, 0.8, 1 |
+| Namma ANA 600X MIRROR MODE | `namma-ana-600x-mirror-mode` | 0.4, 0.6, 0.8, 1 |
+| Namma EVA 500 - 3DF05 | `namma-eva-500-3df05` | 0.4, 0.6, 0.8 |
+| Namma EVA 500 - 3DF09 | `namma-eva-500-3df09` | 1.2, 2.5 |
+| Namma EVA 500 - 3DP25 | `namma-eva-500-3dp25` | 3 |
+| Namma EVA 1000 - 3DF05 | `namma-eva-1000-3df05` | 0.4, 0.6, 0.8 |
+| Namma EVA 1000 - 3DF09 | `namma-eva-1000-3df09` | 1.2, 2.5 |
+| Namma EVA 1000 - 3DP25 | `namma-eva-1000-3dp25` | 3 |
+| Namma Lucy 300Y | `namma-lucy-300y` | 0.4, 0.6, 0.8 |
+
+### OpenEYE
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| OpenEYE Peacock V2 | `openeye-peacock-v2` | 0.2, 0.4, 0.6, 0.8 |
+
+### Peopoly
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Peopoly Magneto X | `peopoly-magneto-x` | 0.4, 0.6, 0.8 |
+
+### Phrozen
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Phrozen Arco | `phrozen-arco` | 0.4 |
+
+### Positron3D
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| The Positron | `the-positron` | 0.2, 0.4, 0.6, 0.8 |
+
+### Pragostroj
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| KINARB 1HB | `kinarb-1hb` | 0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.6 |
+| KINARB 2HB | `kinarb-2hb` | 0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.6 |
+
+### Printcepts
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| BabyBelt Pro | `babybelt-pro` | 0.4 |
+
+### Prusa
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Prusa CORE One | `prusa-core-one` | 0.25, 0.3, 0.4, 0.5, 0.6, 0.8 |
+| Prusa CORE One HF | `prusa-core-one-hf` | 0.4, 0.5, 0.6, 0.8 |
+| Prusa CORE One INDX 4T | `prusa-core-one-indx-4t` | 0.4 |
+| Prusa CORE One INDX 8T | `prusa-core-one-indx-8t` | 0.4 |
+| Prusa CORE One L | `prusa-core-one-l` | 0.4, 0.5, 0.6, 0.8 |
+| Prusa CORE One L HF | `prusa-core-one-l-hf` | 0.4, 0.5, 0.6, 0.8 |
+| Prusa CORE One MMU3 | `prusa-core-one-mmu3` | 0.25, 0.3, 0.4, 0.6 |
+| Prusa MINI | `prusa-mini` | 0.25, 0.4, 0.6, 0.8 |
+| Prusa MINI IS | `prusa-mini-is` | 0.25, 0.4, 0.6, 0.8 |
+| Prusa MK3.5 | `prusa-mk3-5` | 0.25, 0.4, 0.6, 0.8 |
+| Prusa MK3S | `prusa-mk3s` | 0.25, 0.4, 0.6, 0.8 |
+| Prusa MK4 | `prusa-mk4` | 0.25, 0.4, 0.6, 0.8 |
+| Prusa MK4 MMU3 | `prusa-mk4-mmu3` | 0.4, 0.6 |
+| Prusa MK4 MMU3 HF | `prusa-mk4-mmu3-hf` | 0.4 |
+| Prusa MK4S | `prusa-mk4s` | 0.25, 0.3, 0.4, 0.5, 0.6, 0.8 |
+| Prusa MK4S HF | `prusa-mk4s-hf` | 0.4, 0.5, 0.6, 0.8 |
+| Prusa MK4S MMU3 | `prusa-mk4s-mmu3` | 0.4, 0.6 |
+| Prusa MK4S MMU3 HF | `prusa-mk4s-mmu3-hf` | 0.4 |
+| Prusa XL | `prusa-xl` | 0.25, 0.3, 0.4, 0.5, 0.6, 0.8 |
+| Prusa XL 5T | `prusa-xl-5t` | 0.25, 0.3, 0.4, 0.5, 0.6, 0.8 |
+
+### Qidi
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Qidi Q1 Pro | `qidi-q1-pro` | 0.2, 0.4, 0.6, 0.8 |
+| Qidi Q2 | `qidi-q2` | 0.2, 0.4, 0.6, 0.8 |
+| Qidi Q2C | `qidi-q2c` | 0.2, 0.4, 0.6, 0.8 |
+| Qidi X-CF Pro | `qidi-x-cf-pro` | 0.4 |
+| Qidi X-Max | `qidi-x-max` | 0.4 |
+| Qidi X-Max 3 | `qidi-x-max-3` | 0.2, 0.4, 0.6, 0.8 |
+| Qidi X-Max 4 | `qidi-x-max-4` | 0.2, 0.4, 0.6, 0.8 |
+| Qidi X-Plus | `qidi-x-plus` | 0.4 |
+| Qidi X-Plus 3 | `qidi-x-plus-3` | 0.2, 0.4, 0.6, 0.8 |
+| Qidi X-Plus 4 | `qidi-x-plus-4` | 0.2, 0.4, 0.6, 0.8 |
+| Qidi X-Plus 5 | `qidi-x-plus-5` | 0.2, 0.4, 0.6, 0.8 |
+| Qidi X-Smart 3 | `qidi-x-smart-3` | 0.2, 0.4, 0.6, 0.8 |
+| Qidi X-Smart 5 | `qidi-x-smart-5` | 0.2, 0.4, 0.6, 0.8 |
+
+### Raise3D
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Raise3D Pro3 | `raise3d-pro3` | 0.4 |
+| Raise3D Pro3 Plus | `raise3d-pro3-plus` | 0.4 |
+
+### Ratrig
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| RatRig V-Cast | `ratrig-v-cast` | 0.4, 0.6 |
+| RatRig V-Core 3 200 | `ratrig-v-core-3-200` | 0.4 |
+| RatRig V-Core 3 300 | `ratrig-v-core-3-300` | 0.4 |
+| RatRig V-Core 3 400 | `ratrig-v-core-3-400` | 0.4 |
+| RatRig V-Core 3 500 | `ratrig-v-core-3-500` | 0.4 |
+| RatRig V-Core 4 300 | `ratrig-v-core-4-300` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 400 | `ratrig-v-core-4-400` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 500 | `ratrig-v-core-4-500` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 HYBRID 300 | `ratrig-v-core-4-hybrid-300` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 HYBRID 400 | `ratrig-v-core-4-hybrid-400` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 HYBRID 500 | `ratrig-v-core-4-hybrid-500` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 IDEX 300 | `ratrig-v-core-4-idex-300` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 IDEX 300 COPY MODE | `ratrig-v-core-4-idex-300-copy-mode` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 IDEX 300 MIRROR MODE | `ratrig-v-core-4-idex-300-mirror-mode` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 IDEX 400 | `ratrig-v-core-4-idex-400` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 IDEX 400 COPY MODE | `ratrig-v-core-4-idex-400-copy-mode` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 IDEX 400 MIRROR MODE | `ratrig-v-core-4-idex-400-mirror-mode` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 IDEX 500 | `ratrig-v-core-4-idex-500` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 IDEX 500 COPY MODE | `ratrig-v-core-4-idex-500-copy-mode` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Core 4 IDEX 500 MIRROR MODE | `ratrig-v-core-4-idex-500-mirror-mode` | 0.4, 0.5, 0.6, 0.8 |
+| RatRig V-Minion | `ratrig-v-minion` | 0.4 |
+
+### re3D
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| re3D Gigabot 4 | `re3d-gigabot-4` | 0.4, 0.8 |
+| re3D Gigabot 4 XLT | `re3d-gigabot-4-xlt` | 0.4, 0.8 |
+| re3D GigabotX 2 | `re3d-gigabotx-2` | 0.8, 1.75 |
+| re3D GigabotX 2 XLT | `re3d-gigabotx-2-xlt` | 0.8, 1.75 |
+| re3D Terabot 4 | `re3d-terabot-4` | 0.4, 0.8 |
+| re3D TerabotX 2 | `re3d-terabotx-2` | 0.8, 1.75 |
+
+### RH3D
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| E3NG v1.2S | `e3ng-v1-2s` | 0.2, 0.3, 0.4, 0.5, 0.6 |
+| VIRTU E3 | `virtu-e3` | 0.2, 0.3, 0.4, 0.5, 0.6 |
+
+### RolohaunDesign
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Rolohaun Delta Flyer Refit | `rolohaun-delta-flyer-refit` | 0.4 |
+| Rook MK1 LDO | `rook-mk1-ldo` | 0.2, 0.4, 0.6, 0.8 |
+
+### SecKit
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Seckit Go3 | `seckit-go3` | 0.4 |
+| SecKit SK-Tank | `seckit-sk-tank` | 0.4 |
+
+### SeeMeCNC
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| SeeMeCNC Artemis 300 | `seemecnc-artemis-300` | 0.4, 0.5, 0.7, 1 |
+| SeeMeCNC BOSSdelta 300 | `seemecnc-bossdelta-300` | 0.4, 0.5, 0.7, 1 |
+| SeeMeCNC BOSSdelta 500 0505 | `seemecnc-bossdelta-500-0505` | 0.4, 0.5, 0.7, 1 |
+| SeeMeCNC BOSSdelta 500 0510 | `seemecnc-bossdelta-500-0510` | 0.4, 0.5, 0.7, 1 |
+| SeeMeCNC BOSSdelta 500 0521 | `seemecnc-bossdelta-500-0521` | 0.4, 0.5, 0.7, 1 |
+| SeeMeCNC RostockMAX v3.2 | `seemecnc-rostockmax-v3-2` | 0.4, 0.5, 0.7, 1 |
+| SeeMeCNC RostockMAX v4 | `seemecnc-rostockmax-v4` | 0.4, 0.5, 0.7, 1 |
+
+### Snapmaker
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Snapmaker A250 | `snapmaker-a250` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A250 BKit | `snapmaker-a250-bkit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A250 Dual | `snapmaker-a250-dual` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A250 Dual BKit | `snapmaker-a250-dual-bkit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A250 Dual QS+B Kit | `snapmaker-a250-dual-qs-plusb-kit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A250 Dual QSKit | `snapmaker-a250-dual-qskit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A250 QS+B Kit | `snapmaker-a250-qs-plusb-kit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A250 QSKit | `snapmaker-a250-qskit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A350 | `snapmaker-a350` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A350 BKit | `snapmaker-a350-bkit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A350 Dual | `snapmaker-a350-dual` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A350 Dual BKit | `snapmaker-a350-dual-bkit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A350 Dual QS+B Kit | `snapmaker-a350-dual-qs-plusb-kit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A350 Dual QSKit | `snapmaker-a350-dual-qskit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A350 QS+B Kit | `snapmaker-a350-qs-plusb-kit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker A350 QSKit | `snapmaker-a350-qskit` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker Artisan | `snapmaker-artisan` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker J1 | `snapmaker-j1` | 0.2, 0.4, 0.6, 0.8 |
+| Snapmaker U1 | `snapmaker-u1` | 0.2, 0.4, 0.6, 0.8 |
+
+### Sovol
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Sovol SV01 | `sovol-sv01` | 0.4 |
+| Sovol SV01 Pro | `sovol-sv01-pro` | 0.4 |
+| Sovol SV02 | `sovol-sv02` | 0.4 |
+| Sovol SV05 | `sovol-sv05` | 0.4 |
+| Sovol SV06 | `sovol-sv06` | 0.4 |
+| Sovol SV06 ACE | `sovol-sv06-ace` | 0.2, 0.4, 0.6, 0.8 |
+| Sovol SV06 Plus | `sovol-sv06-plus` | 0.4 |
+| Sovol SV06 Plus ACE | `sovol-sv06-plus-ace` | 0.4 |
+| Sovol SV07 | `sovol-sv07` | 0.4 |
+| Sovol SV07 Plus | `sovol-sv07-plus` | 0.4 |
+| Sovol SV08 | `sovol-sv08` | 0.2, 0.4, 0.6, 0.8 |
+| Sovol SV08 MAX | `sovol-sv08-max` | 0.2, 0.4, 0.6, 0.8, 1 |
+| Sovol Zero | `sovol-zero` | 0.2, 0.4, 0.6, 0.8, 1 |
+
+### Tiertime
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Tiertime UP300 HS | `tiertime-up300-hs` | 0.4 |
+| Tiertime UP310 Pro | `tiertime-up310-pro` | 0.4 |
+| Tiertime UP400 Pro | `tiertime-up400-pro` | 0.4, 0.6, 0.8 |
+| Tiertime UP600 HS | `tiertime-up600-hs` | 0.4, 0.6, 0.8 |
+
+### Tronxy
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Tronxy X5SA 400 Marlin Firmware | `tronxy-x5sa-400-marlin-firmware` | 0.4 |
+
+### TwoTrees
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| TwoTrees SK1 | `twotrees-sk1` | 0.4 |
+| TwoTrees SP-5 Klipper | `twotrees-sp-5-klipper` | 0.4 |
+
+### UltiMaker
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| UltiMaker 2 | `ultimaker-2` | 0.4, 0.6, 0.8 |
+| UltiMaker 2 extended+ | `ultimaker-2-extended-plus` | 0.4, 0.6, 0.8 |
+| UltiMaker 2+ | `ultimaker-2-plus` | 0.4, 0.6, 0.8 |
+| UltiMaker S5 | `ultimaker-s5` | 0.4 |
+
+### Vivedino
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Troodon 2.0 - Klipper | `troodon-2-0-klipper` | 0.4 |
+| Troodon 2.0 - RRF | `troodon-2-0-rrf` | 0.4 |
+| Xplorer Dual Gantry | `xplorer-dual-gantry` | 0.4, 0.6, 0.8 |
+| Xplorer IDEX | `xplorer-idex` | 0.4, 0.6, 0.8 |
+| Xplorer IQEX | `xplorer-iqex` | 0.4, 0.6, 0.8 |
+| Xplorer Single | `xplorer-single` | 0.4, 0.6, 0.8 |
+
+### Volumic
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| EXO42 | `exo42` | 0.4 |
+| EXO42 IDRE | `exo42-idre` | 0.4 |
+| EXO42 Performance | `exo42-performance` | 0.4 |
+| EXO42 Stage 2 | `exo42-stage-2` | 0.4 |
+| EXO65 | `exo65` | 0.6 |
+| EXO65 IDRE | `exo65-idre` | 0.4 |
+| EXO65 Performance | `exo65-performance` | 0.4, 0.6, 0.8 |
+| EXO65 Stage 2 | `exo65-stage-2` | 0.6 |
+| SH65 | `sh65` | 0.4 |
+| SH65 IDRE | `sh65-idre` | 0.4 |
+| SH65 Performance | `sh65-performance` | 0.4 |
+| SH65 Stage 2 | `sh65-stage-2` | 0.4 |
+| VS20MK2 | `vs20mk2` | 0.4 |
+| VS30MK2 | `vs30mk2` | 0.4 |
+| VS30MK3 | `vs30mk3` | 0.4 |
+| VS30MK3 Stage 2 | `vs30mk3-stage-2` | 0.4 |
+| VS30SC | `vs30sc` | 0.4 |
+| VS30SC2 | `vs30sc2` | 0.4 |
+| VS30SC2 Performance | `vs30sc2-performance` | 0.4 |
+| VS30SC2 Stage 2 | `vs30sc2-stage-2` | 0.4 |
+| VS30ULTRA | `vs30ultra` | 0.4 |
+
+### Voron
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Voron 0.1 | `voron-0-1` | 0.15, 0.2, 0.25, 0.4, 0.5, 0.6, 0.8, 1 |
+| Voron 2.4 250 | `voron-2-4-250` | 0.15, 0.2, 0.25, 0.4, 0.5, 0.6, 0.8, 1 |
+| Voron 2.4 300 | `voron-2-4-300` | 0.15, 0.2, 0.25, 0.4, 0.5, 0.6, 0.8, 1 |
+| Voron 2.4 350 | `voron-2-4-350` | 0.15, 0.2, 0.25, 0.4, 0.5, 0.6, 0.8, 1 |
+| Voron Switchwire 250 | `voron-switchwire-250` | 0.15, 0.2, 0.25, 0.4, 0.5, 0.6, 0.8, 1 |
+| Voron Trident 250 | `voron-trident-250` | 0.15, 0.2, 0.25, 0.4, 0.5, 0.6, 0.8, 1 |
+| Voron Trident 300 | `voron-trident-300` | 0.15, 0.2, 0.25, 0.4, 0.5, 0.6, 0.8, 1 |
+| Voron Trident 350 | `voron-trident-350` | 0.15, 0.2, 0.25, 0.4, 0.5, 0.6, 0.8, 1 |
+
+### Voxelab
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Voxelab Aquila X2 | `voxelab-aquila-x2` | 0.4 |
+
+### Vzbot
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Vzbot 235 AWD | `vzbot-235-awd` | 0.4, 0.5, 0.6 |
+| Vzbot 330 AWD | `vzbot-330-awd` | 0.4, 0.5, 0.6 |
+
+### Wanhao
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Wanhao D9-300 MK1 | `wanhao-d9-300-mk1` | 0.4 |
+| Wanhao D9-300 MK1 BLTouch kit | `wanhao-d9-300-mk1-bltouch-kit` | 0.4 |
+| Wanhao D9-300 MK2 | `wanhao-d9-300-mk2` | 0.4 |
+| Wanhao D9-300 MK3 | `wanhao-d9-300-mk3` | 0.4 |
+| Wanhao D9-400 MK1 | `wanhao-d9-400-mk1` | 0.4 |
+| Wanhao D9-400 MK1 BLTouch kit | `wanhao-d9-400-mk1-bltouch-kit` | 0.4 |
+| Wanhao D9-400 MK2 | `wanhao-d9-400-mk2` | 0.4 |
+| Wanhao D9-400 MK3 | `wanhao-d9-400-mk3` | 0.4 |
+| Wanhao D9-500 MK1 | `wanhao-d9-500-mk1` | 0.4 |
+| Wanhao D9-500 MK1 BLTouch kit | `wanhao-d9-500-mk1-bltouch-kit` | 0.4 |
+| Wanhao D9-500 MK2 | `wanhao-d9-500-mk2` | 0.4 |
+| Wanhao D9-500 MK3 | `wanhao-d9-500-mk3` | 0.4 |
+| Wanhao D12-300 | `wanhao-d12-300` | 0.4 |
+
+### Wanhao France
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| D12 230 PRO M2 DIRECT | `d12-230-pro-m2-direct` | 0.4 |
+| D12 230 PRO M2 MONO DUAL | `d12-230-pro-m2-mono-dual` | 0.4 |
+| D12 230 PRO M2 MONO DUAL PoopTool | `d12-230-pro-m2-mono-dual-pooptool` | 0.4 |
+| D12 230 PRO SMARTPAD DIRECT | `d12-230-pro-smartpad-direct` | 0.4 |
+| D12 230 PRO SMARTPAD MONO DUAL | `d12-230-pro-smartpad-mono-dual` | 0.4 |
+| D12 230 PRO SMARTPAD MONO DUAL PoopTool | `d12-230-pro-smartpad-mono-dual-pooptool` | 0.4 |
+| D12 300 PRO M2 DIRECT | `d12-300-pro-m2-direct` | 0.4 |
+| D12 300 PRO M2 MONO DUAL | `d12-300-pro-m2-mono-dual` | 0.4 |
+| D12 300 PRO M2 MONO DUAL PoopTool | `d12-300-pro-m2-mono-dual-pooptool` | 0.4 |
+| D12 300 PRO SMARTPAD DIRECT | `d12-300-pro-smartpad-direct` | 0.4 |
+| D12 300 PRO SMARTPAD MONO DUAL | `d12-300-pro-smartpad-mono-dual` | 0.4 |
+| D12 300 PRO SMARTPAD MONO DUAL PoopTool | `d12-300-pro-smartpad-mono-dual-pooptool` | 0.4 |
+| D12 500 PRO M2 MONO DUAL | `d12-500-pro-m2-mono-dual` | 0.4 |
+| D12 500 PRO M2 MONO DUAL PoopTool | `d12-500-pro-m2-mono-dual-pooptool` | 0.4 |
+| D12 500 PRO SMARTPAD DIRECT | `d12-500-pro-smartpad-direct` | 0.4 |
+| D12 500 PRO SMARTPAD MONO DUAL | `d12-500-pro-smartpad-mono-dual` | 0.4 |
+| D12 500 PRO SMARTPAD MONO DUAL PoopTool | `d12-500-pro-smartpad-mono-dual-pooptool` | 0.4 |
+
+### WEMAKE3D
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| WEMAKE3D PhoenixProV1 | `wemake3d-phoenixprov1` | 0.2, 0.3, 0.4, 0.6 |
+| WEMAKE3D TinyBotV1 | `wemake3d-tinybotv1` | 0.2, 0.3, 0.4, 0.6 |
+
+### WonderMaker
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| WonderMaker ZR | `wondermaker-zr` | 0.2, 0.4, 0.6, 0.8 |
+| WonderMaker ZR Ultra | `wondermaker-zr-ultra` | 0.2, 0.4, 0.6, 0.8 |
+| WonderMaker ZR Ultra S | `wondermaker-zr-ultra-s` | 0.2, 0.4, 0.6, 0.8 |
+
+### Z-Bolt
+
+| Printer | `printer` | Nozzles in mm |
+| --- | --- | --- |
+| Z-Bolt S300 | `z-bolt-s300` | 0.4, 0.6, 0.8 |
+| Z-Bolt S300 Dual | `z-bolt-s300-dual` | 0.4, 0.6, 0.8 |
+| Z-Bolt S400 | `z-bolt-s400` | 0.4, 0.6, 0.8 |
+| Z-Bolt S400 Dual | `z-bolt-s400-dual` | 0.4, 0.6, 0.8 |
+| Z-Bolt S600 | `z-bolt-s600` | 0.4, 0.6, 0.8 |
+| Z-Bolt S600 Dual | `z-bolt-s600-dual` | 0.4, 0.6, 0.8 |
+| Z-Bolt S800 Dual | `z-bolt-s800-dual` | 0.4, 0.6, 0.8 |
+| Z-Bolt S1000 | `z-bolt-s1000` | 0.4, 0.6, 0.8 |
+| Z-Bolt S1000 Dual | `z-bolt-s1000-dual` | 0.4, 0.6, 0.8 |
+
+## Resin printers
+
+### Anet
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Anet N4 | `anet-n4` | `.n4` |
+| Anet N7 | `anet-n7` | `.n7` |
+
+### Anycubic
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Anycubic Photon | `anycubic-photon` | `.photon` |
+| Anycubic Photon D2 | `anycubic-photon-d2` | `.dl2p` |
+| Anycubic Photon M3 | `anycubic-photon-m3` | `.pm3` |
+| Anycubic Photon M3 Max | `anycubic-photon-m3-max` | `.pm3m` |
+| Anycubic Photon M3 Plus | `anycubic-photon-m3-plus` | `.pwmb` |
+| Anycubic Photon M3 Premium | `anycubic-photon-m3-premium` | `.pm3r` |
+| Anycubic Photon Mono | `anycubic-photon-mono` | `.pwmo` |
+| Anycubic Photon Mono 2 | `anycubic-photon-mono-2` | `.pm3n` |
+| Anycubic Photon Mono 4 | `anycubic-photon-mono-4` | `.pm4n` |
+| Anycubic Photon Mono 4 Ultra | `anycubic-photon-mono-4-ultra` | `.pm4u` |
+| Anycubic Photon Mono 4K | `anycubic-photon-mono-4k` | `.pwma` |
+| Anycubic Photon Mono M5 | `anycubic-photon-mono-m5` | `.pm5` |
+| Anycubic Photon Mono M5s | `anycubic-photon-mono-m5s` | `.pm5s` |
+| Anycubic Photon Mono M5s Pro | `anycubic-photon-mono-m5s-pro` | `.m5sp` |
+| Anycubic Photon Mono M7 | `anycubic-photon-mono-m7` | `.pm7` |
+| Anycubic Photon Mono M7 Max | `anycubic-photon-mono-m7-max` | `.pm7m` |
+| Anycubic Photon Mono M7 Pro | `anycubic-photon-mono-m7-pro` | `.pwsz` |
+| Anycubic Photon Mono SE | `anycubic-photon-mono-se` | `.pwms` |
+| Anycubic Photon Mono SQ | `anycubic-photon-mono-sq` | `.pmsq` |
+| Anycubic Photon Mono X | `anycubic-photon-mono-x` | `.pwmx` |
+| Anycubic Photon Mono X 6K | `anycubic-photon-mono-x-6k` | `.pwmb` |
+| Anycubic Photon Mono X 6Ks | `anycubic-photon-mono-x-6ks` | `.px6s` |
+| Anycubic Photon Mono X2 | `anycubic-photon-mono-x2` | `.pmx2` |
+| Anycubic Photon P1 | `anycubic-photon-p1` | `.pp1` |
+| Anycubic Photon P1 Max | `anycubic-photon-p1-max` | `.pp1m` |
+| Anycubic Photon S | `anycubic-photon-s` | `.pws` |
+| Anycubic Photon Ultra | `anycubic-photon-ultra` | `.dlp` |
+| Anycubic Photon X | `anycubic-photon-x` | `.pwx` |
+| Anycubic Photon Zero | `anycubic-photon-zero` | `.pw0` |
+
+### Concepts3D
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Concepts3D Athena 8K | `concepts3d-athena-8k` | `.nanodlp` |
+| Concepts3D Athena 12K | `concepts3d-athena-12k` | `.nanodlp` |
+
+### Creality
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Creality CT-005 Pro | `creality-ct-005-pro` | `.cxdlp` |
+| Creality CT-133 Pro | `creality-ct-133-pro` | `.cxdlp` |
+| Creality Halot Lite CL-89L | `creality-halot-lite-cl-89l` | `.cxdlp` |
+| Creality Halot Mage CL-103L | `creality-halot-mage-cl-103l` | `.cxdlpv4` |
+| Creality Halot Mage Pro CL-103 | `creality-halot-mage-pro-cl-103` | `.cxdlpv4` |
+| Creality Halot Max CL-133 | `creality-halot-max-cl-133` | `.cxdlp` |
+| Creality Halot One CL-60 | `creality-halot-one-cl-60` | `.cxdlp` |
+| Creality Halot One Plus CL-79 | `creality-halot-one-plus-cl-79` | `.cxdlp` |
+| Creality Halot One Pro CL-70 | `creality-halot-one-pro-cl-70` | `.cxdlp` |
+| Creality Halot Ray CL925 | `creality-halot-ray-cl925` | `.cxdlp` |
+| Creality Halot Sky CL-89 | `creality-halot-sky-cl-89` | `.cxdlp` |
+| Creality Halot Sky Plus CL-92 | `creality-halot-sky-plus-cl-92` | `.cxdlp` |
+| Creality Halot X1 | `creality-halot-x1` | `.cxdlpv4` |
+| Creality LD-002H | `creality-ld-002h` | `.ctb` |
+| Creality LD-002R | `creality-ld-002r` | `.ctb` |
+| Creality LD-006 | `creality-ld-006` | `.ctb` |
+
+### Elegoo
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Elegoo Jupiter | `elegoo-jupiter` | `.ctb` |
+| Elegoo Jupiter 2 | `elegoo-jupiter-2` | `.goo` |
+| Elegoo Mars | `elegoo-mars` | `.ctb` |
+| Elegoo Mars 2 | `elegoo-mars-2` | `.ctb` |
+| Elegoo Mars 2 Pro | `elegoo-mars-2-pro` | `.ctb` |
+| Elegoo Mars 3 | `elegoo-mars-3` | `.ctb` |
+| Elegoo Mars 4 | `elegoo-mars-4` | `.goo` |
+| Elegoo Mars 4 DLP | `elegoo-mars-4-dlp` | `.goo` |
+| Elegoo Mars 4 Max | `elegoo-mars-4-max` | `.goo` |
+| Elegoo Mars 4 Ultra | `elegoo-mars-4-ultra` | `.goo` |
+| Elegoo Mars 5 | `elegoo-mars-5` | `.goo` |
+| Elegoo Mars 5 Ultra | `elegoo-mars-5-ultra` | `.ctb` |
+| Elegoo Mars C | `elegoo-mars-c` | `.ctb` |
+| Elegoo Saturn | `elegoo-saturn` | `.ctb` |
+| Elegoo Saturn 2 | `elegoo-saturn-2` | `.ctb` |
+| Elegoo Saturn 3 | `elegoo-saturn-3` | `.goo` |
+| Elegoo Saturn 3 Ultra | `elegoo-saturn-3-ultra` | `.goo` |
+| Elegoo Saturn 4 | `elegoo-saturn-4` | `.goo` |
+| Elegoo Saturn 4 Ultra 12K | `elegoo-saturn-4-ultra` | `.ctb` |
+| Elegoo Saturn 4 Ultra 16K | `elegoo-saturn-4-ultra-16k` | `.ctb` |
+| Elegoo Saturn 8K | `elegoo-saturn-8k` | `.ctb` |
+| Elegoo Saturn S | `elegoo-saturn-s` | `.ctb` |
+
+### Emake3D
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Emake3D Galaxy 1 | `emake3d-galaxy-1` | `.qdt` |
+
+### EPAX
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| EPAX DX1 PRO | `epax-dx1-pro` | `.ctb` |
+| EPAX DX10 Pro 5K | `epax-dx10-pro-5k` | `.ctb` |
+| EPAX DX10 Pro 8K | `epax-dx10-pro-8k` | `.ctb` |
+| EPAX E6 Mono | `epax-e6-mono` | `.ctb` |
+| EPAX E10 5K | `epax-e10-5k` | `.ctb` |
+| EPAX E10 8K | `epax-e10-8k` | `.ctb` |
+| EPAX E10 Mono | `epax-e10-mono` | `.ctb` |
+| EPAX X1 | `epax-x1` | `.ctb` |
+| EPAX X1 4KS | `epax-x1-4ks` | `.ctb` |
+| EPAX X1K 2K Mono | `epax-x1k-2k-mono` | `.ctb` |
+| EPAX X10 | `epax-x10` | `.ctb` |
+| EPAX X10 4K Mono | `epax-x10-4k-mono` | `.ctb` |
+| EPAX X10 5K | `epax-x10-5k` | `.ctb` |
+| EPAX X133 4K Mono | `epax-x133-4k-mono` | `.ctb` |
+| EPAX X133 6K | `epax-x133-6k` | `.ctb` |
+| EPAX X156 4K Color | `epax-x156-4k-color` | `.ctb` |
+
+### FlashForge
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| FlashForge Explorer MAX | `flashforge-explorer-max` | `.svgx` |
+| FlashForge Focus 8.9 | `flashforge-focus-8-9` | `.svgx` |
+| FlashForge Focus 13.3 | `flashforge-focus-13-3` | `.svgx` |
+| FlashForge Foto 6.0 | `flashforge-foto-6-0` | `.svgx` |
+| FlashForge Foto 8.9 | `flashforge-foto-8-9` | `.svgx` |
+| FlashForge Foto 8.9S | `flashforge-foto-8-9s` | `.svgx` |
+| FlashForge Foto 13.3 | `flashforge-foto-13-3` | `.svgx` |
+| FlashForge Hunter | `flashforge-hunter` | `.svgx` |
+
+### Kelant
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Kelant S400 | `kelant-s400` | `.zip` |
+
+### Longer
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Longer Orange 4K | `longer-orange-4k` | `.lgs4k` |
+| Longer Orange 10 | `longer-orange-10` | `.lgs` |
+| Longer Orange 30 | `longer-orange-30` | `.lgs30` |
+| Longer Orange 120 | `longer-orange-120` | `.lgs120` |
+
+### Nova3D
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Nova3D Bene4 | `nova3d-bene4` | `.cws` |
+| Nova3D Bene4 Mono | `nova3d-bene4-mono` | `.cws` |
+| Nova3D Bene5 | `nova3d-bene5` | `.cws` |
+| Nova3D Bene6 | `nova3d-bene6` | `.cws` |
+| Nova3D Elfin | `nova3d-elfin` | `.cws` |
+| Nova3D Elfin2 | `nova3d-elfin2` | `.cws` |
+| Nova3D Elfin2 Mono SE | `nova3d-elfin2-mono-se` | `.cws` |
+| Nova3D Elfin3 Mini | `nova3d-elfin3-mini` | `.cws` |
+| Nova3D Whale | `nova3d-whale` | `.cws` |
+| Nova3D Whale2 | `nova3d-whale2` | `.cws` |
+| Nova3D Whale3 Pro | `nova3d-whale3-pro` | `.ctb` |
+
+### Peopoly
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Peopoly Phenom | `peopoly-phenom` | `.ctb` |
+| Peopoly Phenom Forge | `peopoly-phenom-forge` | `.osf` |
+| Peopoly Phenom L | `peopoly-phenom-l` | `.ctb` |
+| Peopoly Phenom Noir | `peopoly-phenom-noir` | `.ctb` |
+| Peopoly Phenom XXL | `peopoly-phenom-xxl` | `.ctb` |
+| Peopoly Phenom XXL V2 | `peopoly-phenom-xxl-v2` | `.osf` |
+
+### Phrozen
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Phrozen Shuffle | `phrozen-shuffle` | `.zip` |
+| Phrozen Shuffle 4K | `phrozen-shuffle-4k` | `.zip` |
+| Phrozen Shuffle 16 | `phrozen-shuffle-16` | `.ctb` |
+| Phrozen Shuffle Lite | `phrozen-shuffle-lite` | `.zip` |
+| Phrozen Shuffle XL | `phrozen-shuffle-xl` | `.zip` |
+| Phrozen Shuffle XL Lite | `phrozen-shuffle-xl-lite` | `.zip` |
+| Phrozen Sonic | `phrozen-sonic` | `.zip` |
+| Phrozen Sonic 4K | `phrozen-sonic-4k` | `.ctb` |
+| Phrozen Sonic Mega 8K | `phrozen-sonic-mega-8k` | `.ctb` |
+| Phrozen Sonic Mighty 4K | `phrozen-sonic-mighty-4k` | `.ctb` |
+| Phrozen Sonic Mighty 8K | `phrozen-sonic-mighty-8k` | `.ctb` |
+| Phrozen Sonic Mighty Revo | `phrozen-sonic-mighty-revo` | `.ctb` |
+| Phrozen Sonic Mini | `phrozen-sonic-mini` | `.phz` |
+| Phrozen Sonic Mini 4K | `phrozen-sonic-mini-4k` | `.ctb` |
+| Phrozen Sonic Mini 8K | `phrozen-sonic-mini-8k` | `.ctb` |
+| Phrozen Sonic Mini 8K S | `phrozen-sonic-mini-8k-s` | `.goo` |
+| Phrozen Transform | `phrozen-transform` | `.zip` |
+
+### Prusa
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Original Prusa SL1 | `original-prusa-sl1` | `.sl1` |
+| Original Prusa SL1S SPEED | `original-prusa-sl1s-speed` | `.sl1s` |
+
+### QIDI
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| QIDI I-Box Mono | `qidi-i-box-mono` | `.ctb` |
+| QIDI S-Box | `qidi-s-box` | `.ctb` |
+| QIDI Shadow5.5 | `qidi-shadow5-5` | `.ctb` |
+| QIDI Shadow6.0 Pro | `qidi-shadow6-0-pro` | `.ctb` |
+
+### UniFormation
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| UniFormation GKone | `uniformation-gkone` | `.jxs` |
+| UniFormation GKtwo | `uniformation-gktwo` | `.ctb` |
+
+### Uniz
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Uniz IBEE | `uniz-ibee` | `.zcode` |
+| Uniz IBEE (Klipper) | `uniz-ibee-klipper` | `.zip` |
+
+### Voxelab
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Voxelab Ceres 8.9 | `voxelab-ceres-8-9` | `.fdg` |
+| Voxelab Polaris 5.5 | `voxelab-polaris-5-5` | `.fdg` |
+| Voxelab Proxima 6 | `voxelab-proxima-6` | `.fdg` |
+| Voxelab Proxima 6 - SVGX | `voxelab-proxima-6-svgx` | `.svgx` |
+
+### Wanhao
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Wanhao CGR Mini Mono | `wanhao-cgr-mini-mono` | `.zip` |
+| Wanhao CGR Mono | `wanhao-cgr-mono` | `.zip` |
+| Wanhao D7 | `wanhao-d7` | `.cws` |
+| Wanhao D8 | `wanhao-d8` | `.zip` |
+
+### Zortrax
+
+| Printer | `printer` | File |
+| --- | --- | --- |
+| Zortrax Inkspire | `zortrax-inkspire` | `.zcodex` |
+
+## Related
+
+- [Slice a 3D model](/jobs/3d/slice)
+- [How 3D jobs work](/jobs/3d/overview)

@@ -1,0 +1,101 @@
+---
+title: "Texture a 3D model"
+sidebarTitle: "Texture"
+description: "Add colour to a 3D model you already have from a prompt or one front picture. The shape stays the same and colour, metal and roughness maps come back."
+icon: "palette"
+keywords: ["ai texture generator api", "3d texture api", "texture 3d model api", "pbr texture api"]
+canonical: "https://rendobar.com/docs/jobs/3d/texture"
+---
+
+`3d.texture` paints a model you already have. The shape does not change.
+
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+// jobs.run submits and waits for the finished job in one call.
+const job = await client.jobs.run({
+  type: "3d.texture",
+  inputs: { mesh: "https://example.com/chest.glb" },
+  params: { prompt: "A wooden treasure chest with rusted iron bands" },
+});
+
+for (const file of job.output.files) console.log(file.path, file.url); // model.glb, unity.zip, pictures
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "3d.texture",
+    "inputs": {"mesh": "https://example.com/chest.glb"},
+    "params": {"prompt": "A wooden treasure chest with rusted iron bands"},
+})
+
+for file in job.output.files:
+    print(file.path, file.url)  # model.glb, unity.zip, pictures
+```
+
+```bash cURL
+curl -X POST "https://api.rendobar.com/jobs" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "3d.texture",
+    "inputs": {"mesh": "https://example.com/chest.glb"},
+    "params": {"prompt": "A wooden treasure chest with rusted iron bands"}
+  }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
+```
+
+</CodeGroup>
+
+`mesh` is a GLB up to 100 MB and 100,000 triangles, or a finished 3D job as `{ "job": "job_..." }`. For another format, run [`3d.convert`](/jobs/3d/convert) first.
+
+## Paint from a picture
+
+Send one front picture instead of a prompt. It is painted on as it is, so `prompt`, `style` and `seed` are refused beside it.
+
+```json
+{
+  "type": "3d.texture",
+  "inputs": {
+    "mesh": { "job": "job_abc123" },
+    "images": ["https://example.com/chest-front.png"]
+  }
+}
+```
+
+## Settings
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `prompt` | 1 to 2,000 characters | Required without a picture |
+| `style` | Up to 1,000 characters. With `prompt` only | None |
+| `thing` | `person`, `monster`, `animal`, `weapon`, `prop`. What the model is, for a file Rendobar did not make. A monster has two arms and two legs. It decides what may turn to metal, and a weapon gets the same paint on both sides | What the job that made it said, else read from `prompt`, else `prop` |
+| `textureSize` | `1024`, `2048`, `4096` | `2048` |
+| `seed` | Whole number, 0 or more. With `prompt` only | Random, returned in `output.data.facts.seed` |
+
+## Files you get
+
+| File | What it is |
+| --- | --- |
+| `model.glb` | The model with colour, metal and roughness textures |
+| `unity.zip` | A Unity package: the model, its textures, lighter versions for distance and an import script |
+| `preview.png`, `views/*.png` | Pictures of the result |
+
+[How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
+
+The model's bones are not kept. Run [`3d.rig`](/jobs/3d/rig) after this job.
+
+## Related
+
+- [How 3D jobs work](/jobs/3d/overview)
+- [Add bones to a character](/jobs/3d/rig)

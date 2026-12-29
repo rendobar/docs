@@ -1,0 +1,87 @@
+---
+title: "Remesh a 3D model"
+sidebarTitle: "Remesh"
+description: "Get a clean 3D surface with even faces and the number of triangles you ask for. Colour is carried over and fine detail is kept in a normal map."
+icon: "vector-square"
+keywords: ["remesh api", "retopology api", "reduce polygon count api", "mesh decimation api", "low poly api"]
+canonical: "https://rendobar.com/docs/jobs/3d/remesh"
+---
+
+`3d.remesh` rebuilds a model's surface with even faces and as many triangles as you ask for. Use it to make a scan or a detailed model light enough for a game.
+
+<CodeGroup>
+
+```ts TypeScript
+import { createClient } from "@rendobar/sdk";
+
+const client = createClient({ apiKey: "rb_YOUR_KEY" });
+
+// jobs.run submits and waits for the finished job in one call.
+const job = await client.jobs.run({
+  type: "3d.remesh",
+  inputs: { mesh: "https://example.com/scan.glb" },
+  params: { triangles: 8000 },
+});
+
+for (const file of job.output.files) console.log(file.path, file.url); // model.glb, unity.zip, pictures
+```
+
+```python Python
+from rendobar import Rendobar
+
+rb = Rendobar(api_key="rb_YOUR_KEY")
+
+# jobs.run submits and waits for the finished job in one call.
+job = rb.jobs.run({
+    "type": "3d.remesh",
+    "inputs": {"mesh": "https://example.com/scan.glb"},
+    "params": {"triangles": 8000},
+})
+
+for file in job.output.files:
+    print(file.path, file.url)  # model.glb, unity.zip, pictures
+```
+
+```bash cURL
+curl -X POST "https://api.rendobar.com/jobs" \
+  -H "Authorization: Bearer rb_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "3d.remesh",
+    "inputs": {"mesh": "https://example.com/scan.glb"},
+    "params": {"triangles": 8000}
+  }'
+# Returns { "data": { "id": "job_...", "status": "waiting" } }.
+# Poll GET /jobs/{id} until "status": "complete".
+```
+
+</CodeGroup>
+
+`mesh` is a GLB up to 100 MB and 500,000 triangles, or a finished 3D job as `{ "job": "job_..." }`. For another format, run [`3d.convert`](/jobs/3d/convert) first.
+
+## Settings
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `triangles` | 500 to 200,000, in `model.glb` | By what it is, 6,000 to 30,000 |
+| `thing` | `person`, `monster`, `animal`, `weapon`, `prop`. What the model is, for a file Rendobar did not make. A monster has two arms and two legs. A person or monster keeps its face and hands, a weapon or prop its hard edges | What the job that made it said, else `prop` |
+| `textureSize` | `1024`, `2048`, `4096` | `2048` |
+| `purpose` | `game` | `game` |
+
+## Files you get
+
+| File | What it is |
+| --- | --- |
+| `model.glb` | The new surface, with the old colour and a normal map for the fine detail |
+| `unity.zip` | A Unity package: the model, its textures, lighter versions for distance and an import script |
+| `quads.fbx` | The full surface as quads, for editing. It uses the textures in `unity.zip` |
+| `preview.png`, `views/*.png` | Pictures of the result |
+
+[How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
+
+Bones and moves are not kept, and `warnings` says so. Add them again with [`3d.rig`](/jobs/3d/rig) or [`3d.animate`](/jobs/3d/animate).
+
+## Related
+
+- [How 3D jobs work](/jobs/3d/overview)
+- [Texture a model](/jobs/3d/texture)
