@@ -69,7 +69,7 @@ A model is sliced as it is. To close holes and thicken thin places first, run [`
 | `nozzleMm` | A nozzle your printer has | 0.4, or the nearest |
 | `material` | `pla`, `petg`, `abs`, `asa`, `tpu`, `pla-cf`, `petg-cf`, `pa`, or one filament by name such as `Bambu PLA Matte`. For resin: `standard`, `abs-like`, `tough`, `water-washable` | `pla`, or `standard` for resin |
 | `quality` | `draft`, `standard`, `fine`, `detailed`, `strong` | `standard` |
-| `supports` | `auto`, `tree`, `normal`, `none` | `auto`: only where the shape needs it |
+| `supports` | `auto`, `tree`, `normal`, `none` | `auto`: only where the shape needs it, not under narrow ledges |
 | `pose` | `keep`, `best` | `keep` |
 | `copies` | 1 to 100 | 1 |
 | `sizeMm` | 1 to 2,000. The longest side | The file's own size |
@@ -241,7 +241,7 @@ Export your printer, quality or filament settings from OrcaSlicer or Bambu Studi
 { "inputs": { "mesh": "https://example.com/bracket.stl", "profiles": ["https://example.com/my-petg.json"] } }
 ```
 
-A project 3MF from either program keeps its positions, colors, painted supports and settings, so it needs no `printer`. It prints as you laid it out: `sizeMm`, `pose`, `copies` and `stops` change nothing, and `warnings` says so. Its filament numbers stay: your first filament replaces its filament 1. A colored `print.3mf` from Rendobar goes to the nearest filaments instead.
+A project 3MF from either program keeps its positions, colors, painted supports and settings, so it needs no `printer`. It prints as you laid it out: `sizeMm`, `pose`, `copies` and `stops` change nothing, and `warnings` says so. Its filament numbers stay: your first filament replaces its filament 1. A colored 3MF from Rendobar goes to the nearest filaments instead, and `sizeMm` and `copies` work on it.
 
 ## Files you get
 
@@ -286,7 +286,7 @@ For a Bambu Lab printer, the job page in the dashboard has an **Open in Bambu St
 }
 ```
 
-`seconds` covers every plate, and `files` gives each one. `cost` is in US dollars at a usual shop price. `breakdown` lists every use, the slowest first. `compared` is there when you sent `compare`. Resin has no `breakdown`, `parts` or `tips`. All of it is worked out from the file, so a real print differs a little.
+`seconds` covers every plate, and `files` gives each one. `cost` is in US dollars at a usual shop price. `breakdown` lists every use, the slowest first. With several colors, `changing` is the time spent swapping filament. `compared` is there when you sent `compare`. Resin has no `breakdown`, `parts` or `tips`. All of it is worked out from the file, so a real print differs a little.
 
 `output.data.checks` says whether the model has holes and fits the plate. For resin it also looks at every layer:
 
