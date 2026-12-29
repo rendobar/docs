@@ -99,6 +99,25 @@ A model is sliced as it is. To close holes and thicken thin places first, run [`
 
 Each color of the model goes to the nearest filament. `"use": "support"` keeps a filament for the layer between the part and its supports.
 
+### Two colors on a printer with one spool
+
+A sign or a keychain with raised letters prints in two colors on a printer that holds one filament. The print stops at the letters and waits, and you change the filament by hand:
+
+```json
+{
+  "printer": "bambu-a1-mini",
+  "oneSpool": true,
+  "filaments": [
+    { "material": "pla", "color": "#ffffff" },
+    { "material": "pla", "color": "#d01010" }
+  ]
+}
+```
+
+`oneSpool` is on by default for a printer whose maker sells no unit that changes filament. Set it to `true` for a Bambu Lab printer you use without an AMS. `warnings` says which color to start with, and at which height to put in the next.
+
+The colors must lie on top of each other. A model with colors side by side ends with `SLICE_REFUSED`. A model without colors changes at the heights you give in [`stops`](#stop-at-a-height). All filaments must be the same plastic, and `mixes`, `purgePercent`, a support filament and `"pose": "best"` do not go with it.
+
 ### Mix filaments into a new color
 
 `mixes` makes a color you have not loaded out of two or more filaments, layer by layer in turn. This prints a green vase from a cyan and a yellow spool:
@@ -241,7 +260,7 @@ Export your printer, quality or filament settings from OrcaSlicer or Bambu Studi
 { "inputs": { "mesh": "https://example.com/bracket.stl", "profiles": ["https://example.com/my-petg.json"] } }
 ```
 
-A project 3MF from either program keeps its positions, colors, painted supports and settings, so it needs no `printer`. It prints as you laid it out: `sizeMm`, `pose`, `copies` and `stops` change nothing, and `warnings` says so. Its filament numbers stay: your first filament replaces its filament 1. A colored 3MF from Rendobar goes to the nearest filaments instead, and `sizeMm` and `copies` work on it.
+A project 3MF from either program keeps its positions, colors, painted supports and settings, so it needs no `printer`. It prints as you laid it out: `sizeMm`, `pose`, `copies`, `stops` and `oneSpool` change nothing, and `warnings` says so. Its filament numbers stay: your first filament replaces its filament 1. A colored 3MF from Rendobar goes to the nearest filaments instead, and `sizeMm` and `copies` work on it.
 
 ## Files you get
 

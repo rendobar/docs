@@ -70,6 +70,7 @@ curl -X POST "https://api.rendobar.com/jobs" \
 | `parts` | `auto`, `one`, or 2 to 7 | `auto`: whole when it fits, else the fewest parts that do, up to 7 for a figure and 16 for anything else |
 | `cuts` | A list of `neck`, `waist`, `shoulders`, `wrists`, `thighs`. For a figure, instead of `parts` | None |
 | `thing` | `person`, `monster`, `animal`, `weapon`, `prop`. What the model is, for a file Rendobar did not make. A monster has two arms and two legs. A person or monster gets a base and is cut at the joints | What the job that made it said, else `person` with `cuts`, else `prop` |
+| `colors` | 1 to 4. The most colors of a GLB to keep. Filament only | `4` |
 | `hollow` | `true`, `false`. Resin only. `false` prints it solid | `true` |
 
 On a Bambu Lab P1 or X1, name your printer: a model in one piece may then be up to 232 x 250 mm.
@@ -82,12 +83,12 @@ A resin print is hollowed to a 2 mm wall where that saves 10 ml or more, in ever
 
 | File | What it is |
 | --- | --- |
-| `print.3mf` | Every part laid out for a slicer. For a filament printer it keeps up to 4 colors of a GLB |
+| `print.3mf` | Every part laid out for a slicer. For a filament printer it keeps up to 4 colors of a GLB, or as many as `colors` says |
 | `print.stl` or `parts/<part>.stl` | The whole model, or each part, as STL in millimeters |
 | `model.glb` | The detailed model at the print's size, before it is cut. Print it again at another size from this one |
 | `preview.png` | A picture of the result |
 
-The `colours` check lists the colors in filament order, and `preview.png` shows them. A figure's skin is always one of them. Every further color makes the print take longer and waste more plastic. To print in fewer colors, give `3d.slice` fewer filaments.
+The `colours` check lists the colors in filament order, and `preview.png` shows them. A figure's skin is always one of them. Every further color makes the print take longer and waste more plastic. Set `colors` to keep fewer. The colors that go join the nearest one that stays.
 
 `output.data.facts.parts` says how many parts there are. [How 3D jobs work](/jobs/3d/overview#what-a-3d-job-returns) lists the checks and facts in `output.data`.
 
