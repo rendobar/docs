@@ -77,7 +77,7 @@ Every job is billed in nanodollars (one-billionth of a US dollar) drawn from you
 1. **Submit gate.** Submit is atomic and does not reject on concurrency. If your balance is greater than zero the job is accepted. Jobs run at your plan's concurrency and any extra wait in a queue, starting in order as slots free. We do not estimate cost at submit. For compose, `POST /compose/validate` returns the price before you submit. A zero balance returns `402 INSUFFICIENT_CREDITS`, and a full queue returns `429 QUEUE_FULL`.
 2. **Execution.** Job runs. Balance untouched.
 3. **Debit on terminal status.** Every terminal job (`complete`, `failed`, or `cancelled`) settles its charge here. The debit is atomic with the status update. [How is a job priced?](#how-is-a-job-priced) covers what each job type pays for.
-4. **No auto-refund.** Failed compute-billed jobs are still charged for the compute they consumed. A job that never started is free: one cancelled while `waiting`, or one that fails with `RUNNER_TIMEOUT`. A failed compose render follows its own rule, below. If you believe a job failed due to a platform bug, contact support. Refunds are issued at our discretion via the dispute process.
+4. **No refunds.** Failed compute-billed jobs are still charged for the compute they consumed. A job that never started is free: one cancelled while `waiting`, or one that fails with `RUNNER_TIMEOUT`. A failed compose render follows its own rule, below.
 
 ## What happens when a balance goes negative?
 
