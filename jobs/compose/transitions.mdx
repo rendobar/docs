@@ -84,7 +84,7 @@ A transition cannot be longer than either clip it joins. Ask for more and the re
 
 ## Clips that overlap
 
-Two clips on one track that overlap with nothing between them crossfade over the overlap, as if a `crossfade` of that length sat between them. Validation warns about it, and the finished job lists it under `clipOverlaps` in the render step's `meta`. Put a transition between the two clips to choose the blend, or start the second clip where the first ends for a cut.
+Two clips on one track that overlap with nothing between them crossfade over the overlap, as if a `crossfade` of that length sat between them. A clip that lies fully inside an earlier clip does not crossfade: it plays on top of it, at its own start and length, on a track the render adds above that one. A clip that ends exactly when the earlier clip ends blends over its whole length. Validation warns about it, and the finished job lists it under `clipOverlaps` in the render step's `meta`. Put a transition between the two clips to choose the blend, or start the second clip where the first ends for a cut.
 
 The API refuses two placements at submit: a `none` transition between clips that overlap, and a clip that starts before the previous clip on its track.
 
